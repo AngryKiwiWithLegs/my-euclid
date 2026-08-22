@@ -12,6 +12,8 @@ The local backup entry point generates `*.myeuclid-backup.zip`. Backups contain 
 
 The training page's “Handwriting board” now provides a Pointer Events canvas. It keeps layers, normalized stroke coordinates, pressure, relative time and SVG snapshots, and supports pen, eraser, undo, redo, clear and replay in stroke order. Saving creates a separate `handwritten` answer version; since all handwriting data lives in SQLite, existing backup and restore need no extra config. For end-to-end verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ink-flow.mjs`.
 
+The error evidence and reports pages are now driven by local score records. A score record contains the answer version link, total score, per-item scoring criteria, error causes and module breakdown; only confirmed scores enter the cumulative score rate, most recent score rate, module performance, error cause distribution and score trajectory. AI grading isn't connected yet: there's currently no user-configured service or key, so no fabricated AI conclusions are generated. For scoring and backup/restore verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-assessment-report.mjs`.
+
 ## Running locally
 
 ```bash

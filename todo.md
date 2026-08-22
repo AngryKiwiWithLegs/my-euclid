@@ -66,3 +66,13 @@
 - [x] Update the OCR review and development docs, and complete Linux build and regression verification.
 - [x] Push to the private GitHub repository, and complete Linux build and regression verification.
 - [ ] 在目标 Apple Silicon Mac 验证 PDF/图片预览、区域 OCR 与 DMG 打包体验。
+
+# Next iteration: auditable grading and answer report foundation
+
+- [x] Review answer versions, question documents and backup boundaries, and define a minimal audit model for local score records.
+- [x] Create SQLite migrations and aggregate queries for scores, scoring rationale, error causes, module analysis and report summaries.
+- [x] Implement restricted IPC that only allows reading, saving and manually confirming score records locally.
+- [x] Wire real local score records, rationale and long-term metric empty states into the error evidence and reports pages.
+- [x] Build end-to-end verification for score records → backup restore → report aggregation, and update the development docs.
+- [x] Design the boundary for a user-triggered AI Provider and macOS Keychain key integration; no AI scores are generated or faked before a service is configured.
+- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证评分报告与 DMG。

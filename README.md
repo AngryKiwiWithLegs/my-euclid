@@ -27,6 +27,7 @@
 | [OCR and review workflow](./docs/OCR-REVIEW.md) | PDF/image page previews, local OCR auditing, human text revision and question/part split confirmation. |
 | [Unified answering and local migration](./docs/LOCAL-MIGRATION.md) | Answer versions, answer attachments, backup packages, preflight and restore boundaries. |
 | [Handwritten answers and replay](./docs/INK-CANVAS.md) | Layers, strokes, SVG snapshots, replay and local backup and restore. |
+| [Auditable scoring and reports](./docs/ASSESSMENT-REPORT.md) | Local scoring, scoring criteria, error causes, module breakdowns, report aggregation and the AI integration boundary. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
 
 ## Running the current version
