@@ -64,4 +64,5 @@
 - [x] Implement the review page's page preview, drag-to-select areas, local re-recognition and text confirmation interaction.
 - [x] Write integration tests for scanned PDF and image area OCR, verifying that links to originals and page numbers aren't broken.
 - [x] Update the OCR review and development docs, and complete Linux build and regression verification.
-- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证 PDF/图片预览与区域 OCR 体验。
+- [x] Push to the private GitHub repository, and complete Linux build and regression verification.
+- [ ] 在目标 Apple Silicon Mac 验证 PDF/图片预览、区域 OCR 与 DMG 打包体验。
