@@ -55,3 +55,13 @@
 - [x] Write integration tests for handwriting saving, replay sequences and backup restore.
 - [x] Update the usage docs and complete end-to-end verification of handwriting saving, replay sequences and backup restore.
 - [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证触控板与数位板笔迹体验。
+
+# Next iteration: scanned PDF selection and local OCR
+
+- [x] Extend the page asset model to safely generate previewable PDF/image page data.
+- [x] Create area coordinate, cropped image, OCR text and review provenance records for local recognition.
+- [x] Implement local rendering of PDF pages, image page loading and strictly validated area OCR IPC.
+- [x] Implement the review page's page preview, drag-to-select areas, local re-recognition and text confirmation interaction.
+- [x] Write integration tests for scanned PDF and image area OCR, verifying that links to originals and page numbers aren't broken.
+- [x] Update the OCR review and development docs, and complete Linux build and regression verification.
+- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证 PDF/图片预览与区域 OCR 体验。

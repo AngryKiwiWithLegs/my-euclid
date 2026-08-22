@@ -2,11 +2,11 @@
 
 ## Current stage
 
-仓库现已包含 Electron 桌面壳、受限预加载 API、SQLite 本地数据库与真实资料归档的第一版实现。React 工作台中的“导入资料”和“上传纸质答卷”在 Electron 模式下会调用 macOS 原生文件选择器，将用户选择的文件复制到应用私有档案目录，并创建可持久化的审核任务。OCR、题号识别、摄像头、AI 判卷与 IRT 训练仍是后续功能，不会在本版本中被误表述为已完成。
+仓库现已包含 Electron 桌面壳、受限预加载 API、SQLite 本地数据库与真实资料归档。React 工作台中的“导入资料”和“上传纸质答卷”在 Electron 模式下会调用 macOS 原生文件选择器，将用户选择的文件复制到应用私有档案目录，并创建可持久化的审核任务。题号自动识别、摄像头、AI 判卷与 IRT 训练仍是后续功能，不会在本版本中被误表述为已完成。
 
-页面级本地文本提取、图片 OCR、人工 OCR 修订以及题目/小问切分确认现已实现。扫描 PDF 的页面渲染和框选标注、摄像头拍摄、AI 判卷与 IRT 训练仍在后续范围内。
+Page-level local text extraction, image OCR, human OCR revision and question/part split confirmation are now implemented. Scanned PDFs are rendered locally page by page by PDF.js into page previews; reviewers can drag to select any area and call local Tesseract to recognize it again. Area coordinates, crop hashes, thumbnails, text and status are all saved as separate audit records, and content enters the official OCR text only after a human clicks “Use text” and saves the page.
 
-训练页现将键盘作答、手写板书说明与纸质答案附件保存为同一训练会话下的独立版本。桌面模式下，输入框失焦会写入草稿；“保存草稿”和“提交并分析”会分别创建可追溯的版本记录。纸质答案通过原生文件选择器导入并复制到私有档案目录。当前手写模式先保存板书说明；可绘制的数位板笔迹画布仍未实现。
+The training page now saves keyboard answers, handwriting and paper answer attachments as separate versions under the same training session. In desktop mode, leaving the input box writes a draft; “Save draft” and “Submit and analyze” each create a traceable version record. Paper answers are imported through the native file picker and copied into the private archive directory.
 
 The local backup entry point generates `*.myeuclid-backup.zip`. Backups contain the SQLite database, original source files, answer attachments and a manifest with SHA-256; before restoring, a file path and hash preflight must complete. Restoring uses an overwrite-and-replace strategy, and the main process first creates an automatic restore point of the current archive. For end-to-end verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-practice-backup.mjs`.
 
@@ -39,9 +39,9 @@ pnpm package:mac
 
 ## Later desktop roadmap
 
-1. 为已归档的 PDF/图片添加本地 OCR、页码预览、题目和小问审核界面。
-2. 扩展 SQLite 迁移，落地题目、小问、作答、评分、错题和 IRT 实体。
-3. 加入受限 IPC 的摄像头拍照、数据导出与 macOS Keychain 密钥存储。
+1. Connect confirmed questions, parts and in-page selection boundaries to official question bank entities and training problem statements.
+2. Extend the SQLite migrations to put scoring criteria, error causes, reports and IRT entities in place.
+3. Add camera capture through restricted IPC and macOS Keychain key storage, with AI requests triggered actively by the user.
 4. Generate an Apple Silicon DMG with `electron-builder --mac dmg --arm64`, verifying it separately in the unsigned install, signing and notarization stages.
 
 ## Quality baseline

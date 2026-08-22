@@ -2,24 +2,24 @@
 
 ## Processing scope
 
-My Euclid 将每份导入资料先归档为不可变原件，再从原件生成一个或多个页面记录。TXT 和 Markdown 直接提取为一页文本；PDF 逐页提取可访问的文字层；PNG、JPG、JPEG 与 HEIC 使用本地 Tesseract 引擎进行英文识别。欧几里得原始资料通常以英文呈现，因此当前离线识别优先配置英文模型。对没有文字层的 PDF，页面会保留为待审核状态，后续版本会增加渲染页图像后再次识别的路径。
+My Euclid first archives each imported document as an immutable original, then generates one or more page records from the original. TXT and Markdown are extracted directly as one page of text; PDFs have their accessible text layer extracted page by page; PNG, JPG, JPEG and HEIC use the local Tesseract engine for English recognition. Original Euclid materials are usually in English, so offline recognition currently prioritizes the English model. Scanned PDFs don't depend on a text layer: PDF.js rasterizes the given page locally into a PNG page preview, which then goes through the same local recognition path.
 
 ## Human review
 
-审核工作台以三栏形式展示资料、页面和题目草案。小明可以逐页查看本地 OCR 文本，手动修订后保存。保存会将该页改为“已确认”，但不会删除原件或覆盖原始导入文件。随后可从任一页面创建题目草案、调整题号、标题、文本与来源页，并确认写入题目档案。已确认的草案保存在 `question_drafts` 和 `subquestion_drafts`，为后续训练和评分建立可追溯边界。
+The review workbench shows documents, pages and question drafts in three columns. The user can view the local OCR text page by page, revise it manually and save. Saving marks that page as “Confirmed”, but never deletes the original or overwrites the original imported file. PDF and image pages show a local preview; after dragging to select an area, the system runs OCR again only on the cropped area, and saves the coordinates, crop hash, preview image, recognized text and status in `ocr_region_runs`. Local results never overwrite the page text automatically; only when a human clicks “Use text” and saves the page is it written to the human-reviewed OCR. Then question drafts can be created from any page, with the question number, title, text and source page adjusted, and confirmed into the question archive. Confirmed drafts are saved in `question_drafts` and `subquestion_drafts`, establishing a traceable boundary for later training and scoring.
 
 | Data layer | Current state | Where it goes after review |
 | --- | --- | --- |
 | Original file | Permanently archived | Kept in the app data directory, never overwritten by text edits. |
-| 页面 | 已实现 | 保存页码、OCR 文本、OCR 状态与人工审核状态。 |
+| Page | Implemented | Saves page number, OCR text, OCR status, human review status and a link back to the original. |
 | Question draft | Implemented | Saves the source page, question number, title and problem statement text. |
 | Part draft | Implemented | Saved under its question, keeping the number and text. |
-| 视觉页标注 | 后续 | 将增加原页缩略图、框选区域和重新 OCR。 |
+| Visual page annotation | Implemented | Local page images, normalized selection coordinates, crop hashes, thumbnails, area OCR text and status. |
 
 ## Current limits
 
-本地图片 OCR 首次运行时可能需要下载语言模型。未能读取的图片不会丢失：系统仍会保存原件、创建该页记录并把状态标为“OCR 待重试”。PDF 文本层的读取也不等同于视觉 OCR；对扫描 PDF，下一阶段会先渲染每页为本地图像，再交给同一识别引擎。
+Local image OCR may need to download a language model on its first run. Images that can't be read aren't lost: the system still saves the original, creates that page record and marks its status as “OCR pending retry”. Visual page rendering and local OCR for scanned PDFs are implemented; the current limits are that only the English model is built in, single-page previews and area crops are bounded by local pixel and 8 MB output limits, and it never infers question numbers automatically or replaces human review.
 
 ## Verification
 
-仓库包含三类本地验证：SQLite ABI 冒烟测试、原件归档—页面—题目/小问确认的集成测试，以及 PDF 页面文字提取测试与图片 OCR 测试。运行前请先执行 `pnpm build:electron`，再使用 Electron 的 Node 运行时启动对应脚本。实际 macOS 界面验证需在 Apple Silicon 目标机中执行 `pnpm dev:desktop`。
+仓库包含 SQLite ABI 冒烟测试、原件归档—页面—题目/小问确认的集成测试、PDF 页面文字提取测试、图片 OCR 测试，以及图片和 PDF 页面预览—局部 OCR—审计回链测试。运行前请先执行 `pnpm build:electron`，以 `manus-md-to-pdf scripts/fixtures/region-ocr-scan-sample.md /tmp/euclid-region-ocr-scan-sample.pdf` 生成 PDF 夹具，再使用 Electron 的 Node 运行时运行 `pnpm exec electron --runAsNode scripts/verify-region-ocr.mjs /tmp/euclid-region-ocr-scan-sample.pdf`。实际 macOS 界面验证需在 Apple Silicon 目标机中执行 `pnpm dev:desktop`。

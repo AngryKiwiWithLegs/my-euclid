@@ -2,7 +2,7 @@
 
 **My Euclid** is a personal macOS prep client for the Euclid Mathematics Contest. It turns problem documents you hold locally into a traceable, splittable, taggable, trainable dataset, and puts online answers and uploaded paper answers into one loop of scoring, analysis and review.
 
-> 当前仓库已提供 **Electron 桌面壳、SQLite 本地归档与 React 工作台**。资料选择、文件复制归档和导入审核任务已通过受限 IPC 接入桌面模式；OCR、自动切分、AI 判卷和 IRT 训练将在后续迭代接入。
+> 当前仓库已提供 **Electron 桌面壳、SQLite 本地归档与 React 工作台**。桌面模式已接入资料选择、原件复制归档、文本层提取、图片 OCR、扫描 PDF 页图渲染、人工审核、区域框选与局部 OCR；自动切分建议、AI 判卷和 IRT 训练仍将在后续迭代接入。
 
 ## Confirmed product capabilities
 
@@ -24,7 +24,7 @@
 | [System architecture](./docs/ARCHITECTURE.md) | Electron, React, the local database, AI calls and security boundaries. |
 | [Data model](./docs/DATA-MODEL.md) | Entity relationships for sources, questions, parts, answers, scores, tags and IRT. |
 | [Import/export spec](./docs/IMPORT-EXPORT.md) | Local files, URLs, paper answers and backup archive formats. |
-| [OCR 与审核工作流](./docs/OCR-REVIEW.md) | 页面级文本提取、人工 OCR 修订和题目小问切分确认。 |
+| [OCR and review workflow](./docs/OCR-REVIEW.md) | PDF/image page previews, local OCR auditing, human text revision and question/part split confirmation. |
 | [Unified answering and local migration](./docs/LOCAL-MIGRATION.md) | Answer versions, answer attachments, backup packages, preflight and restore boundaries. |
 | [Handwritten answers and replay](./docs/INK-CANVAS.md) | Layers, strokes, SVG snapshots, replay and local backup and restore. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
@@ -37,6 +37,8 @@ pnpm dev
 ```
 
 Open the dev server address in a browser to see a preview of the "Euclid Archive" workbench. The browser preview never touches local documents; to verify real local archiving, launch Electron with `pnpm dev:desktop`.
+
+本地回归验证会覆盖归档、PDF/图片 OCR、扫描 PDF 页图渲染、区域 OCR、笔迹与备份恢复。构建桌面端后，可运行 `pnpm exec electron --runAsNode scripts/verify-region-ocr.mjs /tmp/euclid-region-ocr-scan-sample.pdf` 验证区域 OCR；PDF 夹具可由 `manus-md-to-pdf scripts/fixtures/region-ocr-scan-sample.md /tmp/euclid-region-ocr-scan-sample.pdf` 生成。
 
 ## Privacy and document boundaries
 
