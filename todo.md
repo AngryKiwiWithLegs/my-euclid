@@ -75,4 +75,5 @@
 - [x] Wire real local score records, rationale and long-term metric empty states into the error evidence and reports pages.
 - [x] Build end-to-end verification for score records → backup restore → report aggregation, and update the development docs.
 - [x] Design the boundary for a user-triggered AI Provider and macOS Keychain key integration; no AI scores are generated or faked before a service is configured.
-- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证评分报告与 DMG。
+- [x] Push to the private GitHub repository, and complete the Linux build and full regression verification.
+- [ ] 在目标 Apple Silicon Mac 验证评分报告、AI 服务配置流程与 DMG 打包。
