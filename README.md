@@ -2,7 +2,7 @@
 
 **My Euclid** is a personal macOS prep client for the Euclid Mathematics Contest. It turns problem documents you hold locally into a traceable, splittable, taggable, trainable dataset, and puts online answers and uploaded paper answers into one loop of scoring, analysis and review.
 
-> 当前仓库提供的是 **React 桌面工作台原型与完整设计文档**。后续会以 Electron 封装、连接本地 SQLite、接入用户主动触发的 AI 能力，并打包为 Apple Silicon (`arm64`) DMG。
+> 当前仓库已提供 **Electron 桌面壳、SQLite 本地归档与 React 工作台**。资料选择、文件复制归档和导入审核任务已通过受限 IPC 接入桌面模式；OCR、自动切分、AI 判卷和 IRT 训练将在后续迭代接入。
 
 ## Confirmed product capabilities
 
@@ -26,14 +26,14 @@
 | [Import/export spec](./docs/IMPORT-EXPORT.md) | Local files, URLs, paper answers and backup archive formats. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
 
-## 运行当前原型
+## Running the current version
 
 ```bash
 pnpm install
 pnpm dev
 ```
 
-浏览器打开开发服务地址即可查看“欧几里得档案室”工作台原型。作为桌面客户端运行与 DMG 打包的 Electron 配置将在后续迭代加入。
+Open the dev server address in a browser to see a preview of the "Euclid Archive" workbench. The browser preview never touches local documents; to verify real local archiving, launch Electron with `pnpm dev:desktop`.
 
 ## Privacy and document boundaries
 
