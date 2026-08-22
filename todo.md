@@ -20,3 +20,15 @@
 - [x] Connect the frontend import dialog to restricted Electron IPC and show real job status.
 - [x] Complete Electron ABI SQLite, archive data flow, build and type check verification in the Linux build environment; the Apple Silicon GUI and DMG still need to be verified on the target Mac.
 - [ ] 提交本轮桌面基础版本并推送 GitHub 私有仓库。
+
+# Next iteration: page-level OCR and split review
+
+- [x] Create SQLite migrations for pages, questions, parts and review status, keeping links back to the original page numbers.
+- [x] Create local page records for images and paper answers; create reviewable page task records for PDFs.
+- [x] Implement local saving, manual editing and manual confirmation task status for OCR text; re-recognition will be added together with image annotation.
+- [x] Implement creating, editing, deleting and confirming question and part drafts.
+- [x] Extend the Electron preload API, exposing only documents awaiting review, pages and split save operations.
+- [x] Implement the “Review workbench” page, supporting page-by-page viewing, editing OCR text and confirming questions/parts.
+- [x] Write integration tests for the page, split and original link data flow.
+- [x] Add review workflow docs and complete local verification of SQLite, archiving, PDF and image OCR.
+- [ ] 推送审核工作流版本至 GitHub 私有仓库，并在目标 Mac 验证桌面界面。
