@@ -77,3 +77,13 @@
 - [x] Design the boundary for a user-triggered AI Provider and macOS Keychain key integration; no AI scores are generated or faked before a service is configured.
 - [x] Push to the private GitHub repository, and complete the Linux build and full regression verification.
 - [ ] 在目标 Apple Silicon Mac 验证评分报告、AI 服务配置流程与 DMG 打包。
+
+# Next iteration: AI grading secure config layer
+
+- [x] Review the security behavior of Electron `safeStorage` with the macOS Keychain and in non-macOS development environments.
+- [x] Define a minimal model for OpenAI-compatible service config, key isolation, grading authorization and config state.
+- [x] Implement restricted IPC for encrypted key storage, saving service config, reading status and deletion.
+- [x] Make sure keys never appear in SQLite, logs, the renderer, export packages or restore packages.
+- [x] Wire AI service config and a per-grading active authorization entry point into error evidence; keep it uncallable when nothing is configured.
+- [x] Write secure storage and backup exclusion tests, and update the development docs.
+- [ ] 在目标 Apple Silicon Mac 验证 Keychain、服务配置、实际授权判卷与 arm64 DMG。

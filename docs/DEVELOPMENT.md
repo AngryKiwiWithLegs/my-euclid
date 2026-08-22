@@ -14,6 +14,8 @@ The training page's “Handwriting board” now provides a Pointer Events canvas
 
 The error evidence and reports pages are now driven by local score records. A score record contains the answer version link, total score, per-item scoring criteria, error causes and module breakdown; only confirmed scores enter the cumulative score rate, most recent score rate, module performance, error cause distribution and score trajectory. AI grading isn't connected yet: there's currently no user-configured service or key, so no fabricated AI conclusions are generated. For scoring and backup/restore verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-assessment-report.mjs`.
 
+错题证据页现提供 AI 服务配置入口。它仅在目标 macOS 上、Electron Keychain 可用时启用，使用 `safeStorage` 加密保存用户手动输入的 HTTPS 服务地址、模型和密钥；预加载桥只返回脱敏状态。配置位于应用私有 `secure/` 目录，不在 SQLite 或 `.myeuclid-backup.zip` 内。当前仍不执行真实网络判卷：服务配置不会自动上传资料，真实请求需要在后续迭代中增加逐次授权和结构化响应审核。安全边界验证可运行：`pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ai-config-security.mjs`。
+
 ## Running locally
 
 ```bash
