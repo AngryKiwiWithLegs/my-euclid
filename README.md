@@ -26,6 +26,7 @@
 | [Import/export spec](./docs/IMPORT-EXPORT.md) | Local files, URLs, paper answers and backup archive formats. |
 | [OCR 与审核工作流](./docs/OCR-REVIEW.md) | 页面级文本提取、人工 OCR 修订和题目小问切分确认。 |
 | [Unified answering and local migration](./docs/LOCAL-MIGRATION.md) | Answer versions, answer attachments, backup packages, preflight and restore boundaries. |
+| [Handwritten answers and replay](./docs/INK-CANVAS.md) | Layers, strokes, SVG snapshots, replay and local backup and restore. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
 
 ## Running the current version

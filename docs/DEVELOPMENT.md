@@ -10,6 +10,8 @@
 
 The local backup entry point generates `*.myeuclid-backup.zip`. Backups contain the SQLite database, original source files, answer attachments and a manifest with SHA-256; before restoring, a file path and hash preflight must complete. Restoring uses an overwrite-and-replace strategy, and the main process first creates an automatic restore point of the current archive. For end-to-end verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-practice-backup.mjs`.
 
+The training page's “Handwriting board” now provides a Pointer Events canvas. It keeps layers, normalized stroke coordinates, pressure, relative time and SVG snapshots, and supports pen, eraser, undo, redo, clear and replay in stroke order. Saving creates a separate `handwritten` answer version; since all handwriting data lives in SQLite, existing backup and restore need no extra config. For end-to-end verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ink-flow.mjs`.
+
 ## Running locally
 
 ```bash

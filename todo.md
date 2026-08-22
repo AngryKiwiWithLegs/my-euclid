@@ -44,3 +44,14 @@
 - [x] Write end-to-end tests for answer saving, attachment links, backup restore and integrity checks.
 - [x] Update the usage docs and complete end-to-end tests for unified answering, attachment archiving and backup restore.
 - [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证桌面界面和 DMG 打包。
+
+# Next iteration: handwritten answers and replay
+
+- [x] Create SQLite migrations for handwriting layers, stroke sequences, canvas snapshots and answer links.
+- [x] Implement a Pointer Events handwriting canvas compatible with trackpads, mice and drawing tablets.
+- [x] Implement pen width, eraser, undo, redo, clear and saving handwriting versions.
+- [x] Implement local persistence of handwriting sequences, SVG snapshots and replay data in stroke order.
+- [x] Wire handwritten answers into training sessions, original attachments, backup export and restore verification.
+- [x] Write integration tests for handwriting saving, replay sequences and backup restore.
+- [x] Update the usage docs and complete end-to-end verification of handwriting saving, replay sequences and backup restore.
+- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证触控板与数位板笔迹体验。
