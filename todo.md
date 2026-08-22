@@ -32,3 +32,15 @@
 - [x] Write integration tests for the page, split and original link data flow.
 - [x] Add review workflow docs and complete local verification of SQLite, archiving, PDF and image OCR.
 - [ ] 推送审核工作流版本至 GitHub 私有仓库，并在目标 Mac 验证桌面界面。
+
+# Next iteration: unified answering and local migration
+
+- [x] Create SQLite migrations for training sessions, answer records, answer content, attachments and restore audits.
+- [x] Implement a unified answer save API where keyboard, handwriting notes and paper attachments can coexist; the handwriting canvas is still to be implemented.
+- [x] Wire automatic drafts, submission, version status and paper answer attachment selection into the training page.
+- [x] Design and implement a local backup package with the database, original documents, answer attachments and a checksum manifest.
+- [x] Implement backup package selection, preflight, a restore point before overwriting and restore audit records.
+- [x] Wire backup export, restore import and the overwrite confirmation interface into the workbench.
+- [x] Write end-to-end tests for answer saving, attachment links, backup restore and integrity checks.
+- [x] Update the usage docs and complete end-to-end tests for unified answering, attachment archiving and backup restore.
+- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证桌面界面和 DMG 打包。

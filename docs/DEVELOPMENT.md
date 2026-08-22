@@ -6,6 +6,10 @@
 
 页面级本地文本提取、图片 OCR、人工 OCR 修订以及题目/小问切分确认现已实现。扫描 PDF 的页面渲染和框选标注、摄像头拍摄、AI 判卷与 IRT 训练仍在后续范围内。
 
+训练页现将键盘作答、手写板书说明与纸质答案附件保存为同一训练会话下的独立版本。桌面模式下，输入框失焦会写入草稿；“保存草稿”和“提交并分析”会分别创建可追溯的版本记录。纸质答案通过原生文件选择器导入并复制到私有档案目录。当前手写模式先保存板书说明；可绘制的数位板笔迹画布仍未实现。
+
+The local backup entry point generates `*.myeuclid-backup.zip`. Backups contain the SQLite database, original source files, answer attachments and a manifest with SHA-256; before restoring, a file path and hash preflight must complete. Restoring uses an overwrite-and-replace strategy, and the main process first creates an automatic restore point of the current archive. For end-to-end verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-practice-backup.mjs`.
+
 ## Running locally
 
 ```bash
