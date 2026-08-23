@@ -99,3 +99,14 @@
 - [x] Write tests for multi-provider isolation, switching, editing, deletion and backup exclusion.
 - [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
 - [ ] 在目标 Apple Silicon Mac 验证 Keychain、多提供商服务管理、逐次授权判卷与 arm64 DMG。
+
+# Next iteration: real AI grading with per-use authorization
+
+- [x] Define the OpenAI-compatible call protocol for connection tests, model discovery, service timeouts and redacted errors.
+- [x] Extend the secure provider profiles so keys are decrypted only briefly in the main process for HTTPS requests to the default service.
+- [x] Implement model discovery and connection tests; the renderer only gets model identifiers, latency, status and redacted errors.
+- [x] Build per-grading authorization: show a summary of the question, answer and scoring scope to be sent, and require explicit confirmation before calling the service.
+- [x] Build strict structured scoring drafts, raw response summaries and audit records for AI output; never counted in the official report automatically.
+- [x] Wire connection tests, model selection, authorization confirmation and draft review into the AI services page and the error evidence page.
+- [x] Write tests against a local mock service for network calls, rejecting unauthorized calls, redacted errors and structured drafts.
+- [ ] 更新文档、推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证真实服务和 DMG。

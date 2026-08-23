@@ -16,6 +16,8 @@ The error evidence and reports pages are now driven by local score records. A sc
 
 “AI 服务”独立页面仅在目标 macOS 上、Electron Keychain 可用时启用。小明可自行维护多个 OpenAI 兼容 HTTPS 服务、模型和默认提供商；密钥始终加密保存在应用私有 `secure/` 目录，预加载桥只返回脱敏状态，且配置不在 SQLite 或 `.myeuclid-backup.zip` 内。当前仍不执行真实网络判卷：保存、启用或切换默认服务不会自动上传资料，真实请求需要在后续迭代中增加逐次授权和结构化响应审核。安全边界验证可运行：`pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ai-config-security.mjs`。
 
+The AI services page can now actively test connections and discover the model identifiers the provider returns. The error evidence page can generate a ten-minute send preview for a given problem statement and answer version; only clicking “Confirm sending and generate scoring draft” sends a single `chat/completions` request. The problem statement text, answer text and full marks are visible before sending, and paper attachments, scanned images or handwriting binary data aren't currently uploaded. A successful result is written, after local structural validation, to a score record with `origin=ai` and `status=draft`, still needing human confirmation to count in the report. For network call and structured draft verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ai-runtime.mjs`.
+
 ## Running locally
 
 ```bash
