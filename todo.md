@@ -97,4 +97,5 @@
 - [x] Add a dedicated “AI services” settings page with the service list, default selection, edit form, key updates and deletion.
 - [x] Show the current default service and the per-use authorization boundary at the scoring entry point; no requests when nothing is configured or no default is chosen.
 - [x] Write tests for multi-provider isolation, switching, editing, deletion and backup exclusion.
-- [ ] 更新文档、推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证服务管理与 DMG。
+- [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
+- [ ] 在目标 Apple Silicon Mac 验证 Keychain、多提供商服务管理、逐次授权判卷与 arm64 DMG。
