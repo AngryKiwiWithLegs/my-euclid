@@ -111,3 +111,12 @@
 - [x] Write tests against a local mock service for network calls, rejecting unauthorized calls, redacted errors and structured drafts.
 - [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
 - [ ] 在目标 Apple Silicon Mac 验证真实服务、逐次授权判卷、草案审核与 arm64 DMG。
+
+# Next iteration: clickable browser AI services demo
+
+- [x] Identify the browser preview's `window.myEuclid` isolation path, keeping the desktop app's real config entry point unchanged.
+- [x] Design in-memory demo providers, model selection and default switching, explicitly without real keys or network requests.
+- [x] Implement a clickable AI services workbench in the browser preview with adding, editing, enabling/disabling, default switching and deletion.
+- [x] Mark the browser demo mode's temporary nature, ignored keys and the boundary that real calls are unavailable.
+- [x] Verify the build and type checks pass; real desktop regressions weren't involved, since only the renderer's browser branch changed.
+- [ ] 更新文档并推送 GitHub 私有仓库；在目标 Apple Silicon Mac 再次验证桌面端分支。

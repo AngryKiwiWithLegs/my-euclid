@@ -18,6 +18,8 @@ The error evidence and reports pages are now driven by local score records. A sc
 
 The AI services page can now actively test connections and discover the model identifiers the provider returns. The error evidence page can generate a ten-minute send preview for a given problem statement and answer version; only clicking “Confirm sending and generate scoring draft” sends a single `chat/completions` request. The problem statement text, answer text and full marks are visible before sending, and paper attachments, scanned images or handwriting binary data aren't currently uploaded. A successful result is written, after local structural validation, to a score record with `origin=ai` and `status=draft`, still needing human confirmation to count in the report. For network call and structured draft verification run: `pnpm build:electron && pnpm exec electron --runAsNode scripts/verify-ai-runtime.mjs`.
 
+“AI services” in the browser preview now uses an **interactive demo mode** for trying out the interface for adding, editing, enabling/disabling, switching the default and deleting services. Demo state is kept only in the current page's memory and resets on refresh; it never accepts or saves real API keys, and never runs connection tests, model discovery, real grading or uploads any training material. Desktop mode and the browser demo mode are isolated from each other.
+
 ## Running locally
 
 ```bash
