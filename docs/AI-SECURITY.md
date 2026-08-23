@@ -2,7 +2,9 @@
 
 ## Current boundaries
 
-My Euclid 的 AI 服务配置与题源、作答、SQLite 数据库和备份包完全分离。服务名称、HTTPS 基地址和模型标识与 API 密钥共同加密后写入应用私有目录下的 `secure/ai-provider-config.bin`；渲染进程只能读取脱敏状态，绝不读取 API 密钥。备份机制仅包含 SQLite 与 `archive/`，因此不会包含该安全配置文件。该配置层有意限定为 macOS：非 macOS 环境即使 Electron 提供其他存储后端，也不会保存服务密钥。
+My Euclid's AI service config is completely separate from sources, answers, the SQLite database and backup packages. Users can add, edit, enable/disable, delete and switch between multiple OpenAI-compatible providers in the app; each record contains the service name, HTTPS base address, model identifier, enabled state and key. The full provider profiles are encrypted together and written to `secure/ai-provider-config.bin` in the app's private directory; the renderer can only read a redacted summary and never reads API keys. Backups contain only SQLite and `archive/`, so they never include this secure config file. This config layer is deliberately limited to macOS: on non-macOS environments, service keys are never saved even if Electron offers other storage backends.
+
+The default provider can only be an enabled service. When the default service is disabled or deleted, the system automatically picks the next available service; when none is available, no default is kept. A single-provider config written by an old version is recognized as the default provider on first read, so existing config isn't lost; the first later save writes it in the multi-provider format.
 
 On macOS, Electron `safeStorage` uses Keychain Access to store the app's encryption key; the docs also say `isEncryptionAvailable()` returns true only when the Keychain is available. [1]
 
@@ -10,7 +12,7 @@ On macOS, Electron `safeStorage` uses Keychain Access to store the app's encrypt
 
 ## Local verification
 
-`scripts/verify-ai-config-security.mjs` 使用隔离目录和模拟加密器验证：密钥不出现在状态对象或加密文件明文中；备份 zip 不包含 `secure/` 路径或密钥内容；移除操作会清除配置文件。该测试验证应用的隔离与备份边界，不替代目标 Apple Silicon Mac 上的真实 Keychain 验证。
+`scripts/verify-ai-config-security.mjs` uses an isolated directory and a mock encryptor to verify: non-macOS refuses to save keys; an old single config can migrate; multiple providers can be added, edited, enabled/disabled, set as default and deleted; keys never appear in status objects or in plaintext in the encrypted file; and backup zips contain no `secure/` paths or key content. This test verifies the app's isolation and backup boundaries, and doesn't replace real Keychain verification on the target Apple Silicon Mac.
 
 ## References
 

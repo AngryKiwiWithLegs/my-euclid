@@ -88,3 +88,13 @@
 - [x] Write secure storage and backup exclusion tests, and update the development docs.
 - [x] Push to the private GitHub repository, and complete the Linux build and full regression verification.
 - [ ] 在目标 Apple Silicon Mac 验证 Keychain、服务配置、实际授权判卷与 arm64 DMG。
+
+# Next iteration: in-app multi-provider and model management
+
+- [x] Migrate the single AI service config to a manageable multi-provider encrypted profile, keeping key isolation and the macOS restriction.
+- [x] Support custom provider names, OpenAI-compatible HTTPS base addresses, model identifiers, enabled state and default provider switching.
+- [x] Implement restricted IPC for adding, editing, deleting and switching the default provider, with the status interface never returning keys.
+- [x] Add a dedicated “AI services” settings page with the service list, default selection, edit form, key updates and deletion.
+- [x] Show the current default service and the per-use authorization boundary at the scoring entry point; no requests when nothing is configured or no default is chosen.
+- [x] Write tests for multi-provider isolation, switching, editing, deletion and backup exclusion.
+- [ ] 更新文档、推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证服务管理与 DMG。
