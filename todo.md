@@ -109,4 +109,5 @@
 - [x] Build strict structured scoring drafts, raw response summaries and audit records for AI output; never counted in the official report automatically.
 - [x] Wire connection tests, model selection, authorization confirmation and draft review into the AI services page and the error evidence page.
 - [x] Write tests against a local mock service for network calls, rejecting unauthorized calls, redacted errors and structured drafts.
-- [ ] 更新文档、推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证真实服务和 DMG。
+- [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
+- [ ] 在目标 Apple Silicon Mac 验证真实服务、逐次授权判卷、草案审核与 arm64 DMG。
