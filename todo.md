@@ -119,4 +119,5 @@
 - [x] Implement a clickable AI services workbench in the browser preview with adding, editing, enabling/disabling, default switching and deletion.
 - [x] Mark the browser demo mode's temporary nature, ignored keys and the boundary that real calls are unavailable.
 - [x] Verify the build and type checks pass; real desktop regressions weren't involved, since only the renderer's browser branch changed.
-- [ ] 更新文档并推送 GitHub 私有仓库；在目标 Apple Silicon Mac 再次验证桌面端分支。
+- [x] Update the docs and push to the private GitHub repository, completing the browser preview review.
+- [ ] 在目标 Apple Silicon Mac 再次验证桌面端 Keychain、真实服务与 arm64 DMG 分支。
