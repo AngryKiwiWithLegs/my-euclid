@@ -121,3 +121,17 @@
 - [x] Verify the build and type checks pass; real desktop regressions weren't involved, since only the renderer's browser branch changed.
 - [x] Update the docs and push to the private GitHub repository, completing the browser preview review.
 - [ ] 在目标 Apple Silicon Mac 再次验证桌面端 Keychain、真实服务与 arm64 DMG 分支。
+
+# Final delivery roadmap: the complete My Euclid exam prep loop
+
+- [ ] 审计现有 PRD、数据模型和界面能力，形成最终验收矩阵并避免将原型视为完成能力。
+- [x] Publish confirmed question/part drafts as official question bank records, keeping links to source pages, areas, tags and versions.
+- [x] Implement full editing, filtering and question bank search for question tags, covering source, year, question number, topic, method, difficulty, estimated time, scoring points and error causes.
+- [x] Implement the full 2.5-hour mock exam, exam assembly, answer timing, locking on hand-in and a unified scoring/report entry point.
+- [x] Implement the topic dependency graph, question item parameters, personal ability estimates and adaptive training suggestions based on weaknesses and upstream dependencies.
+- [ ] 实现错题的苏格拉底互动讲解，支持至少三种方法、必备知识、切入点、同类题、变式和追问，并保持用户主动触发。
+- [ ] 将 AI 判卷草案与人工评分逐项差异审阅、引用证据和正式报告确认流程完整接通。
+- [ ] 扩展完整回归测试，覆盖正式题库、模考、IRT、互动讲解、AI 审阅、备份恢复和安全边界。
+- [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实服务、模考和数据恢复。
+- [ ] 构建、安装并验证 Apple Silicon arm64 DMG；完成签名/公证条件说明或实际签名公证。
+- [ ] 更新最终使用手册、验收记录、私有 GitHub 仓库和可恢复版本后再宣布完整交付。
