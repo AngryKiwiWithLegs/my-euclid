@@ -129,9 +129,17 @@
 - [x] Implement full editing, filtering and question bank search for question tags, covering source, year, question number, topic, method, difficulty, estimated time, scoring points and error causes.
 - [x] Implement the full 2.5-hour mock exam, exam assembly, answer timing, locking on hand-in and a unified scoring/report entry point.
 - [x] Implement the topic dependency graph, question item parameters, personal ability estimates and adaptive training suggestions based on weaknesses and upstream dependencies.
-- [ ] 实现错题的苏格拉底互动讲解，支持至少三种方法、必备知识、切入点、同类题、变式和追问，并保持用户主动触发。
-- [ ] 将 AI 判卷草案与人工评分逐项差异审阅、引用证据和正式报告确认流程完整接通。
+- [x] Implement Socratic interactive explanations for wrong answers, supporting at least three methods, prerequisite knowledge, entry points, similar problems, variants and follow-ups, while keeping them user-triggered.
+- [x] Connect the per-item difference review between AI grading drafts and human scores, evidence citations and the official report confirmation flow; drafts are never merged or counted in reports automatically.
 - [ ] 扩展完整回归测试，覆盖正式题库、模考、IRT、互动讲解、AI 审阅、备份恢复和安全边界。
 - [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实服务、模考和数据恢复。
 - [ ] 构建、安装并验证 Apple Silicon arm64 DMG；完成签名/公证条件说明或实际签名公证。
 - [ ] 更新最终使用手册、验收记录、私有 GitHub 仓库和可恢复版本后再宣布完整交付。
+
+# User-confirmed order: interactive explanations → difference review → Apple Silicon DMG
+
+- [x] Complete per-use authorization for interactive explanations, three-method plans, Socratic follow-ups, similar problems and variant sessions, and verify local session auditing.
+- [x] Complete the per-item difference, rationale citation and confirmation merge flow between AI scoring drafts and human scores; reports still use only confirmed scores.
+- [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实 AI 服务、互动讲解、模考、恢复与评分审核。
+- [ ] 构建、安装并验证 arm64 DMG，记录签名/公证实际状态与未完成条件。
+- [ ] 更新最终验收手册、推送私有仓库并保存可恢复交付版本。
