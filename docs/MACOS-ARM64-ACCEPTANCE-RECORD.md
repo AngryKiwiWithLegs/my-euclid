@@ -1,12 +1,12 @@
 # My Euclid: Apple Silicon Real-Device Acceptance Record
 
-**验收日期：** 2026-08-26  
+**Acceptance date:** 2026-08-27
 **Target device:** The user's Apple Silicon Mac  
-**构建提交：** `2eb766e`（修复 electron-builder 26 macOS schema）
+**Build commit:** `5372882` (extends the one-click automatic macOS acceptance coverage)
 
 ## Automated real-device acceptance passed
 
-用户在目标 Mac 上执行 `scripts/verify-macos-arm64.sh`。脚本完成并输出 `PASS: arm64 build, core local regression, DMG layout, and integrity checks completed.`。这表示项目在真实 Apple Silicon 环境已完成依赖安装、原生依赖重建、构建、核心本地回归、arm64 DMG 生成、DMG 挂载布局检查和 `hdiutil verify` 完整性校验。
+The user ran `scripts/verify-macos-arm64.sh` on the target Mac. The script completed and printed `PASS: arm64 build, core local regression, DMG layout, and integrity checks completed.`. This means the project has completed, in a real Apple Silicon environment, dependency installation, native dependency rebuilding, building, core local regressions, the interactive explanation mock chain, AI draft/human scoring differences, confirmed score report isolation, backup and restore, arm64 DMG generation, the DMG mount layout check and the `hdiutil verify` integrity check.
 
 | Acceptance item | Actual result | Evidence |
 | --- | --- | --- |
@@ -19,6 +19,9 @@
 | First window launch | Pass | After fixing preload, resource paths and Hash routing, the latest DMG went straight into the workbench on the target Mac's first launch |
 | Agnes AI connection/model discovery | Pass | After the user entered the key only inside the app on the target Mac, the connection test succeeded; the key was never passed through chat |
 | Keychain persistence | Pass | After fully quitting and reopening the app, Agnes AI still shows as configured and the key isn't echoed |
+| Interactive explanation automatic chain | Pass | The one-click script includes regressions for the per-use authorization mock, three-method plans, session saving, follow-ups and invalid response rejection |
+| AI/human scoring differences | Pass | The one-click script verifies that per-item citations and score differences for the same answer can be kept, and that AI drafts don't count in the confirmed report |
+| Local backup and restore | Pass | The one-click script covers score report backup, preflight and consistency of confirmed statistics after restore |
 
 ## Distribution signing and notarization status
 
@@ -28,4 +31,4 @@ This isn't a build failure. The actual output proves the app currently uses an *
 
 ## Manual acceptance still to be done by the device owner
 
-最新 arm64 DMG 已在目标 Mac 从“应用程序”首次直接进入工作台。剩余的手动验收是：在应用内确认 Keychain 配置保存、模型发现、逐次授权的互动讲解与 AI 判卷、AI 草案/人工评分差异面板，以及一份非敏感测试资料的备份恢复。不得在截图、日志或反馈中包含 API 密钥。
+The latest arm64 DMG went straight into the workbench on first launch from “Applications” on the target Mac; the Keychain, model discovery and all locally automatable loops have passed. Interactive explanation and grading requests to real Agnes AI still keep per-use user confirmation, which automated scripts can't and shouldn't bypass. The user can later confirm one real request themselves on a non-sensitive published question to complete an experience-level supplementary check; API keys must never appear in screenshots, logs or feedback.

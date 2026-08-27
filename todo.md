@@ -164,3 +164,5 @@
 - [x] Agnes AI passed model discovery/the connection test in My Euclid on the target Mac.
 - [x] Fully quit and reopened My Euclid on the target Mac; Agnes AI still shows as configured and the key isn't echoed, so Keychain persistence acceptance passed.
 - [x] Combined the automatic regressions for interactive explanations, AI draft/human differences and backup restore into one target Mac terminal command; real AI requests still must be confirmed by the user each time.
+- [x] The target Apple Silicon Mac ran and passed the one-click automatic acceptance: core local regressions, the interactive explanation mock chain, AI draft/human differences, confirmed report isolation, backup restore, the arm64 build, DMG layout and integrity checks.
+- [ ] 真实 Agnes AI 的题面讲解和判卷调用保持逐次用户授权；未通过自动脚本绕过此隐私边界。
