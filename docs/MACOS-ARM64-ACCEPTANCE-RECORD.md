@@ -8,6 +8,8 @@
 
 The user ran `scripts/verify-macos-arm64.sh` on the target Mac. The script completed and printed `PASS: arm64 build, core local regression, DMG layout, and integrity checks completed.`. This means the project has completed, in a real Apple Silicon environment, dependency installation, native dependency rebuilding, building, core local regressions, the interactive explanation mock chain, AI draft/human scoring differences, confirmed score report isolation, backup and restore, arm64 DMG generation, the DMG mount layout check and the `hdiutil verify` integrity check.
 
+The latest commit also reran, in an isolated environment, the build, the TypeScript check and the regressions for SQLite, document archiving, answers/handwriting, local OCR, score reports, AI config security, AI grading, interactive explanations, question bank publishing, AI/human differences, mock exams and IRT adaptive training, all passing. This item never simulates or reads the user's real Agnes AI key.
+
 | Acceptance item | Actual result | Evidence |
 | --- | --- | --- |
 | Apple Silicon build | Pass | The script continued after the arm64 precheck and printed the final PASS |

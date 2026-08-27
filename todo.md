@@ -171,3 +171,4 @@
 - [ ] 在目标 Apple Silicon Mac 拉取修复版，复验题目草案确认、正式发布和本地使用者资料保存。
 - [ ] 为目标 Mac 补充已安装应用的一键定位与启动路径，避免用户必须在 Finder 中手动寻找 DMG 或应用程序。
 - [x] Changed “Confirm and write to the question archive” in the empty-question state from silently disabled to a clickable guidance hint; still waiting for the target Mac to install the latest build.
+- [x] Ran the full automatic acceptance on the latest version: build, type checks, import/OCR, question bank, answering, scoring, AI mocks, interactive explanations, difference review, mock exams, IRT, backup restore and a recheck of the arm64 packaging config all passed.
