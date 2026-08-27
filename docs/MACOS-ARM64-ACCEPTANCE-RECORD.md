@@ -16,6 +16,9 @@
 | DMG integrity | Pass | The final PASS explicitly includes integrity checks |
 | App signing | Pass (development signing) | `Apple Development: developer@example.com (TEAMID0001)`; with timestamp |
 | Hardened Runtime | Enabled | `flags=0x10000(runtime)` |
+| First window launch | Pass | After fixing preload, resource paths and Hash routing, the latest DMG went straight into the workbench on the target Mac's first launch |
+| Agnes AI connection/model discovery | Pass | After the user entered the key only inside the app on the target Mac, the connection test succeeded; the key was never passed through chat |
+| Keychain persistence | Pass | After fully quitting and reopening the app, Agnes AI still shows as configured and the key isn't echoed |
 
 ## Distribution signing and notarization status
 
@@ -25,4 +28,4 @@ This isn't a build failure. The actual output proves the app currently uses an *
 
 ## Manual acceptance still to be done by the device owner
 
-请从 `release/` 打开最新 arm64 DMG，将 `My Euclid.app` 拖入“应用程序”后启动。随后在应用内手动确认 Keychain 配置保存、模型发现、逐次授权的互动讲解与 AI 判卷、AI 草案/人工评分差异面板，以及一份非敏感测试资料的备份恢复。不得在截图、日志或反馈中包含 API 密钥。
+最新 arm64 DMG 已在目标 Mac 从“应用程序”首次直接进入工作台。剩余的手动验收是：在应用内确认 Keychain 配置保存、模型发现、逐次授权的互动讲解与 AI 判卷、AI 草案/人工评分差异面板，以及一份非敏感测试资料的备份恢复。不得在截图、日志或反馈中包含 API 密钥。

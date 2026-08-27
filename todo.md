@@ -158,4 +158,9 @@
 - [x] Recorded the actual signing state: the app uses Apple Development signing with a timestamp; Gatekeeper assesses it as rejected, and Developer ID distribution signing and Apple notarization aren't currently used.
 - [ ] 排查目标 Mac 已安装 arm64 DMG 后应用无窗口、无安全提示的启动问题；先收集应用进程状态与最近崩溃报告，不读取 Keychain 或 API 密钥。
 - [ ] 修复实机日志确认的 Electron 沙盒预加载 ESM 格式错误和 `file://` 生产页面资源绝对路径错误，重新验证 DMG 主窗口。
-- [ ] 修复目标 Mac 实测确认的 DMG 首次启动路由 404：应用可通过 Go home 进入首页，但应直接打开工作台。
+- [x] Fixed the DMG first-launch route 404 confirmed on the target Mac: the fixed arm64 DMG went straight into the workbench on first launch on the target Mac.
+- [ ] Check Anges AI's official OpenAI-compatible config; enter the key only locally in My Euclid, verify Keychain persistence and model discovery, and never pass keys through chat or logs.
+- [x] The user entered the Agnes AI config locally in My Euclid on the target Mac; the key was never passed through chat.
+- [x] Agnes AI passed model discovery/the connection test in My Euclid on the target Mac.
+- [x] Fully quit and reopened My Euclid on the target Mac; Agnes AI still shows as configured and the key isn't echoed, so Keychain persistence acceptance passed.
+- [x] Combined the automatic regressions for interactive explanations, AI draft/human differences and backup restore into one target Mac terminal command; real AI requests still must be confirmed by the user each time.
