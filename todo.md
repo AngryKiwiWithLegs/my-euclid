@@ -169,3 +169,5 @@
 - [x] Fixed saving confirmed question drafts: added explicit error messages and syncing draft IDs after saving; re-confirming already published questions now updates them in place, keeping the question bank source links.
 - [x] Implemented the inactive avatar entry point as local user profile editing; the personal offline version doesn't need sign-up or sign-in to external accounts.
 - [ ] 在目标 Apple Silicon Mac 拉取修复版，复验题目草案确认、正式发布和本地使用者资料保存。
+- [ ] 为目标 Mac 补充已安装应用的一键定位与启动路径，避免用户必须在 Finder 中手动寻找 DMG 或应用程序。
+- [x] Changed “Confirm and write to the question archive” in the empty-question state from silently disabled to a clickable guidance hint; still waiting for the target Mac to install the latest build.
