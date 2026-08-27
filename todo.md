@@ -172,3 +172,5 @@
 - [ ] 为目标 Mac 补充已安装应用的一键定位与启动路径，避免用户必须在 Finder 中手动寻找 DMG 或应用程序。
 - [x] Changed “Confirm and write to the question archive” in the empty-question state from silently disabled to a clickable guidance hint; still waiting for the target Mac to install the latest build.
 - [x] Ran the full automatic acceptance on the latest version: build, type checks, import/OCR, question bank, answering, scoring, AI mocks, interactive explanations, difference review, mock exams, IRT, backup restore and a recheck of the arm64 packaging config all passed.
+- [ ] Verify the names, page counts, OCR/review status and question publishing progress in the local archive of the three real documents the user imported on the target Mac; read only through the user's active export or state visible on the machine.
+- [x] Added and verified a read-only local archive inspector script; the script never reads or uploads problem statements, answer content, attachments or AI keys.
