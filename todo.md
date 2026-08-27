@@ -166,3 +166,6 @@
 - [x] Combined the automatic regressions for interactive explanations, AI draft/human differences and backup restore into one target Mac terminal command; real AI requests still must be confirmed by the user each time.
 - [x] The target Apple Silicon Mac ran and passed the one-click automatic acceptance: core local regressions, the interactive explanation mock chain, AI draft/human differences, confirmed report isolation, backup restore, the arm64 build, DMG layout and integrity checks.
 - [ ] 真实 Agnes AI 的题面讲解和判卷调用保持逐次用户授权；未通过自动脚本绕过此隐私边界。
+- [x] Fixed saving confirmed question drafts: added explicit error messages and syncing draft IDs after saving; re-confirming already published questions now updates them in place, keeping the question bank source links.
+- [x] Implemented the inactive avatar entry point as local user profile editing; the personal offline version doesn't need sign-up or sign-in to external accounts.
+- [ ] 在目标 Apple Silicon Mac 拉取修复版，复验题目草案确认、正式发布和本地使用者资料保存。
