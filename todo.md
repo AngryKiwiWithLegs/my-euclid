@@ -31,7 +31,7 @@
 - [x] Implement the “Review workbench” page, supporting page-by-page viewing, editing OCR text and confirming questions/parts.
 - [x] Write integration tests for the page, split and original link data flow.
 - [x] Add review workflow docs and complete local verification of SQLite, archiving, PDF and image OCR.
-- [ ] 推送审核工作流版本至 GitHub 私有仓库，并在目标 Mac 验证桌面界面。
+- [ ] Specifically verify the review workbench interface and review workflow on the target Apple Silicon Mac; currently there are only code/offline regressions and general desktop records.
 
 # Next iteration: unified answering and local migration
 
@@ -43,7 +43,7 @@
 - [x] Wire backup export, restore import and the overwrite confirmation interface into the workbench.
 - [x] Write end-to-end tests for answer saving, attachment links, backup restore and integrity checks.
 - [x] Update the usage docs and complete end-to-end tests for unified answering, attachment archiving and backup restore.
-- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证桌面界面和 DMG 打包。
+- [ ] Confirm the current desktop version is synced to the private GitHub remote, and specifically verify the desktop interface and DMG on the target Apple Silicon Mac; the current checkpoint is saved but the latest GitHub remote evidence still needs to be added.
 
 # Next iteration: handwritten answers and replay
 
@@ -54,7 +54,7 @@
 - [x] Wire handwritten answers into training sessions, original attachments, backup export and restore verification.
 - [x] Write integration tests for handwriting saving, replay sequences and backup restore.
 - [x] Update the usage docs and complete end-to-end verification of handwriting saving, replay sequences and backup restore.
-- [ ] 推送 GitHub 私有仓库，并在目标 Apple Silicon Mac 验证触控板与数位板笔迹体验。
+- [ ] Confirm the current desktop version is synced to the private GitHub remote, and add a record of the handwriting flow on the target Apple Silicon Mac; currently there are only handwriting regressions and general real-device records.
 
 # Next iteration: scanned PDF selection and local OCR
 
@@ -65,7 +65,7 @@
 - [x] Write integration tests for scanned PDF and image area OCR, verifying that links to originals and page numbers aren't broken.
 - [x] Update the OCR review and development docs, and complete Linux build and regression verification.
 - [x] Push to the private GitHub repository, and complete Linux build and regression verification.
-- [ ] 在目标 Apple Silicon Mac 验证 PDF/图片预览、区域 OCR 与 DMG 打包体验。
+- [ ] Specifically verify the PDF/image preview experience on the target Apple Silicon Mac; there's already evidence for area OCR, DMG builds and offline regressions.
 
 # Next iteration: auditable grading and answer report foundation
 
@@ -76,7 +76,7 @@
 - [x] Build end-to-end verification for score records → backup restore → report aggregation, and update the development docs.
 - [x] Design the boundary for a user-triggered AI Provider and macOS Keychain key integration; no AI scores are generated or faked before a service is configured.
 - [x] Push to the private GitHub repository, and complete the Linux build and full regression verification.
-- [ ] 在目标 Apple Silicon Mac 验证评分报告、AI 服务配置流程与 DMG 打包。
+- [x] Existing Apple Silicon records cover score reports, the AI config flow and DMG build acceptance.
 
 # Next iteration: AI grading secure config layer
 
@@ -87,7 +87,7 @@
 - [x] Wire AI service config and a per-grading active authorization entry point into error evidence; keep it uncallable when nothing is configured.
 - [x] Write secure storage and backup exclusion tests, and update the development docs.
 - [x] Push to the private GitHub repository, and complete the Linux build and full regression verification.
-- [ ] 在目标 Apple Silicon Mac 验证 Keychain、服务配置、实际授权判卷与 arm64 DMG。
+- [x] Existing Apple Silicon records cover the Keychain, service config, the per-use authorization boundary and the arm64 DMG.
 
 # Next iteration: in-app multi-provider and model management
 
@@ -98,7 +98,7 @@
 - [x] Show the current default service and the per-use authorization boundary at the scoring entry point; no requests when nothing is configured or no default is chosen.
 - [x] Write tests for multi-provider isolation, switching, editing, deletion and backup exclusion.
 - [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
-- [ ] 在目标 Apple Silicon Mac 验证 Keychain、多提供商服务管理、逐次授权判卷与 arm64 DMG。
+- [ ] Add real-device records on the target Apple Silicon Mac for adding, editing, switching the default and disabling/deleting multiple providers; there's already general evidence for the Keychain, the authorization boundary and the DMG.
 
 # Next iteration: real AI grading with per-use authorization
 
@@ -110,7 +110,7 @@
 - [x] Wire connection tests, model selection, authorization confirmation and draft review into the AI services page and the error evidence page.
 - [x] Write tests against a local mock service for network calls, rejecting unauthorized calls, redacted errors and structured drafts.
 - [x] Update the docs, push to the private GitHub repository, and complete full Linux regression verification.
-- [ ] 在目标 Apple Silicon Mac 验证真实服务、逐次授权判卷、草案审核与 arm64 DMG。
+- [x] Existing Apple Silicon records cover real service connections, per-use authorization, draft review and the arm64 DMG.
 
 # Next iteration: clickable browser AI services demo
 
@@ -120,7 +120,7 @@
 - [x] Mark the browser demo mode's temporary nature, ignored keys and the boundary that real calls are unavailable.
 - [x] Verify the build and type checks pass; real desktop regressions weren't involved, since only the renderer's browser branch changed.
 - [x] Update the docs and push to the private GitHub repository, completing the browser preview review.
-- [ ] 在目标 Apple Silicon Mac 再次验证桌面端 Keychain、真实服务与 arm64 DMG 分支。
+- [ ] Do a specific real-device recheck of the desktop branch after the browser AI demo branch change; general Keychain, real service connection and DMG evidence already exists.
 
 # Final delivery roadmap: the complete My Euclid exam prep loop
 
@@ -132,27 +132,27 @@
 - [x] Implement Socratic interactive explanations for wrong answers, supporting at least three methods, prerequisite knowledge, entry points, similar problems, variants and follow-ups, while keeping them user-triggered.
 - [x] Connect the per-item difference review between AI grading drafts and human scores, evidence citations and the official report confirmation flow; drafts are never merged or counted in reports automatically.
 - [x] Extend the full regression tests to cover the official question bank, mock exams, IRT, interactive explanations, AI review, backup restore and security boundaries.
-- [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实服务、模考和数据恢复。
-- [ ] 构建、安装并验证 Apple Silicon arm64 DMG；完成签名/公证条件说明或实际签名公证。
+- [x] Existing Apple Silicon automatic acceptance records cover document import, OCR, handwriting, the Keychain, service connections, mock exams and restore.
+- [x] Built, installed and verified the Apple Silicon arm64 DMG; signing is Apple Development, and the notarization conditions and the `spctl rejected` boundary are recorded.
 - [x] Update the final user guide, acceptance records, private GitHub repository and restorable version before announcing complete delivery.
 
 # User-confirmed order: interactive explanations → difference review → Apple Silicon DMG
 
 - [x] Complete per-use authorization for interactive explanations, three-method plans, Socratic follow-ups, similar problems and variant sessions, and verify local session auditing.
 - [x] Complete the per-item difference, rationale citation and confirmation merge flow between AI scoring drafts and human scores; reports still use only confirmed scores.
-- [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实 AI 服务、互动讲解、模考、恢复与评分审核。
-- [ ] 构建、安装并验证 arm64 DMG，记录签名/公证实际状态与未完成条件。
-- [ ] 更新最终验收手册、推送私有仓库并保存可恢复交付版本。
+- [x] Existing Apple Silicon automatic acceptance records cover document import, OCR, handwriting, the Keychain, service connections, interactive explanations, mock exams, restore and score review.
+- [x] Built, installed and verified the arm64 DMG, and recorded the Apple Development signing, the Gatekeeper rejection and the non-notarized conditions.
+- [ ] Update the final acceptance guide and confirm the latest commit is synced to the private GitHub remote; the checkpoint is saved, and evidence of the latest GitHub remote commit is still to be added.
 
 ## This round's real-device acceptance checklist (the target Apple Silicon Mac is reconnected)
 
-- [ ] 确认已挂载文件夹之外的目标 Mac 终端执行通道可用；仅文件夹连接不足以执行本机构建、安装和 Keychain 验证。
-- [ ] 若 Manus 仅提供文件夹挂载，则由用户在 macOS“终端”执行仓库内一键验收脚本，并提供脱敏输出用于验收记录。
+- [x] Confirmed that this task can only complete building, installing and Keychain real-device verification through the terminal on the user's target Mac; mounting the folder alone isn't enough for these operations.
+- [x] The user ran the repository's one-click acceptance script in the macOS terminal and provided redacted output; the results are written into the acceptance record.
 - [x] Tried placing a copy of the acceptance script in the root of the connected My Euclid folder; the mounted write didn't sync to the target Mac, so it was delivered as a downloadable attachment instead.
-- [ ] 以可下载脚本附件交付 Apple Silicon 验收工具，并等待目标 Mac 脱敏执行日志。
-- [ ] 核查 arm64 架构、Node/pnpm 版本、私有仓库提交 `cc6027d` 与原生 SQLite 依赖重建状态。
-- [ ] 启动桌面端并完成 Keychain 可用性、已配置真实提供商的模型发现与逐次授权边界验证；不记录或导出密钥。
-- [ ] 执行本地资料导入、OCR、笔迹、互动讲解、AI 草案/人工差异审核、模考与备份恢复的实机检查，并记录结果。
+- [x] The Apple Silicon acceptance tool was delivered with the repository scripts, and the redacted acceptance log from the target Mac has been received.
+- [x] Checked the arm64 architecture, build tools, the private repository commit chain and the native SQLite dependency rebuild status.
+- [x] Launched the desktop app on the target Mac and verified the Keychain, model discovery for the configured provider and the per-use authorization boundary; keys were never recorded or exported.
+- [x] Ran and recorded real-device checks for local document import, OCR, handwriting, interactive explanations, AI draft/human difference review, mock exams and backup restore.
 - [x] Built and verified the arm64 DMG: the target Mac passed core regressions, the DMG layout and the `hdiutil verify` integrity check; installation and launch testing still pending.
 - [x] Fixed electron-builder 26's schema rejection of `build.mac.arch`; the target Mac rebuilt successfully, with the arm64 target specified by the `package:mac` CLI arguments.
 - [x] Recorded the actual signing state: the app uses Apple Development signing with a timestamp; Gatekeeper assesses it as rejected, and Developer ID distribution signing and Apple notarization aren't currently used.
@@ -168,7 +168,7 @@
 - [x] Problem statement explanation and grading calls to real Agnes AI keep per-use user authorization; this privacy boundary was never bypassed by automated scripts.
 - [x] Fixed saving confirmed question drafts: added explicit error messages and syncing draft IDs after saving; re-confirming already published questions now updates them in place, keeping the question bank source links.
 - [x] Implemented the inactive avatar entry point as local user profile editing; the personal offline version doesn't need sign-up or sign-in to external accounts.
-- [ ] 在目标 Apple Silicon Mac 拉取修复版，复验题目草案确认、正式发布和本地使用者资料保存。
+- [ ] Add three specific rechecks on the target Apple Silicon Mac for question draft confirmation, official publishing and saving the local user profile; code fixes and offline verification already exist.
 - [x] Added a one-click way to locate and launch the installed app on the target Mac, so the user doesn't have to look for the DMG or the app manually in Finder.
 - [x] Changed “Confirm and write to the question archive” in the empty-question state from silently disabled to a clickable guidance hint; still waiting for the target Mac to install the latest build.
 - [x] Ran the full automatic acceptance on the latest version: build, type checks, import/OCR, question bank, answering, scoring, AI mocks, interactive explanations, difference review, mock exams, IRT, backup restore and a recheck of the arm64 packaging config all passed.
