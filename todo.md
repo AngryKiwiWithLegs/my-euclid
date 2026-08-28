@@ -174,3 +174,15 @@
 - [x] Ran the full automatic acceptance on the latest version: build, type checks, import/OCR, question bank, answering, scoring, AI mocks, interactive explanations, difference review, mock exams, IRT, backup restore and a recheck of the arm64 packaging config all passed.
 - [ ] Verify the names, page counts, OCR/review status and question publishing progress in the local archive of the three real documents the user imported on the target Mac; read only through the user's active export or state visible on the machine.
 - [x] Added and verified a read-only local archive inspector script; the script never reads or uploads problem statements, answer content, attachments or AI keys.
+
+
+# Final handoff and audit (2026-08-28)
+
+- [x] Audited the private GitHub repository, remote main, key files and leftovers from the accidentally triggered web template.
+- [x] Fixed the SQLite inspector failing on first run because the userData parent directory didn't exist.
+- [x] Ran the TypeScript check, Electron build and core offline regressions.
+- [x] Generated the overall project development archive `docs/PROJECT-DEVELOPMENT-ARCHIVE.md`.
+- [x] Generated the next-AI handoff doc `docs/AI-HANDOFF.md`.
+- [x] Generated the acceptance matrix `docs/ACCEPTANCE-MATRIX.md`.
+- [x] Generated the size and token audit `docs/SIZE-AND-SCOPE-AUDIT.md`.
+- [ ] Save the final checkpoint, and deliver the current completeness, GitHub integrity and remaining real-device/notarization items.
