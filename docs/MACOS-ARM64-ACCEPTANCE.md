@@ -33,7 +33,15 @@ Then manually add your own OpenAI-compatible provider in “AI services”. Conf
 
 After running the script, the DMG is in `release/`. Double-click to open it, drag `My Euclid.app` into “Applications”, then launch it from “Applications”. The script's `codesign` and `spctl` output is recorded as one of three states: signed and assessable, signed but not notarized, unsigned. The current repository has no Apple Developer signing identity or notarization credentials configured, so **a buildable arm64 DMG isn't the same as a signed/notarized release**.
 
-如需让脚本从只读 DMG 内启动应用以核对首次启动，可改用：
+After installing, if you don't want to look for the app in Finder, you can run the one-click launch script in the project root:
+
+```bash
+bash scripts/open-latest-macos-build.sh
+```
+
+The script works in this order: first opens the installed `/Applications/My Euclid.app`; if the app isn't installed yet, opens the newest `.app` found under the repository's `release/`; if there's only a DMG, opens the newest `.dmg` for installation. The script only calls macOS `open`, and never reads userData, the Keychain, problem statements, answers or API keys.
+
+To have the verification script launch the app from inside the read-only DMG to check first launch, use instead:
 
 ```bash
 bash scripts/verify-macos-arm64.sh --open-dmg

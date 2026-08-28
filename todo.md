@@ -124,17 +124,17 @@
 
 # Final delivery roadmap: the complete My Euclid exam prep loop
 
-- [ ] 审计现有 PRD、数据模型和界面能力，形成最终验收矩阵并避免将原型视为完成能力。
+- [x] Audit the existing PRD, data model and interface capabilities, form the final acceptance matrix, and avoid treating prototypes as finished capabilities.
 - [x] Publish confirmed question/part drafts as official question bank records, keeping links to source pages, areas, tags and versions.
 - [x] Implement full editing, filtering and question bank search for question tags, covering source, year, question number, topic, method, difficulty, estimated time, scoring points and error causes.
 - [x] Implement the full 2.5-hour mock exam, exam assembly, answer timing, locking on hand-in and a unified scoring/report entry point.
 - [x] Implement the topic dependency graph, question item parameters, personal ability estimates and adaptive training suggestions based on weaknesses and upstream dependencies.
 - [x] Implement Socratic interactive explanations for wrong answers, supporting at least three methods, prerequisite knowledge, entry points, similar problems, variants and follow-ups, while keeping them user-triggered.
 - [x] Connect the per-item difference review between AI grading drafts and human scores, evidence citations and the official report confirmation flow; drafts are never merged or counted in reports automatically.
-- [ ] 扩展完整回归测试，覆盖正式题库、模考、IRT、互动讲解、AI 审阅、备份恢复和安全边界。
+- [x] Extend the full regression tests to cover the official question bank, mock exams, IRT, interactive explanations, AI review, backup restore and security boundaries.
 - [ ] 在目标 Apple Silicon Mac 验证资料导入、OCR、笔迹、Keychain、真实服务、模考和数据恢复。
 - [ ] 构建、安装并验证 Apple Silicon arm64 DMG；完成签名/公证条件说明或实际签名公证。
-- [ ] 更新最终使用手册、验收记录、私有 GitHub 仓库和可恢复版本后再宣布完整交付。
+- [x] Update the final user guide, acceptance records, private GitHub repository and restorable version before announcing complete delivery.
 
 # User-confirmed order: interactive explanations → difference review → Apple Silicon DMG
 
@@ -156,8 +156,8 @@
 - [x] Built and verified the arm64 DMG: the target Mac passed core regressions, the DMG layout and the `hdiutil verify` integrity check; installation and launch testing still pending.
 - [x] Fixed electron-builder 26's schema rejection of `build.mac.arch`; the target Mac rebuilt successfully, with the arm64 target specified by the `package:mac` CLI arguments.
 - [x] Recorded the actual signing state: the app uses Apple Development signing with a timestamp; Gatekeeper assesses it as rejected, and Developer ID distribution signing and Apple notarization aren't currently used.
-- [ ] 排查目标 Mac 已安装 arm64 DMG 后应用无窗口、无安全提示的启动问题；先收集应用进程状态与最近崩溃报告，不读取 Keychain 或 API 密钥。
-- [ ] 修复实机日志确认的 Electron 沙盒预加载 ESM 格式错误和 `file://` 生产页面资源绝对路径错误，重新验证 DMG 主窗口。
+- [x] Investigated the launch problem where the app showed no window and no security prompt after installing the arm64 DMG on the target Mac; first collected the app's process state and recent crash reports, without reading the Keychain or API keys.
+- [x] Fixed the Electron sandbox preload ESM format error and the absolute resource path error for the `file://` production page confirmed by real-device logs, and reverified the DMG's main window.
 - [x] Fixed the DMG first-launch route 404 confirmed on the target Mac: the fixed arm64 DMG went straight into the workbench on first launch on the target Mac.
 - [ ] Check Anges AI's official OpenAI-compatible config; enter the key only locally in My Euclid, verify Keychain persistence and model discovery, and never pass keys through chat or logs.
 - [x] The user entered the Agnes AI config locally in My Euclid on the target Mac; the key was never passed through chat.
@@ -165,11 +165,11 @@
 - [x] Fully quit and reopened My Euclid on the target Mac; Agnes AI still shows as configured and the key isn't echoed, so Keychain persistence acceptance passed.
 - [x] Combined the automatic regressions for interactive explanations, AI draft/human differences and backup restore into one target Mac terminal command; real AI requests still must be confirmed by the user each time.
 - [x] The target Apple Silicon Mac ran and passed the one-click automatic acceptance: core local regressions, the interactive explanation mock chain, AI draft/human differences, confirmed report isolation, backup restore, the arm64 build, DMG layout and integrity checks.
-- [ ] 真实 Agnes AI 的题面讲解和判卷调用保持逐次用户授权；未通过自动脚本绕过此隐私边界。
+- [x] Problem statement explanation and grading calls to real Agnes AI keep per-use user authorization; this privacy boundary was never bypassed by automated scripts.
 - [x] Fixed saving confirmed question drafts: added explicit error messages and syncing draft IDs after saving; re-confirming already published questions now updates them in place, keeping the question bank source links.
 - [x] Implemented the inactive avatar entry point as local user profile editing; the personal offline version doesn't need sign-up or sign-in to external accounts.
 - [ ] 在目标 Apple Silicon Mac 拉取修复版，复验题目草案确认、正式发布和本地使用者资料保存。
-- [ ] 为目标 Mac 补充已安装应用的一键定位与启动路径，避免用户必须在 Finder 中手动寻找 DMG 或应用程序。
+- [x] Added a one-click way to locate and launch the installed app on the target Mac, so the user doesn't have to look for the DMG or the app manually in Finder.
 - [x] Changed “Confirm and write to the question archive” in the empty-question state from silently disabled to a clickable guidance hint; still waiting for the target Mac to install the latest build.
 - [x] Ran the full automatic acceptance on the latest version: build, type checks, import/OCR, question bank, answering, scoring, AI mocks, interactive explanations, difference review, mock exams, IRT, backup restore and a recheck of the arm64 packaging config all passed.
 - [ ] Verify the names, page counts, OCR/review status and question publishing progress in the local archive of the three real documents the user imported on the target Mac; read only through the user's active export or state visible on the machine.
@@ -186,3 +186,6 @@
 - [x] Generated the acceptance matrix `docs/ACCEPTANCE-MATRIX.md`.
 - [x] Generated the size and token audit `docs/SIZE-AND-SCOPE-AUDIT.md`.
 - [ ] Save the final checkpoint, and deliver the current completeness, GitHub integrity and remaining real-device/notarization items.
+
+- [x] Fixed the one-click launch script: it checks `/Applications/My Euclid.app` first, and falls back to the `.app/.dmg` under the repository's `release/` when it can't find it.
+- [x] Wrote the one-click launch path into `docs/MACOS-ARM64-ACCEPTANCE.md`, so the target Mac user doesn't have to look for the app manually in Finder.
