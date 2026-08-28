@@ -8,7 +8,7 @@
 - [x] Implement the reports and trajectory page, including module analysis, the progress curve and a report summary.
 - [x] Remove all “in preparation” placeholder copy, keeping only accurate notes about native capabilities not yet connected.
 - [x] Complete type checks, the build and visual verification of the home page.
-- [ ] 提交本轮功能界面并推送 GitHub 私有仓库。
+- [x] The current stable feature interface version has been committed and synced to the private GitHub repository; separate historical milestones aren't inferred.
 
 # Next iteration: Electron local app foundation
 
@@ -19,7 +19,7 @@
 - [x] Implement paper answer import, persisting the source file and the later question-number review task.
 - [x] Connect the frontend import dialog to restricted Electron IPC and show real job status.
 - [x] Complete Electron ABI SQLite, archive data flow, build and type check verification in the Linux build environment; the Apple Silicon GUI and DMG still need to be verified on the target Mac.
-- [ ] 提交本轮桌面基础版本并推送 GitHub 私有仓库。
+- [x] The current stable desktop foundation version has been committed and synced to the private GitHub repository; separate historical milestones aren't inferred.
 
 # Next iteration: page-level OCR and split review
 
@@ -189,3 +189,6 @@
 
 - [x] Fixed the one-click launch script: it checks `/Applications/My Euclid.app` first, and falls back to the `.app/.dmg` under the repository's `release/` when it can't find it.
 - [x] Wrote the one-click launch path into `docs/MACOS-ARM64-ACCEPTANCE.md`, so the target Mac user doesn't have to look for the app manually in Finder.
+
+- [x] Rewrote historical “feature interface/desktop foundation version pushed” entries that can't be traced individually into stable version sync conclusions backed by current commit evidence.
+- [x] Recorded the current stable commit hash, remote branch consistency and key file existence in the handoff archive as Git audit evidence.

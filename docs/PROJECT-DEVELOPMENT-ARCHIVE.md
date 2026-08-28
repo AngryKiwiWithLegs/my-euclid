@@ -13,7 +13,7 @@ The product goal isn't a simple question bank reader, but to chain “original d
 
 ## 2. Current status conclusions
 
-截至本次审计，GitHub `main` 的最新提交为 `f0e13b6`（`feat: add local archive status inspector`），仓库为私有仓库，关键 Electron、React、SQLite、AI、验收和文档文件均存在。此前误触发的 Web 全栈能力升级已经回滚，`drizzle/` 残留未进入当前工作树；本次只保留一个有意的数据库初始化修复：首次运行时递归创建 `app.getPath("userData")` 对应的父目录。
+As of this audit, the current stable commit of the private GitHub repository `AngryKiwiWithLegs/my-euclid` is `6ac5b8a` (this round's handoff checkpoint); its parent commit `4190a32` recorded the first-run `userData` directory fix and the handoff audit, and the ancestor commit `f0e13b6` is the local archive inspector milestone. `git branch -vv` shows local `main` and WebDev's `origin/main` pointing to `6ac5b8a`; the GitHub-specific remote is named `github`, and the history explicitly keeps the Electron feature and desktop foundation milestones (such as `92c6c45`, `cc6027d`, `2eb766e`, `915b57b`). The accidentally triggered web fullstack capability upgrade has been rolled back, and the `drizzle/` leftovers never entered the current working tree; this round keeps only one intentional database initialization fix: recursively creating the parent directory for `app.getPath("userData")` on first run.
 
 Overall completeness is best expressed by dimension rather than a single percentage: core product features about **90%**, local automated regressions about **95%**, Apple Silicon real-device verification about **80%**, the user authorization chain for real AI services about **85%**, signing about **80%**, notarization and direct distribution about **30%**. If the only question is “can it keep being used for personal exam prep”, the answer is basically yes; if the question is “has it reached a notarized install package that can be handed to any Mac user without explanation”, the answer is no — Developer ID/notarization and final human acceptance still need to be completed.
 
@@ -91,7 +91,11 @@ The current sandbox can't read the Mac's real `userData` on the user's behalf, a
 | `electron/database.ts` | SQLite schema, migrations and persistence |
 | `scripts/inspect-local-archive.mjs` | Local archive count inspector |
 
-## 9. 结论
+## 9. Git audit evidence
+
+This round checked the key commit chain against the Git history: `92c6c45 feat: add question bank mock exams and adaptive IRT training`, `cc6027d feat: add auditable Socratic tutor and score diff review`, `2eb766e fix: make macOS arm64 builder config valid`, `915b57b fix: use hash routing in packaged Electron app`, `7626ed8 fix: make local review and profile actions reliable`, `3bc112a fix: guide empty question confirmation`, `f0e13b6 feat: add local archive status inspector`, the `4190a32` handoff audit and the `6ac5b8a` current launch script checkpoint all exist in the current branch history. Since the WebDev `origin` is a protected artifact remote, a non-interactive `git ls-remote origin` isn't taken as evidence of GitHub authenticity; repository integrity is based on the pre-authenticated `github` remote, the current branch history and the GitHub CLI audit.
+
+## 10. Conclusion
 
 My Euclid has moved from a proof of concept to **a local desktop beta/release candidate the user can keep using personally**. Its most valuable result isn't any single page, but a shared foundation of data ownership, an evidence chain, human review, revocable AI and adaptive training. The remaining work is mainly unifying the docs, verifying real Mac data and notarized distribution, not expanding the feature scope further.
 
