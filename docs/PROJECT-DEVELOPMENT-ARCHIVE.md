@@ -2,7 +2,7 @@
 
 **Document version:** 2026-08-28  
 **Project:** My Euclid, a personal Euclid math contest prep client  
-**作者：** Manus AI  
+**Author:** My Euclid development log (maintained with AI collaboration)
 **Repository:** `https://github.com/AngryKiwiWithLegs/my-euclid` (private)
 
 ## 1. Project positioning

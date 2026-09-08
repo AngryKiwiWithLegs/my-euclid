@@ -54,7 +54,7 @@
 
 | Control | Status | Constraint |
 | --- | --- | --- |
-| 不要求外部账户注册 | PASS | 本地 profile 编辑器；不把 Manus OAuth 当作桌面产品需求 |
+| No external account sign-up required | PASS | Local profile editor; no external platform OAuth is treated as a desktop product requirement |
 | API keys not in SQLite | PASS | Secure storage boundary and test coverage |
 | API keys not in backups | PASS | Backups contain only local business data and files, no keys |
 | No arbitrary fs in the renderer | PASS | Called through the preload allowlist |
