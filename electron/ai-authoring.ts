@@ -134,24 +134,6 @@ function buildSplitPrompt(pages: Array<{ pageNumber: number; text: string }>, or
   return `You are an exam archive expert for the Euclid Mathematics Contest. Below is the OCR text of each page of the paper “${originalName}”. Split the whole document into separate questions (main problems):\n- Each question includes a question number label (such as "1" or "3"), a short English title, and the full problem statement prompt_text (keep the original English problem text and math notation; do not translate).\n- Split the parts under a main problem into subquestions (label such as "(a)", text being that part's text). Use an empty array when there are no parts.\n- metadata gives archiving suggestions: source_name, competition_year, question_number, primary_topic (the main topic, in English, such as "Sequences and recurrences"), secondary_topics, question_type (such as "Full solution"), methods, difficulty (1-5), estimated_minutes, maximum_points (full marks for the question), scoring_notes.\n- Use only questions that really appear in the text; do not invent any. You must output one object for every real question, and prompt_text must be non-empty. Output strict JSON with the structure: ${schema}\n\nPage texts:\n${pageBlock}`;
 }
 
-function pageDraftFallback(pages: Array<{ id: string; pageNumber: number; text: string }>, originalName: string): Array<{ draft: QuestionDraft; meta: QuestionBankMetadataInput }> {
-  return pages.map((page, index) => {
-    const draft: QuestionDraft = { id: randomUUID(), pageId: page.id, label: `P${page.pageNumber}`, title: `${originalName} · 第 ${page.pageNumber} 页`, promptText: page.text.slice(0, 20_000), ordinal: index + 1, subquestions: [] };
-    return { draft, meta: {
-      sourceName: originalName,
-      primaryTopic: "Uncategorized",
-      secondaryTopics: [],
-      questionType: "Full solution",
-      methods: [],
-      proofRequired: false,
-      scoringNotes: "AI splitting failed, so this was archived from the original page text as a fallback; revise it in the question bank.",
-      priority: 2,
-      tags: [{ category: "来源", value: "AI 自动审核", source: "ai_suggestion" }],
-      subquestions: [],
-    } satisfies QuestionBankMetadataInput };
-  });
-}
-
 async function autoReviewDocument(app: App, provider: ResolvedProvider, documentId: string): Promise<AutoReviewDocumentResult> {
   const detail = getReviewDocument(app, documentId);
   if (!detail) throw new Error("The document awaiting review doesn't exist.");
@@ -179,38 +161,52 @@ async function autoReviewDocument(app: App, provider: ResolvedProvider, document
   const pageTexts = fresh.pages.map(page => ({ id: page.id, pageNumber: page.pageNumber, text: page.ocrText.trim() })).filter(page => page.text);
   if (!pageTexts.length) throw new Error(`《${fresh.originalName}》没有可切分的 OCR 文本；请先处理 OCR 失败的页面。`);
 
-  // 切分分块调用：每次送 6 页，单块失败不影响其余块；全部失败再按页兜底。
+  // Splitting is called in chunks: 3 pages each time; a failed chunk is retried page by page; only when a single page also fails is the whole page text used as a fallback.
   let pairs: Array<{ draft: QuestionDraft; meta: QuestionBankMetadataInput }> = [];
   const splitWarnings: string[] = [];
-  const CHUNK = 6;
+  const splitChunk = async (chunk: Array<{ id: string; pageNumber: number; text: string }>) => {
+    const split = parseAiJson(await callAi(provider, "You are an expert Euclid mathematics contest paper archivist. Return valid JSON only.", buildSplitPrompt(chunk, fresh.originalName), 180_000));
+    const rawQuestions = Array.isArray(split.questions) ? split.questions as unknown[] : (Array.isArray(split.items) ? split.items as unknown[] : []);
+    const chunkPairs = rawQuestions.slice(0, 40).map((rawQuestion, index) => {
+      const question = (rawQuestion ?? {}) as Record<string, unknown>;
+      const pageNumber = asOptionalNumber(question.page_number ?? question.pageNumber, 1, 10_000) ?? chunk[0]!.pageNumber;
+      const page = fresh.pages.find(item => item.pageNumber === pageNumber) ?? fresh.pages.find(item => item.id === chunk[0]!.id) ?? fresh.pages[0]!;
+      return normalizeAiQuestion(rawQuestion, { pageId: page.id, labelPrefix: "", sourceName: fresh.originalName }, index);
+    }).filter((pair): pair is { draft: QuestionDraft; meta: QuestionBankMetadataInput } => pair !== null);
+    if (!chunkPairs.length) throw new Error("The AI returned no valid problem statements");
+    return chunkPairs;
+  };
+  const pageFallback = (page: { id: string; pageNumber: number; text: string }): { draft: QuestionDraft; meta: QuestionBankMetadataInput } => ({
+    draft: { id: randomUUID(), pageId: page.id, label: `P${page.pageNumber}`, title: `${fresh.originalName} · 第 ${page.pageNumber} 页`, promptText: page.text.slice(0, 20_000), ordinal: 0, subquestions: [] },
+    meta: { sourceName: fresh.originalName, primaryTopic: "未分类", secondaryTopics: [], questionType: "解答题", methods: [], proofRequired: false, scoringNotes: "AI 切分失败，按原始页文本兜底归档；请在题库中修订。", priority: 2, tags: [{ category: "来源", value: "AI 自动审核", source: "ai_suggestion" }], subquestions: [] } satisfies QuestionBankMetadataInput,
+  });
+  const CHUNK = 3;
   for (let start = 0; start < pageTexts.length; start += CHUNK) {
     const chunk = pageTexts.slice(start, start + CHUNK);
-    let questionIndex = pairs.length;
     try {
-      const split = parseAiJson(await callAi(provider, "You are an expert Euclid mathematics contest paper archivist. Return valid JSON only.", buildSplitPrompt(chunk, fresh.originalName), 180_000));
-      const rawQuestions = Array.isArray(split.questions) ? split.questions as unknown[] : (Array.isArray(split.items) ? split.items as unknown[] : []);
-      const chunkPairs = rawQuestions.slice(0, 40).map((rawQuestion, index) => {
-        const question = (rawQuestion ?? {}) as Record<string, unknown>;
-        const pageNumber = asOptionalNumber(question.page_number ?? question.pageNumber, 1, 10_000) ?? chunk[0]!.pageNumber;
-        const page = fresh.pages.find(item => item.pageNumber === pageNumber) ?? fresh.pages.find(item => item.id === chunk[0]!.id) ?? fresh.pages[0]!;
-        return normalizeAiQuestion(rawQuestion, { pageId: page.id, labelPrefix: "", sourceName: fresh.originalName }, questionIndex + index);
-      }).filter((pair): pair is { draft: QuestionDraft; meta: QuestionBankMetadataInput } => pair !== null);
-      pairs = pairs.concat(chunkPairs);
-      questionIndex = pairs.length;
-    } catch (error) {
-      splitWarnings.push(`第 ${chunk[0]!.pageNumber}-${chunk[chunk.length - 1]!.pageNumber} 页: ${error instanceof Error ? error.message : "切分失败"}`);
+      const chunkPairs = await splitChunk(chunk);
+      for (const pair of chunkPairs) { pair.draft.ordinal = pairs.length + 1; pairs.push(pair); }
+    } catch (chunkError) {
       for (const page of chunk) {
-        const draft: QuestionDraft = { id: randomUUID(), pageId: page.id, label: `P${page.pageNumber}`, title: `${fresh.originalName} · 第 ${page.pageNumber} 页`, promptText: page.text.slice(0, 20_000), ordinal: pairs.length + 1, subquestions: [] };
-        pairs.push({ draft, meta: { sourceName: fresh.originalName, primaryTopic: "未分类", secondaryTopics: [], questionType: "解答题", methods: [], proofRequired: false, scoringNotes: "AI 切分失败，按原始页文本兜底归档；请在题库中修订。", priority: 2, tags: [{ category: "来源", value: "AI 自动审核", source: "ai_suggestion" }], subquestions: [] } satisfies QuestionBankMetadataInput });
+        try {
+          const singlePairs = await splitChunk([page]);
+          for (const pair of singlePairs) { pair.draft.ordinal = pairs.length + 1; pairs.push(pair); }
+        } catch (pageError) {
+          splitWarnings.push(`第 ${page.pageNumber} 页切分失败已按页兜底（${pageError instanceof Error ? pageError.message : "原因未知"}）`);
+          const pair = pageFallback(page);
+          pair.draft.ordinal = pairs.length + 1;
+          pairs.push(pair);
+        }
       }
+      void chunkError;
     }
   }
-  if (!pairs.length) pairs = pageDraftFallback(pageTexts, fresh.originalName);
+  if (!pairs.length) pairs = pageTexts.map(pageFallback);
 
   saveQuestionDrafts(app, documentId, pairs.map(pair => pair.draft));
   const { published, failures } = publishDraftsIndividually(app, documentId, pairs);
   if (!published.length) throw new Error(`《${fresh.originalName}》的题目全部发布失败：${failures.join("；") || "原因未知"}${[...ocrWarnings, ...splitWarnings].length ? `。处理中警告：${[...ocrWarnings, ...splitWarnings].join("；")}` : ""}`);
-  return { sourceDocumentId: documentId, originalName: fresh.originalName, pagesReviewed, questionsPublished: published.length };
+  return { sourceDocumentId: documentId, originalName: fresh.originalName, pagesReviewed, questionsPublished: published.length, warnings: [...ocrWarnings, ...splitWarnings] };
 }
 
 export async function autoReviewAllDocuments(app: App, storage: SecureStringStorage, platform?: NodeJS.Platform): Promise<AutoReviewSummary> {
