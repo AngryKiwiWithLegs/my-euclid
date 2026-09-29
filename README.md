@@ -2,14 +2,14 @@
 
 **My Euclid** is a personal macOS prep client for the Euclid Mathematics Contest. It turns problem documents you hold locally into a traceable, splittable, taggable, trainable dataset, and puts online answers and uploaded paper answers into one loop of scoring, analysis and review.
 
-> 当前仓库已提供 **Electron 桌面壳、SQLite 本地归档与 React 工作台**。桌面模式已接入资料选择、原件复制归档、文本层提取、图片 OCR、扫描 PDF 页图渲染、人工审核、区域框选与局部 OCR；自动切分建议、AI 判卷和 IRT 训练仍将在后续迭代接入。
+> The repository currently provides an **Electron desktop shell, local SQLite archiving and a React workbench**. Desktop mode already supports document selection and original archiving, PDF text-layer extraction, image OCR (English), scanned PDF page rendering, human review, area selection and local OCR; AI automatic review (OCR proofreading, question splitting, tag suggestions; off by default, toggleable), per-use authorized AI grading, interactive explanations, variant authoring, AI exam assembly and IRT adaptive training are all implemented. Import uses multiple selection in the native macOS file picker; drag-and-drop, folder and URL import aren't implemented yet.
 
 ## Confirmed product capabilities
 
 | Area | Capability |
 | --- | --- |
-| **题源** | 拖拽导入 PDF、扫描 PDF、图片、文本；导入文件夹；由 URL 导入。原件永久本地保留，并和切分结果建立页码与区域回链。 |
-| **重构** | 云端 AI 在用户主动启用后执行 OCR，建议“大题—小问”边界与多维标签；用户可审核、批量修改、撤销。 |
+| **Sources** | Import PDFs, scanned PDFs, images and text through multiple selection in the system file picker. Originals are kept locally for good, with page and area links to the split results. (Drag-and-drop, folder and URL import aren't implemented yet.) |
+| **Restructuring** | After the user explicitly turns it on, cloud AI proofreads OCR text, suggests "main problem—part" boundaries and multi-dimensional tags, and publishes drafts; users can revise and batch-edit in the review workbench. |
 | **Answering** | Supports keyboard LaTeX, a handwriting board, and photo or scan uploads of paper answers; multiple answers in different forms coexist on a timeline under the same question. |
 | **Training** | Single-question training, tag filtering, deep focused training, and strict 2.5-hour full Euclid mock exams. |
 | **Feedback** | AI estimated scores, scoring points and rationales, error cause analysis, three or more solutions, links to similar problems, variant follow-ups, and full answer sheet reports. |
@@ -31,6 +31,8 @@
 | [Secure AI service config](./docs/AI-SECURITY.md) | macOS Keychain key isolation, redacted state, backup exclusion and the explicit authorization boundary. |
 | [Per-use authorized AI grading](./docs/AI-ASSESSMENT.md) | Model discovery, send scope review, one-time authorization, structured scoring drafts and local auditing. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
+| [User guide](./docs/USER-GUIDE.md) | Installation, features and privacy notes for everyday users. |
+| [Code quality audit](./docs/CODE-AUDIT-2026-09-27.md) | The 2026-09 full code audit: scores, issue list and fix record. |
 
 ## Running the current version
 

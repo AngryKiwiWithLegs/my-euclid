@@ -101,7 +101,10 @@ The following APIs are exposed through `contextBridge`; never call Node `fs`, `p
 | `assessment` | `listSessions`, `listRecords`, `getRecord`, `getDashboard`, `saveManual` | Score records, evidence, reports and cumulative statistics |
 | `ai` | Provider registry/save/default/remove, `testProvider`, `listModels` | Config and connection tests |
 | `ai` | `prepareAssessment`, `runAssessment` | After showing the scoring send preview, runs AI draft scoring with a one-time authorization token |
-| `ai` | `prepareTutor`, `runTutor`, `askTutor` | Tutor 预览、首次运行、会话追问 |
+| `ai` | `prepareTutor`, `runTutor`, `askTutor` | Tutor send scope preview (local), first run after user confirmation, session follow-ups |
+| `ai` | `autoReviewAll` | Batch OCR proofreading + splitting + publishing (whether it triggers automatically after import depends on the user's toggle; off by default) |
+| `ai` | `generateVariants` | Generates and publishes AI variant questions from an existing question |
+| `ai` | `composeMockExam` | AI exam assembly (with a local balanced selection as fallback when the bank is short) |
 | `practice` | `saveResponse`, `selectPaperAttachments`, `saveInkResponse`, `getInkResponse` | Three answer forms and versioned responses |
 | `backup` | `export`, `selectForRestore`, `restore(token)` | Local backup and restore |
 | `app` | `openExternal(url)` | Restricted external link opening |
@@ -114,7 +117,7 @@ Providers use the OpenAI-compatible HTTPS `chat/completions` form. Config fields
 
 The scoring flow must follow: choose session/response → `prepareAssessment` → show the problem statement, answer, full marks, attachments and disclosure → explicit user confirmation → `runAssessment(authorizationToken)` → validate the structured response → write `origin="ai"`, `status="draft"` → human confirmation by the user → only then enter the report. Tokens are short-lived; the current preview shows a ten-minute limit. Never treat an AI draft as a confirmed score.
 
-Tutor 流程同样先准备并展示发送范围，再由用户授权。Tutor 计划应至少保留三种方法，并支持会话追问；不要在没有真实请求证据时声称“AI 已经解答了某道用户题目”。
+The Tutor flow likewise first prepares a send scope preview locally (`prepareTutor` doesn't go online), and calls `runTutor` only after the user confirms in the panel; follow-ups (`askTutor`) are sent by the user one at a time, naturally authorized per use. Tutor plans should keep at least three methods and support session follow-ups; never claim "the AI has already solved one of the user's problems" without evidence of a real request.
 
 ## Data and migrations
 
@@ -124,7 +127,7 @@ The database file is:
 <app.getPath("userData")>/my-euclid.sqlite
 ```
 
-`getDatabase(app)` 现在会先创建父目录，再打开 SQLite；所有迁移集中在 `electron/database.ts`，不要单独创建第二套 schema。当前数据模型至少覆盖：`source_documents`、`document_pages`、`import_jobs`、`question_drafts`、`subquestion_drafts`、`question_bank`、`practice_sessions`、`practice_responses`、`response_attachments`、`ink_layers`、`ink_strokes`、`assessment_records`、`assessment_evidence`、`assessment_mistakes`、`assessment_modules`、`ai_run_audits`、知识节点/边和 IRT 参数。
+`getDatabase(app)` now creates the parent directory first, then opens SQLite; all migrations are centralized in `electron/db/connection.ts` (`database.ts` is the facade barrel after the split by domain); don't create a second schema separately. The current data model covers at least: `source_documents`, `document_pages`, `import_jobs`, `question_drafts`, `subquestion_drafts`, `question_bank`, `practice_sessions`, `practice_responses`, `response_attachments`, `ink_layers`, `ink_strokes`, `assessment_records`, `assessment_evidence`, `assessment_mistakes`, `assessment_modules`, `ai_run_audits`, knowledge nodes/edges and IRT parameters.
 
 When changing the schema, write the migration logic first, then regress with a temporary directory; never run a destructive migration on the user's database. Backup and restore must keep the hash manifest and the automatic restore point.
 

@@ -1,10 +1,90 @@
 /** Euclid Archive: differences are only for human review and never automatically confirm or overwrite score records. */
 import { useEffect, useState } from "react";
-export function AssessmentDiffPanel({ current, records }: { current: MyEuclidAssessmentDetail | null; records: MyEuclidAssessmentRecord[] }) {
-  const [counterpart, setCounterpart] = useState<MyEuclidAssessmentDetail | null>(null);
-  useEffect(() => { const target = current ? records.find(item => item.responseId === current.responseId && item.id !== current.id && item.origin !== current.origin) : undefined; if (!target || !window.myEuclid) { setCounterpart(null); return; } void window.myEuclid.assessment.getRecord(target.id).then(setCounterpart); }, [current?.id, records]);
+import { api, isDesktop } from "@/lib/api";
+export function AssessmentDiffPanel({
+  current,
+  records,
+}: {
+  current: MyEuclidAssessmentDetail | null;
+  records: MyEuclidAssessmentRecord[];
+}) {
+  const [counterpart, setCounterpart] =
+    useState<MyEuclidAssessmentDetail | null>(null);
+  useEffect(() => {
+    const target = current
+      ? records.find(
+          item =>
+            item.responseId === current.responseId &&
+            item.id !== current.id &&
+            item.origin !== current.origin
+        )
+      : undefined;
+    if (!target || !isDesktop) {
+      setCounterpart(null);
+      return;
+    }
+    api()
+      .assessment.getRecord(target.id)
+      .then(setCounterpart)
+      .catch(() => setCounterpart(null));
+  }, [current?.id, records]);
   if (!current) return null;
-  if (!counterpart) return <section className="assessment-diff"><p className="eyebrow">AI / HUMAN REVIEW</p><h4>尚无可对照评分</h4><p>请为同一答卷保留 AI 草案和人工评分。系统只显示差异，绝不自动合并或确认草案。</p></section>;
+  if (!counterpart)
+    return (
+      <section className="assessment-diff">
+        <p className="eyebrow">AI / HUMAN REVIEW</p>
+        <h4>No scores to compare yet</h4>
+        <p>
+          Keep both an AI draft and a manual score for the same answer sheet.
+          The system only shows the differences and never merges or confirms
+          drafts automatically.
+        </p>
+      </section>
+    );
   const scoreDelta = current.scoreAwarded - counterpart.scoreAwarded;
-  return <section className="assessment-diff"><p className="eyebrow">AI / HUMAN REVIEW</p><h4>{current.origin === "ai" ? "AI 草案" : "人工评分"}与{counterpart.origin === "ai" ? "AI 草案" : "人工评分"}的差异</h4><div><strong>{current.scoreAwarded} / {current.scoreMaximum}</strong><span>{scoreDelta === 0 ? "总分一致" : `与对照相差 ${scoreDelta > 0 ? "+" : ""}${scoreDelta} 分`}</span><em>{current.status === "confirmed" ? "当前记录已确认并可进入报告" : "当前记录为草案，不进入报告"}</em></div><ul>{current.evidence.map((item, index) => { const other = counterpart.evidence[index]; const delta = other ? item.awardedPoints - other.awardedPoints : item.awardedPoints; return <li key={item.id}><span>{item.criterion || `依据 ${index + 1}`}</span><b>{item.awardedPoints} / {item.maximumPoints}</b><small>{other ? `对照 ${other.awardedPoints} / ${other.maximumPoints} · 差异 ${delta > 0 ? "+" : ""}${delta}` : "对照记录缺少对应依据"}</small></li>; })}</ul></section>;
+  return (
+    <section className="assessment-diff">
+      <p className="eyebrow">AI / HUMAN REVIEW</p>
+      <h4>
+        {current.origin === "ai" ? "AI draft" : "Manual score"} vs.
+        {counterpart.origin === "ai" ? "AI draft" : "manual score"}: differences
+      </h4>
+      <div>
+        <strong>
+          {current.scoreAwarded} / {current.scoreMaximum}
+        </strong>
+        <span>
+          {scoreDelta === 0
+            ? "Total scores match"
+            : `${scoreDelta > 0 ? "+" : ""}${scoreDelta} points from the comparison`}
+        </span>
+        <em>
+          {current.status === "confirmed"
+            ? "The current record is confirmed and can enter the report"
+            : "The current record is a draft and doesn't enter the report"}
+        </em>
+      </div>
+      <ul>
+        {current.evidence.map((item, index) => {
+          const other = counterpart.evidence[index];
+          const delta = other
+            ? item.awardedPoints - other.awardedPoints
+            : item.awardedPoints;
+          return (
+            <li key={item.id}>
+              <span>{item.criterion || `Criterion ${index + 1}`}</span>
+              <b>
+                {item.awardedPoints} / {item.maximumPoints}
+              </b>
+              <small>
+                {other
+                  ? `Comparison ${other.awardedPoints} / ${other.maximumPoints} · difference ${delta > 0 ? "+" : ""}${delta}`
+                  : "The comparison record lacks this criterion"}
+              </small>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }

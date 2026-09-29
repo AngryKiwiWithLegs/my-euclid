@@ -7,9 +7,9 @@ My Euclid uses a **local-first architecture with cloud capabilities enabled on d
 | Layer | Planned technology | Responsibility |
 | --- | --- | --- |
 | Desktop shell | Electron `arm64` | Native file selection, camera, file system, Keychain, DMG packaging. |
-| 界面 | React + TypeScript + Tailwind | 档案工作台、题面、手写板、训练流和报告。 |
-| 数学排版 | KaTeX / MathJax | LaTeX 题面、公式输入、解答显示。 |
-| 本地数据 | SQLite + Drizzle ORM（计划） | 结构化题库、标签、训练历史、IRT 参数与索引。 |
+| Interface | React + TypeScript (handwritten CSS) | Archive workbench, problem statements, handwriting board, training flow and reports. |
+| Math typesetting | KaTeX (integrated) | Renders LaTeX fragments in problem statements as formulas; shows them as is when there are no formulas or rendering fails. |
+| Local data | SQLite (better-sqlite3, handwritten SQL + PRAGMA user_version migrations) | Structured question bank, tags, training history, IRT parameters and indexes; the implementation is split by domain in `electron/db/`. Deliberately no ORM (see the AI-HANDOFF hard rules). |
 | File storage | App data directory | Originals, crops, handwriting, photos, export archives. |
 | AI adapter | Replaceable provider interface | OCR, structured splitting, grading, explanations, similar problems and tag suggestions. |
 

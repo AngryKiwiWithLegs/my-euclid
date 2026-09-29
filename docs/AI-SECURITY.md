@@ -8,7 +8,7 @@ The default provider can only be an enabled service. When the default service is
 
 On macOS, Electron `safeStorage` uses Keychain Access to store the app's encryption key; the docs also say `isEncryptionAvailable()` returns true only when the Keychain is available. [1]
 
-> 当前版本仅实现安全配置、状态读取与移除。它不发起网络评分请求，不会因保存配置自动上传题目、答卷、笔迹、附件或评分依据；真实判卷仍须由小明在未来版本中逐次主动授权。
+> The current version implements: secure config, status reads, removal and connection tests; per-use authorized AI grading (shows the full send scope first, requests only after the user confirms, and writes results only to drafts awaiting review); AI interactive explanations (builds a send scope preview locally first, requests only after confirmation); AI automatic review (OCR proofreading + splitting and publishing, **off by default**, must be turned on explicitly in the review workbench); AI variant authoring and AI exam assembly (started when the user clicks). Saving config by itself never uploads any material; paper attachments, scans and handwriting binaries never leave the machine. Every grading leaves an audit record in the `ai_run_audits` table.
 
 ## Local verification
 
