@@ -1,5 +1,8 @@
 # My Euclid
 
+[![CI](https://github.com/AngryKiwiWithLegs/my-euclid/actions/workflows/ci.yml/badge.svg)](https://github.com/AngryKiwiWithLegs/my-euclid/actions/workflows/ci.yml)
+
+
 **My Euclid** is a personal macOS prep client for the Euclid Mathematics Contest. It turns problem documents you hold locally into a traceable, splittable, taggable, trainable dataset, and puts online answers and uploaded paper answers into one loop of scoring, analysis and review.
 
 > The repository currently provides an **Electron desktop shell, local SQLite archiving and a React workbench**. Desktop mode already supports document selection and original archiving, PDF text-layer extraction, image OCR (English), scanned PDF page rendering, human review, area selection and local OCR; AI automatic review (OCR proofreading, question splitting, tag suggestions; off by default, toggleable), per-use authorized AI grading, interactive explanations, variant authoring, AI exam assembly and IRT adaptive training are all implemented. Import uses multiple selection in the native macOS file picker; drag-and-drop, folder and URL import aren't implemented yet.

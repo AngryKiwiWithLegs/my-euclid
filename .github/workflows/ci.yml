@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    # Matches the product's target platform: Apple Silicon macOS
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check
+        run: pnpm exec prettier --check .
+
+      - name: Type check
+        run: pnpm check
+
+      - name: Pure-function unit tests
+        run: pnpm test
+
+      - name: Build (renderer + main process)
+        run: pnpm build
+
+      - name: Rebuild native dependencies for the Electron ABI
+        run: pnpm rebuild:native
+
+      - name: End-to-end regression scripts (offline fixtures)
+        run: |
+          set -e
+          for script in \
+            verify-sqlite \
+            verify-archive-flow \
+            verify-question-bank-flow \
+            verify-practice-backup \
+            verify-assessment-report \
+            verify-mock-exam-flow \
+            verify-ink-flow \
+            verify-adaptive-training-flow \
+            verify-assessment-diff-flow \
+            verify-ai-config-security \
+            verify-tutor-flow \
+            verify-region-ocr; do
+            echo "::group::$script"
+            pnpm exec electron --runAsNode "scripts/$script.mjs"
+            echo "::endgroup::"
+          done

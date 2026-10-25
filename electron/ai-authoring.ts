@@ -132,7 +132,7 @@ async function callAi(
   throw new Error(message);
 }
 
-function parseAiJson(content: string): Record<string, unknown> {
+export function parseAiJson(content: string): Record<string, unknown> {
   const fenced = content.match(/```(?:json)?\s*([\s\S]*?)```/i)?.[1] ?? content;
   const start = fenced.indexOf("{");
   const end = fenced.lastIndexOf("}");
@@ -141,7 +141,7 @@ function parseAiJson(content: string): Record<string, unknown> {
   return JSON.parse(fenced.slice(start, end + 1)) as Record<string, unknown>;
 }
 
-function asString(value: unknown, limit: number): string {
+export function asString(value: unknown, limit: number): string {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
 }
 
@@ -170,7 +170,7 @@ function asStringArray(
     : [];
 }
 
-function asOptionalNumber(
+export function asOptionalNumber(
   value: unknown,
   min: number,
   max: number
@@ -187,7 +187,7 @@ function asOptionalNumber(
 }
 
 /** Normalizes question objects returned by the AI into a draft + publish metadata; accepts several common field namings. */
-function normalizeAiQuestion(
+export function normalizeAiQuestion(
   rawQuestion: unknown,
   fallbacks: {
     pageId: string;
@@ -748,7 +748,7 @@ function buildComposePrompt(catalog: Array<Record<string, unknown>>) {
   return `You are the exam assembler for the Euclid Mathematics Contest (Euclid Contest). A real Euclid paper has 10 main problems, 100 marks in total, difficulty from easy to hard, covering several modules such as algebra, geometry, sequences, counting and probability, analytic geometry and proof. Choose exactly 10 questions from the question bank list below to make a mock paper:\n- Cover as many different primary_topic values as possible, with no more than 2 questions on the same topic.\n- Order the overall difficulty from easy to hard, with the difficulty and point distribution as close to a real paper as possible.\n- Use only ids that appear in the list; never invent any. Output strict JSON: ${schema}\n\nQuestion bank list (JSON lines):\n${catalog.map(item => JSON.stringify(item)).join("\n")}`;
 }
 
-function fallbackSelection(
+export function fallbackSelection(
   bank: ReturnType<typeof listQuestionBank>
 ): string[] {
   const byTopic = new Map<string, ReturnType<typeof listQuestionBank>>();
