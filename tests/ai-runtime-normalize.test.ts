@@ -68,7 +68,7 @@ describe("parseJson", () => {
   });
 
   it("extracts the content between the first and last braces from mixed text", () => {
-    expect(parseJson(`说明文字 {\"a\":1} 尾部`)).toEqual({ a: 1 });
+    expect(parseJson(`Explanatory text {"a":1} trailing`)).toEqual({ a: 1 });
   });
 
   it("throws when there's no JSON content", () => {

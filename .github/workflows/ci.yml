@@ -29,6 +29,9 @@ jobs:
       - name: Format check
         run: pnpm exec prettier --check .
 
+      - name: Lint
+        run: pnpm lint --max-warnings 6
+
       - name: Type check
         run: pnpm check
 

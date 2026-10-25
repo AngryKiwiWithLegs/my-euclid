@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import Database from "better-sqlite3";
 import type { App } from "electron";
 import { getDatabase } from "./connection.js";
@@ -6,7 +7,6 @@ import type {
   QuestionBankFilter,
   QuestionBankQuestion,
   QuestionBankStatus,
-  QuestionDraft,
 } from "../types.js";
 
 function parseJsonList(value: string | null | undefined) {
@@ -189,7 +189,7 @@ export function publishQuestionDrafts(
         );
       const id =
         (findBank.get(draft.id) as { id: string } | undefined)?.id ??
-        crypto.randomUUID();
+        randomUUID();
       upsert.run({
         id,
         sourceQuestionDraftId: draft.id,
@@ -225,7 +225,7 @@ export function publishQuestionDrafts(
             "The part source doesn't belong to the current question draft."
           );
         insertSub.run({
-          id: crypto.randomUUID(),
+          id: randomUUID(),
           questionId: id,
           sourceSubquestionDraftId:
             subquestion.sourceSubquestionDraftId ?? null,
@@ -239,7 +239,7 @@ export function publishQuestionDrafts(
       meta.tags.forEach(tag => {
         if (tag.category.trim() && tag.value.trim())
           insertTag.run({
-            id: crypto.randomUUID(),
+            id: randomUUID(),
             questionId: id,
             category: tag.category.trim(),
             value: tag.value.trim(),

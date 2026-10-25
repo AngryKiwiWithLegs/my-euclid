@@ -2,10 +2,11 @@
  * Euclid Archive: publishing to the question bank must combine a reviewed draft with human-entered training metadata.
  * The page only calls restricted local IPC; the source, problem statement and parts all keep their link back to the original OCR draft.
  */
-import { CheckCircle2, Plus, Send, X } from "lucide-react";
+import { Send, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api, isDesktop } from "@/lib/api";
 import "./QuestionPublishPanel.css";
+import { useNotify } from "@/lib/toast";
 
 type PublishDraft = MyEuclidQuestionPublishInput["metadata"];
 const split = (value: string) =>
@@ -42,14 +43,13 @@ export function QuestionPublishPanel({
   drafts,
   onPublished,
   onClose,
-  notify,
 }: {
   sourceDocumentId: string;
   drafts: MyEuclidQuestionDraft[];
   onPublished: () => Promise<void>;
   onClose: () => void;
-  notify: (message: string) => void;
 }) {
+  const notify = useNotify();
   const [metadata, setMetadata] = useState<Record<string, PublishDraft>>({});
   const [busy, setBusy] = useState(false);
   // Only initialize metadata when switching documents; editing drafts (a change in the drafts reference) must not reset fields the user has filled in.

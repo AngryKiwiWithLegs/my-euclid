@@ -1,8 +1,7 @@
-/** 首页仪表盘：导入入口与演示训练队列（示例数据，不计入统计）。 */
-import { useMemo } from "react";
+/** Home dashboard: import entry point and training queue (the desktop app shows real questions from the bank ordered by priority; the browser preview falls back to sample data). */
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
-  CheckCircle2,
   Clock3,
   Download,
   FileUp,
@@ -11,9 +10,20 @@ import {
   Sparkles,
   TimerReset,
 } from "lucide-react";
+import { api, isDesktop } from "@/lib/api";
 import { demoTasks } from "@/lib/demoQuestions";
 import type { ImportKind } from "@/lib/views";
 import { Metric, SectionTitle } from "./shared";
+
+interface QueueItem {
+  id: string;
+  source: string;
+  title: string;
+  tags: string[];
+  difficulty: string;
+  points: string;
+  status: string;
+}
 
 export function Dashboard({
   openImport,
@@ -33,6 +43,59 @@ export function Dashboard({
       }).format(new Date()),
     []
   );
+  // null = browser preview or still reading; array = the real question bank queue (possibly empty)
+  const [queue, setQueue] = useState<QueueItem[] | null>(null);
+  useEffect(() => {
+    if (!isDesktop) {
+      setQueue([]);
+      return;
+    }
+    let cancelled = false;
+    api()
+      .library.listQuestions({ limit: 5 })
+      .then(
+        questions =>
+          !cancelled &&
+          setQueue(
+            questions.map(question => ({
+              id: question.id,
+              source: `${question.sourceName} · ${question.competitionYear ?? "—"} · ${question.label}`,
+              title: question.title || question.label,
+              tags: [
+                question.primaryTopic,
+                ...question.secondaryTopics,
+                ...question.methods,
+              ]
+                .filter(Boolean)
+                .slice(0, 3),
+              difficulty: question.difficulty
+                ? `${question.difficulty}/5`
+                : "Not set",
+              points:
+                question.maximumPoints != null
+                  ? `${question.maximumPoints} points`
+                  : "Points not set",
+              status: "Published",
+            }))
+          )
+      )
+      .catch(() => !cancelled && setQueue([]));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  const isRealQueue = Boolean(queue && queue.length);
+  const rows: QueueItem[] = isRealQueue
+    ? queue!
+    : demoTasks.map(task => ({
+        id: task.id,
+        source: `${task.source} · ${task.number}`,
+        title: task.title,
+        tags: task.tags,
+        difficulty: task.difficulty,
+        points: `${task.points} points`,
+        status: task.status,
+      }));
   return (
     <>
       <section className="intro-row">
@@ -131,22 +194,27 @@ export function Dashboard({
             eyebrow="CURATED QUEUE"
             title="Training queue"
             action={
-              <span className="queue-filter">
-                <Clock3 size={15} /> Sample queue · not counted in data
-              </span>
+              isRealQueue ? (
+                <span className="queue-filter">
+                  <Clock3 size={15} /> Real question bank · ordered by training
+                  priority
+                </span>
+              ) : (
+                <span className="queue-filter">
+                  <Clock3 size={15} /> Sample queue · not counted in data
+                </span>
+              )
             }
           />
           <div className="task-list">
-            {demoTasks.map((task, index) => (
+            {rows.map((task, index) => (
               <article key={task.id} className="task-row">
                 <span
                   className={`index-bar ${index === 1 ? "vermilion" : index === 2 ? "graphite" : "navy"}`}
                 />
                 <div className="task-index">0{index + 1}</div>
                 <div className="task-content">
-                  <p>
-                    {task.source} · {task.number}
-                  </p>
+                  <p>{task.source}</p>
                   <h4>{task.title}</h4>
                   <div>
                     {task.tags.map(tag => (
@@ -159,7 +227,7 @@ export function Dashboard({
                 <div className="task-time">
                   <TimerReset size={15} />
                   <span>
-                    {task.difficulty} · {task.points} 分
+                    {task.difficulty} · {task.points}
                   </span>
                 </div>
                 <button
@@ -172,6 +240,12 @@ export function Dashboard({
                 </button>
               </article>
             ))}
+            {isRealQueue && (
+              <p className="session-hint" style={{ padding: "10px 14px" }}>
+                After you publish more questions, the top 5 by training priority
+                appear here.
+              </p>
+            )}
           </div>
         </div>
         <EvidenceDrawer />
