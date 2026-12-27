@@ -12,7 +12,7 @@ concurrency:
 jobs:
   verify:
     # Matches the product's target platform: Apple Silicon macOS
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
 
@@ -65,3 +65,16 @@ jobs:
             pnpm exec electron --runAsNode "scripts/$script.mjs"
             echo "::endgroup::"
           done
+
+      - name: Package the app and start it once
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          set -e
+          pnpm package:mac
+          "release/mac-arm64/My Euclid.app/Contents/MacOS/My Euclid" &
+          app=$!
+          sleep 15
+          kill -0 $app
+          test -s "$HOME/Library/Application Support/My Euclid/my-euclid.sqlite"
+          kill $app
