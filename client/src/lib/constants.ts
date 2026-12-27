@@ -10,6 +10,9 @@ export const MOCK_EXAM = {
   durationSeconds: 150 * 60,
 } as const;
 
+/** Opens the mock exam view instead of a question; ":<exam ID>" may follow to open one exam. */
+export const MOCK_EXAM_VIEW = "__mock_exam__";
+
 export const DEMO_QUESTION_ID = "E-2025-07b";
 
 export function readLocalFlag(key: string, defaultValue: boolean): boolean {

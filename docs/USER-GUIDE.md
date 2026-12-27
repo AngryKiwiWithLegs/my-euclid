@@ -63,7 +63,19 @@ After opening the software, there are 7 navigation areas on the left:
 
 ---
 
-## 4. Five-minute start: from a paper PDF to a mock exam
+## 4. Five-minute start: a real Euclid paper
+
+1. On the **Workbench**, find **Past Euclid contests** and click **Add paper** under a year. The ten questions, their diagrams and (for most years) the official solutions are downloaded from the CEMC website straight into your question bank, with formulas typeset. No AI, no OCR and no review needed.
+2. Click **Take the exam**. The questions appear when you start, together with the 150-minute clock.
+3. After you hand in, open **Official solution** under each question, then record your score in "Error evidence".
+
+Years available this way: 2012–2015 and 2018–2026 (2015 and 2020 come without solutions, because the CEMC has no web version of them). Other years exist only as PDF: download one from the [CEMC past contests page](https://cemc.uwaterloo.ca/resources/past-contests) and follow the steps below.
+
+You can also save the web version of a paper or its solutions from the CEMC website yourself (a `.html` file) and add it with **Import documents**; import the paper before its solutions.
+
+> The papers are © University of Waterloo, Centre for Education in Mathematics and Computing (CEMC), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Don't charge anyone for access to them.
+
+### Your own documents: from a PDF to a mock exam
 
 1. **Import documents**: on the "Workbench", click **Import documents** → **Choose documents from this Mac**, and choose one or more PDF / image / text files (up to 100 MB per file).
 2. **Wait for processing**: the software copies the originals into the local archive and extracts the text automatically (PDFs have their text layer extracted directly; images and scans are recognized with local OCR, no internet needed).
@@ -77,7 +89,7 @@ After opening the software, there are 7 navigation areas on the left:
 
 ### 5.1 Importing documents
 
-Supported formats: **PDF, PNG, JPG/JPEG, HEIC, TXT, MD**, up to 100 MB per file; you can choose several files at once.
+Supported formats: **official Euclid web pages (HTML), PDF, PNG, JPG/JPEG, HEIC, TXT, MD**, up to 100 MB per file; you can choose several files at once.
 
 - PDF: split into pages automatically; pages with a text layer are extracted directly, and scanned ones are rendered as page images for viewing and area recognition.
 - Images: text recognized with local OCR.
@@ -112,7 +124,7 @@ The "Question and part split" panel on the right:
 - Three action buttons:
   - **AI variant**: has AI generate a new question modeled on this question's type and difficulty, published to the question bank automatically (requires AI configured).
   - **Explain**: opens the AI interactive explanation panel (see §5.7).
-  - **Train**: goes to the training page (note: the single-question training page currently shows the built-in sample problem; see the known limits in §9).
+  - **Train**: goes to the training page.
 
 ### 5.5 Three ways to answer (Training sessions)
 
@@ -148,7 +160,7 @@ Runs automatically after importing documents: proofread OCR errors page by page 
 
 This is the feature with the strictest privacy controls, in three steps:
 
-1. Choose a training session and answer version, **paste this question's problem statement by hand**, and set the full marks;
+1. Choose a training session and answer version, and check the problem statement and full marks. For questions from the bank they are filled in for you, with the official solution when there is one; otherwise paste the problem statement;
 2. Click "Review what will be sent", and the software **shows in full the problem statement and answer text that will be sent**, plus the service and model used;
 3. It's actually sent only after you confirm. The score AI returns (total score, per-item scoring points and rationale, error cause categories, module breakdown) is saved only as a **draft awaiting review**, and enters the official report only after you check it and confirm it by hand.
 
@@ -248,17 +260,15 @@ Handwriting and answers are saved in the database and backup packages; the curre
 
 So as not to mislead you, here's what the current version **doesn't do yet**:
 
-1. **The single-question training page still shows a sample problem**: on the single-question answer page reached by clicking "Train" in the question bank, the problem statement comes from the software's built-in demo question, not the real question you selected. For the full answer → scoring loop with real questions, please use the **full mock exam** for now.
-2. **No formula typesetting**: LaTeX formulas you type (such as `\frac{a}{b}`) are shown as raw text and aren't rendered as math symbols.
-3. **Paper answers aren't recognized by AI automatically**: uploaded photos/scans are saved only as attachments; for AI grading you need to paste or enter your answer as text.
-4. **The built-in OCR only supports English**.
-5. **No batch folder import or link (URL) import**: these capabilities mentioned in the README aren't implemented yet; please multi-select files in the system file picker.
-6. **No camera capture**: take a photo of paper answers first, then import it with "Upload paper answer".
-7. **IRT parameters have to be entered by hand**: knowledge nodes, dependencies and question parameters all have to be created manually, and AI can't suggest them automatically yet; the focused training page is empty until there's data.
-8. **Only macOS (Apple Silicon) is supported**, and the interface is designed for desktop sizes.
-9. **Not notarized by Apple**: on first launch, allow it with the method in §2.1.
-10. **Browser preview mode** (the web version developers start with `pnpm dev`) is only an interface demo and never reads or writes any local data; be sure to use the desktop version for real training.
+1. **Paper answers aren't recognized by AI automatically**: uploaded photos/scans are saved only as attachments; for AI grading you need to paste or enter your answer as text.
+2. **The built-in OCR only supports English**.
+3. **No batch folder import or link (URL) import**: these capabilities mentioned in the README aren't implemented yet; please multi-select files in the system file picker.
+4. **No camera capture**: take a photo of paper answers first, then import it with "Upload paper answer".
+5. **IRT parameters have to be entered by hand**: knowledge nodes, dependencies and question parameters all have to be created manually, and AI can't suggest them automatically yet; the focused training page is empty until there's data.
+6. **Only macOS (Apple Silicon) is supported**, and the interface is designed for desktop sizes.
+7. **Not notarized by Apple**: on first launch, allow it with the method in §2.1.
+8. **Browser preview mode** (the web version developers start with `pnpm dev`) is only an interface demo and never reads or writes any local data; be sure to use the desktop version for real training.
 
 ---
 
-*This guide was written against the state of the code on 2026-09-27 and checked item by item against the software's actual behavior. If later versions update features, go by the in-app hints and the project docs.*
+*This guide was written against the state of the code on 2026-12-27 and checked item by item against the software's actual behavior. If later versions update features, go by the in-app hints and the project docs.*

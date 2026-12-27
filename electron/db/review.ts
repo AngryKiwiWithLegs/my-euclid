@@ -233,6 +233,43 @@ export function updatePageOcr(app: App, pageId: string, ocrText: string) {
   if (result.changes !== 1) throw new Error("The page to update wasn't found.");
 }
 
+/** Drafts and parts the user deleted in the editor are deleted here too, unless the question is already in the bank. */
+function removeMissingDrafts(
+  db: ReturnType<typeof getDatabase>,
+  sourceDocumentId: string,
+  questions: QuestionDraft[]
+) {
+  const kept = new Map(questions.map(question => [question.id, question]));
+  const stored = db
+    .prepare(
+      `SELECT q.id, q.label, b.id AS bankId FROM question_drafts q
+       LEFT JOIN question_bank b ON b.source_question_draft_id = q.id WHERE q.source_document_id = ?`
+    )
+    .all(sourceDocumentId) as Array<{
+    id: string;
+    label: string;
+    bankId: string | null;
+  }>;
+  for (const draft of stored) {
+    const next = kept.get(draft.id);
+    if (!next) {
+      if (draft.bankId)
+        throw new Error(
+          `“${draft.label}” is already published to the question bank, so its draft can't be deleted.`
+        );
+      db.prepare(`DELETE FROM question_drafts WHERE id = ?`).run(draft.id);
+      continue;
+    }
+    const parts = new Set(next.subquestions.map(part => part.id));
+    const storedParts = db
+      .prepare(`SELECT id FROM subquestion_drafts WHERE question_draft_id = ?`)
+      .all(draft.id) as Array<{ id: string }>;
+    for (const part of storedParts)
+      if (!parts.has(part.id))
+        db.prepare(`DELETE FROM subquestion_drafts WHERE id = ?`).run(part.id);
+  }
+}
+
 export function saveQuestionDrafts(
   app: App,
   sourceDocumentId: string,
@@ -260,6 +297,7 @@ export function saveQuestionDrafts(
       db.prepare(`INSERT INTO subquestion_drafts (id, question_draft_id, ordinal, label, prompt_text, review_status, created_at, updated_at)
       VALUES (@id, @questionId, @ordinal, @label, @text, 'confirmed', @now, @now)
       ON CONFLICT(id) DO UPDATE SET question_draft_id = excluded.question_draft_id, ordinal = excluded.ordinal, label = excluded.label, prompt_text = excluded.prompt_text, review_status = 'confirmed', updated_at = excluded.updated_at`);
+    removeMissingDrafts(db, sourceDocumentId, questions);
     questions.forEach(question => {
       const questionId = question.id ?? randomUUID();
       questionInsert.run({

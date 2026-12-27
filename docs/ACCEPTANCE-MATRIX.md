@@ -20,6 +20,7 @@
 | Database | SQLite ABI, migrations, foreign keys | PASS | `scripts/verify-sqlite.mjs` |
 | Archiving | Original copying, hashes, import jobs and pages | PASS | `scripts/verify-archive-flow.mjs` |
 | OCR | Page OCR, area OCR, human override auditing | PASS | OCR/review-related verify scripts |
+| Official papers | Download, manual HTML import, diagrams, solutions, mock exam | PASS | `scripts/verify-official-papers.mjs`; on 2026-12-27 all 13 available years imported for real: 130 questions, 147 diagrams, no formula errors |
 | Question bank | Question drafts, parts, publishing and filtering | PASS | `scripts/verify-question-bank-flow.mjs` |
 | Answering | Keyboard responses, drafts, submission, versioning | PASS | `scripts/verify-practice-backup.mjs` |
 | Handwriting | Layers, strokes, pressure, replay and saving | PASS | `scripts/verify-ink-flow.mjs` |

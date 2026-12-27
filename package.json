@@ -13,7 +13,7 @@
     "check": "tsc --noEmit",
     "dev:desktop": "concurrently -k \"pnpm dev\" \"wait-on http://127.0.0.1:3000 && pnpm build:electron && VITE_DEV_SERVER_URL=http://127.0.0.1:3000 electron dist/electron/main.js\"",
     "build:renderer": "vite build",
-    "build:electron": "esbuild electron/main.ts electron/archive.ts electron/database.ts electron/ocr.ts electron/review-media.ts electron/ai-config.ts electron/ai-runtime.ts electron/practice.ts electron/backup.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/electron && esbuild electron/preload.ts --platform=node --packages=external --bundle --format=cjs --outfile=dist/electron/preload.js",
+    "build:electron": "esbuild electron/main.ts electron/archive.ts electron/official-papers.ts electron/database.ts electron/ocr.ts electron/review-media.ts electron/ai-config.ts electron/ai-runtime.ts electron/practice.ts electron/backup.ts --platform=node --packages=external --bundle --format=esm --outdir=dist/electron && esbuild electron/preload.ts --platform=node --packages=external --bundle --format=cjs --outfile=dist/electron/preload.js",
     "package:mac": "VITE_ELECTRON_FILE_PROTOCOL=1 pnpm build && electron-builder --mac dmg --arm64",
     "preview": "vite preview --host",
     "format": "prettier --write .",
@@ -22,12 +22,14 @@
   },
   "dependencies": {
     "@napi-rs/canvas": "^1.0.7",
+    "@tesseract.js-data/eng": "^1.0.0",
     "adm-zip": "^0.6.0",
     "archiver": "^8.0.0",
     "better-sqlite3": "^13.0.3",
     "katex": "^0.18.9",
     "lucide-react": "^0.453.0",
     "nanoid": "^5.1.5",
+    "parse5": "^7.3.0",
     "pdfjs-dist": "^6.2.108",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
@@ -74,14 +76,16 @@
     },
     "files": [
       "dist/**/*",
-      "package.json"
+      "package.json",
+      "!node_modules/@tesseract.js-data/eng/4.0.0/**"
     ],
     "asar": true,
     "asarUnpack": [
       "node_modules/better-sqlite3/**",
       "node_modules/sharp/**",
       "node_modules/@img/**",
-      "node_modules/@napi-rs/**"
+      "node_modules/@napi-rs/**",
+      "node_modules/@tesseract.js-data/**"
     ],
     "mac": {
       "target": [

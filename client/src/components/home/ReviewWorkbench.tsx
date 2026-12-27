@@ -196,7 +196,9 @@ export function ReviewWorkbench({
       work: async () => {
         if (!selectedId) throw new Error("Choose a document first.");
         const invalidDraft = drafts.find(
-          draft => !draft.label.trim() || !draft.promptText.trim()
+          draft =>
+            !draft.label.trim() ||
+            (!draft.promptText.trim() && !draft.subquestions.length)
         );
         if (invalidDraft)
           throw new Error(

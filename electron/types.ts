@@ -137,6 +137,8 @@ export interface QuestionBankQuestion {
   estimatedMinutes?: number;
   maximumPoints?: number;
   scoringNotes: string;
+  /** Official solution, empty when there is none */
+  referenceSolution: string;
   priority: number;
   tags: QuestionTag[];
   subquestions: QuestionBankSubquestion[];
@@ -171,6 +173,14 @@ export interface PublishQuestionDraftInput {
   metadata: QuestionBankMetadataInput;
 }
 
+export interface OfficialPaperSummary {
+  year: number;
+  /** Bank question IDs in paper order; empty before import */
+  questionIds: string[];
+  hasSolutions: boolean;
+  solutionsPublished: boolean;
+}
+
 export interface QuestionBankFilter {
   query?: string;
   sourceName?: string;
@@ -194,6 +204,8 @@ export interface MockExamItem {
   primaryTopic: string;
   difficulty?: number;
   sessionId: string;
+  /** Newest typed answer, so returning to a question shows it again */
+  latestAnswer: string;
   responseCount: number;
   submittedResponseCount: number;
 }

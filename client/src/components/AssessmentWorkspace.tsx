@@ -20,7 +20,9 @@ import { useEffect, useState } from "react";
 import { AiAssessmentWizard } from "./AiAssessmentWizard";
 import { AssessmentDiffPanel } from "./AssessmentDiffPanel";
 import { api, isDesktop } from "@/lib/api";
-import { answerFormatName } from "@/lib/ui";
+import { MathText } from "./MathText";
+import { OfficialSolution } from "./OfficialSolution";
+import { answerFormatName, questionToText } from "@/lib/ui";
 import "./AssessmentWorkspace.css";
 import { useNotify } from "@/lib/toast";
 
@@ -212,6 +214,31 @@ function AssessmentEditor({
         responseId: sessions[0].responses[0]?.id ?? "",
       }));
   }, [sessions, form.sessionId]);
+  const [question, setQuestion] = useState<MyEuclidQuestionBankQuestion | null>(
+    null
+  );
+  useEffect(() => {
+    setQuestion(null);
+    if (!form.sessionId || !isDesktop) return;
+    let cancelled = false;
+    api()
+      .library.getSessionQuestion(form.sessionId)
+      .then(next => {
+        if (cancelled) return;
+        setQuestion(next);
+        if (next?.maximumPoints)
+          setForm(current => ({
+            ...current,
+            scoreMaximum: current.scoreMaximum || next.maximumPoints!,
+          }));
+      })
+      .catch(() => {
+        /* Scoring also works without the original question */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [form.sessionId]);
   const updateEvidence = (
     index: number,
     next: MyEuclidAssessmentEvidence & { uid: string }
@@ -375,6 +402,13 @@ function AssessmentEditor({
           </select>
         </label>
       </div>
+      {question && (
+        <details className="official-solution">
+          <summary>Question</summary>
+          <MathText text={questionToText(question)} />
+        </details>
+      )}
+      {question && <OfficialSolution text={question.referenceSolution} />}
       <div className="assessment-total">
         <label>
           Total score
@@ -709,7 +743,7 @@ function AssessmentDetail({
           <h3>{record.title}</h3>
           <small>
             Answer V{record.responseVersion} ·{" "}
-            {new Date(record.createdAt).toLocaleString("zh-CN")}
+            {new Date(record.createdAt).toLocaleString("en-CA")}
           </small>
         </div>
         <strong>

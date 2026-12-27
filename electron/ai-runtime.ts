@@ -12,6 +12,7 @@ import {
   saveTutorPlan,
   updateAiRunAudit,
 } from "./database.js";
+import { composeQuestionText, describeFigures } from "./question-text.js";
 import type {
   AiAssessmentPrepareInput,
   AiAssessmentPreview,
@@ -61,18 +62,19 @@ function apiUrl(baseUrl: string, route: string) {
 }
 function safeFailure(error: unknown) {
   if (error instanceof DOMException && error.name === "AbortError")
-    return "The request timed out; no scoring draft was saved.";
+    return "The request timed out; nothing was saved.";
   if (
     error instanceof Error &&
     (error.message.startsWith("Service returned HTTP") ||
       error.message.startsWith("AI ") ||
+      error.message.startsWith("The AI explanation") ||
       error.message.includes("scoring JSON") ||
       error.message.includes("scoring criteria") ||
       error.message.includes("error cause categories") ||
       error.message.includes("module breakdown"))
   )
     return error.message;
-  return "The AI service request failed; no scoring draft was saved.";
+  return "The AI service request failed; nothing was saved.";
 }
 async function requestModels(baseUrl: string, apiKey: string) {
   const controller = new AbortController();
@@ -179,7 +181,7 @@ export async function prepareAiAssessment(
     sessionTitle: session.title,
     referenceKey: session.referenceKey,
     answerFormat: response.answerFormat,
-    questionText: input.questionText.trim(),
+    questionText: describeFigures(input.questionText.trim()),
     answerText: response.content,
     scoreMaximum: input.scoreMaximum,
     attachments: response.attachments,
@@ -492,7 +494,7 @@ export async function prepareTutorSession(
     providerLabel: provider.providerLabel,
     model: provider.model,
     questionId: question.id,
-    questionText: question.promptText,
+    questionText: describeFigures(composeQuestionText(question)),
     answerText: "",
     disclosure: [
       "Will send the published question's problem statement text and the selected model.",

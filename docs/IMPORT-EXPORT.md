@@ -4,6 +4,7 @@
 
 | Import method | Input | Expected result |
 | --- | --- | --- |
+| Official paper | A year, or a saved CEMC web page of a paper or its solutions | Implemented: questions, diagrams and solutions go straight into the bank. |
 | File drag-and-drop | PDFs, images, Markdown, plain text | Creates an original archive and enters the OCR/split review queue. |
 | Folder import | A mixed directory of questions, reference solutions and answer photos | Builds a source tree and asks the user to confirm file roles. |
 | URL import | An accessible document page or PDF link | Downloads a snapshot and records the URL, access time and a local checksum. |

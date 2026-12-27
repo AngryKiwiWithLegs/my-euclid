@@ -118,11 +118,18 @@ declare global {
     estimatedMinutes?: number;
     maximumPoints?: number;
     scoringNotes: string;
+    referenceSolution: string;
     priority: number;
     tags: MyEuclidQuestionTag[];
     subquestions: MyEuclidQuestionBankSubquestion[];
     createdAt: string;
     updatedAt: string;
+  }
+  interface MyEuclidOfficialPaper {
+    year: number;
+    questionIds: string[];
+    hasSolutions: boolean;
+    solutionsPublished: boolean;
   }
   interface MyEuclidQuestionPublishInput {
     questionDraftId: string;
@@ -179,6 +186,7 @@ declare global {
     primaryTopic: string;
     difficulty?: number;
     sessionId: string;
+    latestAnswer: string;
     responseCount: number;
     submittedResponseCount: number;
   }
@@ -536,6 +544,14 @@ declare global {
         getQuestion: (
           questionId: string
         ) => Promise<MyEuclidQuestionBankQuestion | null>;
+        getSessionQuestion: (
+          sessionId: string
+        ) => Promise<MyEuclidQuestionBankQuestion | null>;
+        getFigure: (figureId: string) => Promise<string | null>;
+      };
+      officialPapers: {
+        list: () => Promise<MyEuclidOfficialPaper[]>;
+        download: (year: number) => Promise<MyEuclidOfficialPaper>;
       };
       mockExam: {
         list: () => Promise<MyEuclidMockExam[]>;

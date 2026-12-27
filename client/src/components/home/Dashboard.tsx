@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Clock3,
-  Download,
   FileUp,
   PenLine,
   ScanLine,
@@ -13,6 +12,7 @@ import {
 import { api, isDesktop } from "@/lib/api";
 import { demoTasks } from "@/lib/demoQuestions";
 import type { ImportKind } from "@/lib/views";
+import { OfficialPapers } from "@/components/OfficialPapers";
 import { Metric, SectionTitle } from "./shared";
 
 interface QueueItem {
@@ -29,14 +29,22 @@ export function Dashboard({
   openImport,
   openTraining,
   importedCount,
+  dashboard,
+  answeredCount,
+  openMockExam,
+  onImported,
 }: {
   openImport: (kind: Exclude<ImportKind, null>) => void;
   openTraining: (id?: string) => void;
   importedCount: number;
+  dashboard: MyEuclidAssessmentDashboard | null;
+  answeredCount: number;
+  openMockExam: (examId: string) => void;
+  onImported: () => Promise<void>;
 }) {
   const today = useMemo(
     () =>
-      new Intl.DateTimeFormat("zh-CN", {
+      new Intl.DateTimeFormat("en-CA", {
         month: "long",
         day: "numeric",
         weekday: "long",
@@ -83,7 +91,7 @@ export function Dashboard({
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [importedCount]);
   const isRealQueue = Boolean(queue && queue.length);
   const rows: QueueItem[] = isRealQueue
     ? queue!
@@ -126,29 +134,34 @@ export function Dashboard({
           }
         />
         <Metric
-          number="—"
-          label="Current ability estimate"
-          note="Computed after real answers"
+          number={String(answeredCount)}
+          label="Questions answered"
+          note="With at least one submitted answer"
         />
         <Metric
-          number="0 h"
-          label="Focused training this week"
-          note="Timed sessions will show here"
+          number={String(dashboard?.confirmedCount ?? 0)}
+          label="Scores confirmed"
+          note="Only confirmed scores enter reports"
         />
         <Metric
-          number="TBD"
-          label="First mock exam report"
-          note="Generated after you finish a 150-minute paper"
+          number={
+            dashboard?.weightedScoreRate == null
+              ? "—"
+              : `${Math.round(dashboard.weightedScoreRate * 100)}%`
+          }
+          label="Average score"
+          note="Weighted by the marks of each question"
         />
       </section>
       <section className="split-layout">
         <div className="main-column">
+          <OfficialPapers openMockExam={openMockExam} onImported={onImported} />
           <SectionTitle
             eyebrow="FIRST ACTION"
-            title="Build your first training archive"
+            title="Add your own documents"
             action={
               <span className="subtle-caption">
-                Every entry point can be tried in the current prototype
+                PDFs, photos and text from any other source
               </span>
             }
           />
@@ -305,9 +318,6 @@ function EvidenceDrawer() {
           </p>
         </div>
       </div>
-      <button className="outline-button">
-        <Download size={15} /> View the data migration spec
-      </button>
     </aside>
   );
 }

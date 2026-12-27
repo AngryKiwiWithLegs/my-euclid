@@ -5,6 +5,7 @@ import type { App } from "electron";
 import { getDatabase } from "./database.js";
 import { createDocumentPages } from "./database.js";
 import { extractPages } from "./ocr.js";
+import { importOfficialPage } from "./official-papers.js";
 import type { ImportJobSummary, ImportKind } from "./types.js";
 
 const acceptedExtensions = new Set([
@@ -15,6 +16,8 @@ const acceptedExtensions = new Set([
   ".heic",
   ".txt",
   ".md",
+  ".html",
+  ".htm",
 ]);
 
 const mimeByExtension: Record<string, string> = {
@@ -47,7 +50,11 @@ export async function archiveFiles(
   const createdAt = new Date().toISOString();
   const jobs: ImportJobSummary[] = [];
 
-  for (const filePath of filePaths) {
+  // A paper has to be in the bank before its solutions can be attached
+  const ordered = [...filePaths].sort(
+    (a, b) => Number(/solution/i.test(a)) - Number(/solution/i.test(b))
+  );
+  for (const filePath of ordered) {
     const originalName = path.basename(filePath);
     const extension = path.extname(originalName).toLowerCase();
     if (!acceptedExtensions.has(extension))
@@ -59,6 +66,15 @@ export async function archiveFiles(
       throw new Error(
         `${originalName} exceeds the 100 MB single-file import limit.`
       );
+
+    if (extension === ".html" || extension === ".htm") {
+      if (kind === "paper_response")
+        throw new Error(
+          "A web page can't be an answer sheet; choose a PDF, scan or photo."
+        );
+      jobs.push(await importOfficialPage(app, contents, originalName));
+      continue;
+    }
 
     const sourceDocumentId = randomUUID();
     const jobId = randomUUID();
@@ -110,6 +126,16 @@ export async function archiveFiles(
 export const importFileFilters = [
   {
     name: "Euclid documents",
-    extensions: ["pdf", "png", "jpg", "jpeg", "heic", "txt", "md"],
+    extensions: [
+      "pdf",
+      "html",
+      "htm",
+      "png",
+      "jpg",
+      "jpeg",
+      "heic",
+      "txt",
+      "md",
+    ],
   },
 ];

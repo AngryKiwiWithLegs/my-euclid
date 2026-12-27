@@ -89,6 +89,7 @@ export function hydrateQuestionBank(
         ? undefined
         : Number(row.maximumPoints),
     scoringNotes: String(row.scoringNotes ?? ""),
+    referenceSolution: String(row.referenceSolution ?? ""),
     priority: Number(row.priority ?? 0),
     tags: tags
       .filter(tag => tag.questionId === row.id)
@@ -106,7 +107,7 @@ export const questionBankSelect = `
          b.status, b.source_name AS sourceName, b.competition_year AS competitionYear, b.question_number AS questionNumber,
          b.primary_topic AS primaryTopic, b.secondary_topics_json AS secondaryTopicsJson, b.difficulty, b.question_type AS questionType,
          b.methods_json AS methodsJson, b.proof_required AS proofRequired, b.estimated_minutes AS estimatedMinutes,
-         b.maximum_points AS maximumPoints, b.scoring_notes AS scoringNotes, b.priority, b.created_at AS createdAt, b.updated_at AS updatedAt,
+         b.maximum_points AS maximumPoints, b.scoring_notes AS scoringNotes, b.reference_solution AS referenceSolution, b.priority, b.created_at AS createdAt, b.updated_at AS updatedAt,
          q.label, q.title, q.prompt_text AS promptText, d.original_name AS originalName, p.page_number AS pageNumber
   FROM question_bank b
   JOIN question_drafts q ON q.id = b.source_question_draft_id
@@ -306,4 +307,27 @@ export function getQuestionBankQuestion(app: App, questionId: string) {
     .prepare(`${questionBankSelect} WHERE b.id = ?`)
     .get(questionId) as Record<string, unknown> | undefined;
   return row ? hydrateQuestionBank(db, [row])[0] : null;
+}
+
+export function getQuestionFigure(app: App, figureId: string) {
+  const row = getDatabase(app)
+    .prepare(
+      `SELECT mime_type AS mimeType, data FROM question_figures WHERE id = ?`
+    )
+    .get(figureId) as { mimeType: string; data: Buffer } | undefined;
+  return row
+    ? `data:${row.mimeType};base64,${row.data.toString("base64")}`
+    : null;
+}
+
+/** Finds the bank question behind an answer session, for both single questions and mock exam items. */
+export function getSessionQuestion(app: App, sessionId: string) {
+  const row = getDatabase(app)
+    .prepare(
+      `SELECT COALESCE(i.question_id, s.reference_key) AS questionId
+       FROM practice_sessions s LEFT JOIN mock_exam_items i ON i.practice_session_id = s.id
+       WHERE s.id = ?`
+    )
+    .get(sessionId) as { questionId: string } | undefined;
+  return row ? getQuestionBankQuestion(app, row.questionId) : null;
 }

@@ -2,6 +2,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import { createWorker } from "tesseract.js";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 export interface ExtractedPage {
   pageNumber: number;
@@ -62,8 +63,25 @@ async function extractImageText(filePath: string): Promise<ExtractedPage[]> {
 let workerPromise: Promise<Awaited<ReturnType<typeof createWorker>>> | null =
   null;
 
+function languageDataDirectory() {
+  return path
+    .join(
+      path.dirname(
+        fileURLToPath(
+          import.meta.resolve("@tesseract.js-data/eng/package.json")
+        )
+      ),
+      "4.0.0_best_int"
+    )
+    .replace("app.asar/", "app.asar.unpacked/");
+}
+
 async function getWorker() {
-  workerPromise ??= createWorker("eng");
+  // The language data ships with the app, so recognition also works offline on first use
+  workerPromise ??= createWorker("eng", undefined, {
+    langPath: languageDataDirectory(),
+    cacheMethod: "none",
+  });
   return workerPromise;
 }
 

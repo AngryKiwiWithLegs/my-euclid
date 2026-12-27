@@ -51,6 +51,7 @@ jobs:
             verify-sqlite \
             verify-archive-flow \
             verify-question-bank-flow \
+            verify-official-papers \
             verify-practice-backup \
             verify-assessment-report \
             verify-mock-exam-flow \

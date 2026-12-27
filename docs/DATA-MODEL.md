@@ -21,3 +21,7 @@
 ## Paper exam mapping
 
 After a full paper is uploaded, an `AttemptBundle` (a planned entity) is created, whose pages each correspond to a `DocumentPage`, with the question-number regions recognized by AI as `AttemptArtifact`. After review, each region creates or links to an `Attempt`; so paper answers don't become an island parallel to online answers, but one entry point into the same data chain.
+
+## Official papers
+
+An official page is archived as a `source_documents` row with MIME type `text/html`. Its diagrams are stored in `question_figures`, and question text refers to them as `[[figure:<id>|<caption>]]`; before text goes to an AI service, these markers are replaced by the caption. Official solutions are stored in `question_bank.reference_solution`. Topic and difficulty are suggestions made by rules: topic from keywords, difficulty from the question number.

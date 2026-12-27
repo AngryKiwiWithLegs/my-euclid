@@ -11,6 +11,7 @@
 
 | Area | Capability |
 | --- | --- |
+| **Official papers** | Pick a year (2012–2015, 2018–2026) and the ten questions, diagrams and most official solutions are downloaded from the CEMC website into the bank, with typeset formulas and without AI or OCR. |
 | **Sources** | Import PDFs, scanned PDFs, images and text through multiple selection in the system file picker. Originals are kept locally for good, with page and area links to the split results. (Drag-and-drop, folder and URL import aren't implemented yet.) |
 | **Restructuring** | After the user explicitly turns it on, cloud AI proofreads OCR text, suggests "main problem—part" boundaries and multi-dimensional tags, and publishes drafts; users can revise and batch-edit in the review workbench. |
 | **Answering** | Supports keyboard LaTeX, a handwriting board, and photo or scan uploads of paper answers; multiple answers in different forms coexist on a timeline under the same question. |
@@ -51,3 +52,9 @@ Local regression verification covers archiving, PDF/image OCR, scanned PDF page 
 ## Privacy and document boundaries
 
 My Euclid is a personal local tool. Question bank files, question splits, answers, reports and training records stay local by default. Only when the user actively clicks OCR, AI scoring, explanations or variant generation is the material needed for that task sent to the AI service the user configured. The product never publicly distributes documents the user imports.
+
+The one other network request is adding an official paper: when the user picks a year, that paper is downloaded from `cemc.uwaterloo.ca`. Nothing about the user is sent.
+
+## License
+
+The code is released under the [MIT License](./LICENSE). Euclid papers aren't part of this repository. They are © University of Waterloo, Centre for Education in Mathematics and Computing (CEMC), licensed under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/); the CEMC doesn't allow anyone to charge for access to them. My Euclid is an independent project, not affiliated with or endorsed by the CEMC.
