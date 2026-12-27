@@ -13,6 +13,7 @@ jobs:
   verify:
     # Matches the product's target platform: Apple Silicon macOS
     runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -77,4 +78,14 @@ jobs:
           sleep 15
           kill -0 $app
           test -s "$HOME/Library/Application Support/My Euclid/my-euclid.sqlite"
+          screencapture -x release/first-launch.png || true
           kill $app
+
+      - name: Keep the installer and a picture of the first launch
+        uses: actions/upload-artifact@v4
+        with:
+          name: my-euclid-mac
+          path: |
+            release/*.dmg
+            release/first-launch.png
+          retention-days: 7

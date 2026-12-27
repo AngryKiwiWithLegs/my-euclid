@@ -124,3 +124,5 @@ try {
   closeDatabase();
   await rm(root, { recursive: true, force: true });
 }
+// Electron keeps running when only the script ends, which is how macOS CI hung
+process.exit(0);
