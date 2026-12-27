@@ -43,7 +43,10 @@ To generate a DMG on an Apple Silicon Mac:
 
 ```bash
 pnpm package:mac
+bash scripts/check-mac-installer.sh
 ```
+
+[RELEASING.md](./RELEASING.md) covers publishing it.
 
 ## Later desktop roadmap
 

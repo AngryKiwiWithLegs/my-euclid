@@ -92,6 +92,9 @@
         "dmg"
       ],
       "category": "public.app-category.education",
+      "artifactName": "My-Euclid-${version}-${arch}.dmg",
+      "identity": "-",
+      "hardenedRuntime": false,
       "icon": "packaging/icon.icns"
     },
     "dmg": {

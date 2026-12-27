@@ -67,19 +67,16 @@ jobs:
             echo "::endgroup::"
           done
 
-      - name: Package the app and start it once
+      - name: Package the app and check it the way a downloader gets it
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
+          # Only the free local signature is made and no certificate exists here,
+          # so pull requests can sign too.
+          CSC_FOR_PULL_REQUEST: "true"
         run: |
           set -e
           pnpm package:mac
-          "release/mac-arm64/My Euclid.app/Contents/MacOS/My Euclid" &
-          app=$!
-          sleep 15
-          kill -0 $app
-          test -s "$HOME/Library/Application Support/My Euclid/my-euclid.sqlite"
-          screencapture -x release/first-launch.png || true
-          kill $app
+          bash scripts/check-mac-installer.sh
 
       - name: Keep the installer and a picture of the first launch
         uses: actions/upload-artifact@v4

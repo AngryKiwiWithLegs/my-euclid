@@ -5,6 +5,14 @@
 
 **My Euclid** is a personal macOS prep client for the Euclid Mathematics Contest. It turns problem documents you hold locally into a traceable, splittable, taggable, trainable dataset, and puts online answers and uploaded paper answers into one loop of scoring, analysis and review.
 
+## Download
+
+Get the installer from the [latest release](https://github.com/AngryKiwiWithLegs/my-euclid/releases/latest). It needs a Mac with Apple silicon (M1 or later). The app isn't notarized by Apple, so the first launch takes one extra step: open it, close the message, then click **Open Anyway** in **System Settings → Privacy & Security**. The [user guide](./docs/USER-GUIDE.md) covers the rest.
+
+| Past papers by year | Question bank, dark |
+| --- | --- |
+| ![The workbench, with thirteen past papers to add](./docs/images/workbench.png) | ![The question bank with topics and difficulty](./docs/images/question-bank.png) |
+
 > The repository currently provides an **Electron desktop shell, local SQLite archiving and a React workbench**. Desktop mode already supports document selection and original archiving, PDF text-layer extraction, image OCR (English), scanned PDF page rendering, human review, area selection and local OCR; AI automatic review (OCR proofreading, question splitting, tag suggestions; off by default, toggleable), per-use authorized AI grading, interactive explanations, variant authoring, AI exam assembly and IRT adaptive training are all implemented. Import uses multiple selection in the native macOS file picker; drag-and-drop, folder and URL import aren't implemented yet.
 
 ## Confirmed product capabilities
@@ -35,6 +43,7 @@
 | [Secure AI service config](./docs/AI-SECURITY.md) | macOS Keychain key isolation, redacted state, backup exclusion and the explicit authorization boundary. |
 | [Per-use authorized AI grading](./docs/AI-ASSESSMENT.md) | Model discovery, send scope review, one-time authorization, structured scoring drafts and local auditing. |
 | [Development notes](./docs/DEVELOPMENT.md) | How to run the current prototype and the later DMG packaging route. |
+| [Releasing](./docs/RELEASING.md) | How an installer is built, checked and published, and what the signature does. |
 | [User guide](./docs/USER-GUIDE.md) | Installation, features and privacy notes for everyday users. |
 | [Code quality audit](./docs/CODE-AUDIT-2026-09-27.md) | The 2026-09 full code audit: scores, issue list and fix record. |
 
