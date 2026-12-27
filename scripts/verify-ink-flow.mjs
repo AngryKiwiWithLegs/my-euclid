@@ -24,8 +24,8 @@ const point = (x, y, t) => ({ x, y, pressure: 0.7, t });
 try {
   await mkdir(app.getPath("userData"), { recursive: true });
   const initial = saveInkResponse(app, {
-    referenceKey: "E-2025-07b",
-    title: "Euclid 2025 · Question 7 (b)",
+    referenceKey: "sample-1",
+    title: "Sample paper · Question 7 (b)",
     status: "draft",
     canvasWidth: 900,
     canvasHeight: 560,
@@ -69,7 +69,7 @@ try {
   const backupPath = path.join(root, "ink.myeuclid-backup.zip");
   await exportBackup(app, backupPath);
   saveInkResponse(app, {
-    referenceKey: "E-2025-07b",
+    referenceKey: "sample-1",
     title: "extra",
     status: "draft",
     canvasWidth: 900,

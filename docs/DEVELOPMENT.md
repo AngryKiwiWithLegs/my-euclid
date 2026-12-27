@@ -59,6 +59,10 @@ bash scripts/check-mac-installer.sh
 
 Every new feature needs keyboard accessibility, import failure handling, AI request status and an undo path. All local file operations must run in the restricted IPC layer, and the renderer must never get arbitrary file system permissions.
 
+## No contest questions in this repository
+
+This repository is public, so it must not contain real contest questions or solutions, in code, tests, fixtures, documents or screenshots. Use made-up questions. The app downloads papers from the CEMC website onto the user's own Mac; they are never bundled with it.
+
 ## Interface language
 
 Write interface copy in English and wrap it in `t("…")` from `client/src/lib/i18n.ts`; the Chinese copy goes into `client/src/lib/zh.ts` under the same English string. `tests/i18n.test.ts` fails when a string has no Chinese copy. Text that is stored in the database stays in English and is translated when shown, with `translateMessage`. The menu bar and system dialogs use `electron/native-text.ts`. The chosen language and appearance are saved in `preferences.json` in the app's data folder.

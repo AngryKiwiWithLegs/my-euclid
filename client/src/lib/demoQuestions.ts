@@ -1,6 +1,6 @@
 /**
  * Demo task data: only for the browser preview and interface demos when the real question bank is empty.
- * Clearly labeled as demo data, never written to the local database or counted in any statistics.
+ * The questions are made up, not taken from any contest. Clearly labeled as demo data, never written to the local database or counted in any statistics.
  */
 
 export interface DemoTask {
@@ -17,8 +17,8 @@ export interface DemoTask {
 
 export const demoTasks: DemoTask[] = [
   {
-    id: "E-2025-07b",
-    source: "Euclid 2025",
+    id: "sample-1",
+    source: "Sample paper",
     number: "Question 7 (b)",
     title: "Invariants in recurrences",
     text: "Let a sequence be defined by a given recurrence. Prove that the required expression holds for all positive integers n.",
@@ -28,9 +28,9 @@ export const demoTasks: DemoTask[] = [
     status: "To answer",
   },
   {
-    id: "POTM-26-04",
-    source: "Problem of the Month",
-    number: "April",
+    id: "sample-2",
+    source: "Sample paper",
+    number: "Question 4",
     title: "Counting and invariants",
     text: "In a construction satisfying the given constraints, find a quantity that stays invariant under the operations, and use it to complete the count.",
     tags: ["Counting", "Invariants"],
@@ -39,8 +39,8 @@ export const demoTasks: DemoTask[] = [
     status: "In focused training",
   },
   {
-    id: "E-2024-10",
-    source: "Euclid 2024",
+    id: "sample-3",
+    source: "Sample paper",
     number: "Question 10",
     title: "Existence of a geometric construction",
     text: "Under the given geometric conditions, prove that the required construction exists, and explain its key properties.",

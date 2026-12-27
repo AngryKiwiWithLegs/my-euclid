@@ -83,7 +83,7 @@ export const zh: Record<string, string> = {
   "Medium-high": "中高",
   Highest: "最高",
   April: "四月",
-  "Problem of the Month": "每月一题",
+  "Sample paper": "示例试卷",
   "Invariants in recurrences": "递推中的不变量",
   "Counting and invariants": "计数与不变量",
   "Existence of a geometric construction": "几何作图的存在性",
