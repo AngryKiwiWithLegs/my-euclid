@@ -1,6 +1,6 @@
 /** Local backup and restore dialog: exports a verifiable backup package; before restoring, runs a preflight and keeps a restore point before overwriting. */
 import { useState } from "react";
-import { ChevronRight, Download, Upload, X } from "lucide-react";
+import { ChevronRight, Download, Upload } from "lucide-react";
 import { api, runAction } from "@/lib/api";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useNotify } from "@/lib/toast";
@@ -54,10 +54,6 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
     >
       <div className="modal-card backup-modal">
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={19} />
-        </button>
-        <p className="eyebrow">LOCAL BACKUP · RESTORE</p>
         <h2>Local backup and restore</h2>
         <p className="modal-copy">
           The export package contains SQLite, original source files, answer
@@ -96,7 +92,6 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
         </div>
         {selection && (
           <div className="restore-preflight">
-            <p className="eyebrow">RESTORE PREVIEW</p>
             <h3>{selection.fileName}</h3>
             <div>
               <span>{selection.documentCount} documents</span>

@@ -163,7 +163,7 @@ export function OcrRegionSelector({
       </div>
       {regions.length > 0 && (
         <div className="ocr-region-history">
-          <p className="eyebrow">REGION OCR HISTORY · {regions.length}</p>
+          <p className="section-label">Recognized areas · {regions.length}</p>{" "}
           {regions.slice(0, 4).map((region, index) => (
             <article key={region.id}>
               <span>{String(index + 1).padStart(2, "0")}</span>

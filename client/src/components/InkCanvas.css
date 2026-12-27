@@ -1,8 +1,9 @@
 /** My Euclid handwriting workbench: archive paper, navy controls and low-distraction handwriting feedback. */
 .ink-workspace {
+  overflow: hidden;
   border: 1px solid var(--line);
-  background: #fffdf8;
-  margin-top: 3px;
+  border-radius: 10px;
+  background: var(--card);
 }
 .ink-toolbar {
   display: flex;
@@ -11,33 +12,14 @@
   flex-wrap: wrap;
   padding: 10px;
   border-bottom: 1px solid var(--line);
-  background: #f5f0e5;
+  border-radius: 10px;
 }
-.ink-tool-group,
 .ink-colors,
 .ink-actions,
 .ink-layer-tools {
   display: flex;
   align-items: center;
   gap: 5px;
-}
-.ink-toolbar button,
-.ink-actions button,
-.ink-layer-tools button {
-  border: 1px solid var(--line);
-  background: #fffdf8;
-  color: var(--navy);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 6px 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.ink-toolbar .ink-tool-group button.is-selected {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #fff;
 }
 .ink-colors {
   margin-left: auto;
@@ -47,14 +29,14 @@
   height: 17px;
   border-radius: 50%;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid var(--line);
   box-shadow: 0 0 0 1px var(--line);
 }
 .ink-colors button.is-selected {
-  box-shadow: 0 0 0 2px var(--navy);
+  box-shadow: 0 0 0 2px var(--accent);
 }
 .ink-width {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -62,66 +44,36 @@
 }
 .ink-width input {
   width: 72px;
-  accent-color: var(--navy);
 }
 .ink-canvas-shell {
-  padding: 12px;
-  background:
-    repeating-linear-gradient(
-      0deg,
-      rgba(22, 58, 95, 0.04) 0,
-      rgba(22, 58, 95, 0.04) 1px,
-      transparent 1px,
-      transparent 28px
-    ),
-    #fffefa;
+  background: #fff;
 }
 .ink-canvas {
   display: block;
   width: 100%;
   height: auto;
   aspect-ratio: 900/560;
-  border: 1px solid #d8d1c5;
-  background: rgba(255, 255, 255, 0.58);
   touch-action: none;
   cursor: crosshair;
 }
 .ink-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
   border-top: 1px solid var(--line);
-  background: #faf7f0;
-}
-.ink-layer-tools select {
-  border: 1px solid var(--line);
-  background: #fffdf8;
-  color: var(--navy);
-  font-size: 10px;
-  padding: 6px;
+  border-radius: 6px;
 }
 .ink-actions {
   justify-content: flex-end;
-  flex-wrap: wrap;
-}
-.ink-actions button:disabled {
-  opacity: 0.4;
-}
-.ink-actions .ink-save {
-  background: #eaf0f4;
-}
-.ink-actions .ink-submit {
-  background: var(--navy);
-  border-color: var(--navy);
-  color: #fff;
 }
 .ink-caption {
   margin: 0;
   padding: 8px 11px;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.55;
   color: var(--muted);
   display: flex;
@@ -146,4 +98,10 @@
   .ink-actions {
     justify-content: flex-start;
   }
+}
+.ink-layer-tools svg {
+  flex: none;
+}
+.ink-layer-tools select {
+  max-width: 130px;
 }

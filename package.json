@@ -93,6 +93,28 @@
       ],
       "category": "public.app-category.education",
       "icon": "packaging/icon.icns"
+    },
+    "dmg": {
+      "title": "My Euclid",
+      "icon": "packaging/icon.icns",
+      "background": "packaging/dmg-background.png",
+      "iconSize": 96,
+      "window": {
+        "width": 540,
+        "height": 380
+      },
+      "contents": [
+        {
+          "x": 140,
+          "y": 200
+        },
+        {
+          "x": 400,
+          "y": 200,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ]
     }
   }
 }

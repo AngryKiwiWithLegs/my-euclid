@@ -18,6 +18,7 @@ import {
 import { useState } from "react";
 import "./AiProvidersBrowserDemo.css";
 import { useNotify } from "@/lib/toast";
+import { Toolbar } from "./Toolbar";
 
 type DemoProvider = {
   id: string;
@@ -132,250 +133,246 @@ export function AiProvidersBrowserDemo() {
     notify("Demo service removed; the real Keychain config is unaffected.");
   };
   return (
-    <div className="view-shell ai-browser-demo">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">SAFE BROWSER SANDBOX</p>
-          <h3>AI services</h3>
-        </div>
-        <span className="subtle-caption">
-          Interactive demo · not connected to real services
-        </span>
-      </div>
-      <section className="browser-demo-banner">
-        <WifiOff size={21} />
-        <div>
-          <strong>Browser demo mode</strong>
-          <p>
-            You can add, edit, enable/disable, set as default or delete demo
-            services. All state lives only in the current page's memory; real
-            API keys, model discovery, connection tests and AI grading are all
-            disabled.
-          </p>
-        </div>
-        <span>
-          <LockKeyhole size={13} /> Zero keys
-        </span>
-      </section>
-      <section className="browser-demo-actions">
-        <div>
-          <p className="eyebrow">INTERACTION PREVIEW</p>
-          <h4>{providers.length} demo services</h4>
-        </div>
-        <button
-          className="primary-button"
-          onClick={() => setDraft(emptyProvider())}
-        >
-          <Plus size={15} /> Add demo service
-        </button>
-      </section>
-      <div className="browser-provider-grid">
-        {providers.map(provider => (
-          <article
-            className={`browser-provider-card ${provider.isDefault ? "is-default" : ""} ${provider.enabled ? "" : "is-disabled"}`}
-            key={provider.id}
+    <>
+      <Toolbar
+        title="AI services"
+        subtitle="Interactive demo · not connected to real services"
+      />
+      <div className="view-shell ai-browser-demo">
+        <section className="browser-demo-banner">
+          <WifiOff size={21} />
+          <div>
+            <strong>Browser demo mode</strong>
+            <p>
+              You can add, edit, enable/disable, set as default or delete demo
+              services. All state lives only in the current page's memory; real
+              API keys, model discovery, connection tests and AI grading are all
+              disabled.
+            </p>
+          </div>
+          <span>
+            <LockKeyhole size={13} /> Zero keys
+          </span>
+        </section>
+        <section className="browser-demo-actions">
+          <div>
+            <h4>{providers.length} demo services</h4>
+          </div>
+          <button
+            className="primary-button"
+            onClick={() => setDraft(emptyProvider())}
           >
-            <div className="browser-provider-top">
-              <span>
-                <Sparkles size={17} />
-              </span>
-              <div>
-                <h4>{provider.label}</h4>
-                <p>{provider.model}</p>
+            <Plus size={15} /> Add demo service
+          </button>
+        </section>
+        <div className="browser-provider-grid">
+          {providers.map(provider => (
+            <article
+              className={`browser-provider-card ${provider.isDefault ? "is-default" : ""} ${provider.enabled ? "" : "is-disabled"}`}
+              key={provider.id}
+            >
+              <div className="browser-provider-top">
+                <span>
+                  <Sparkles size={17} />
+                </span>
+                <div>
+                  <h4>{provider.label}</h4>
+                  <p>{provider.model}</p>
+                </div>
+                {provider.isDefault && (
+                  <b>
+                    <Star size={12} /> Default
+                  </b>
+                )}
               </div>
-              {provider.isDefault && (
-                <b>
-                  <Star size={12} /> Default
-                </b>
-              )}
-            </div>
-            <dl>
-              <div>
-                <dt>Endpoint</dt>
-                <dd>{provider.baseUrl}</dd>
-              </div>
-              <div>
-                <dt>Status</dt>
-                <dd>{provider.enabled ? "Enabled" : "Disabled"}</dd>
-              </div>
-              <div>
-                <dt>Key</dt>
-                <dd>Not saved by the browser</dd>
-              </div>
-            </dl>
-            <div className="browser-provider-controls">
-              <button
-                className="text-action"
-                onClick={() => {
-                  toggle(provider.id);
-                  notify(
-                    provider.enabled
-                      ? "Demo service disabled."
-                      : "Demo service enabled."
-                  );
-                }}
-              >
-                <Power size={14} /> {provider.enabled ? "Disable" : "Enable"}
-              </button>
-              <button
-                className="text-action"
-                onClick={() =>
-                  setDraft({
-                    id: provider.id,
-                    label: provider.label,
-                    baseUrl: provider.baseUrl,
-                    model: provider.model,
-                    enabled: provider.enabled,
-                  })
-                }
-              >
-                <Edit3 size={14} /> Edit
-              </button>
-              {!provider.isDefault && (
+              <dl>
+                <div>
+                  <dt>Endpoint</dt>
+                  <dd>{provider.baseUrl}</dd>
+                </div>
+                <div>
+                  <dt>Status</dt>
+                  <dd>{provider.enabled ? "Enabled" : "Disabled"}</dd>
+                </div>
+                <div>
+                  <dt>Key</dt>
+                  <dd>Not saved by the browser</dd>
+                </div>
+              </dl>
+              <div className="browser-provider-controls">
                 <button
                   className="text-action"
-                  disabled={!provider.enabled}
-                  onClick={() => setDefault(provider.id)}
+                  onClick={() => {
+                    toggle(provider.id);
+                    notify(
+                      provider.enabled
+                        ? "Demo service disabled."
+                        : "Demo service enabled."
+                    );
+                  }}
                 >
-                  <Star size={14} /> Set as default
+                  <Power size={14} /> {provider.enabled ? "Disable" : "Enable"}
                 </button>
-              )}
+                <button
+                  className="text-action"
+                  onClick={() =>
+                    setDraft({
+                      id: provider.id,
+                      label: provider.label,
+                      baseUrl: provider.baseUrl,
+                      model: provider.model,
+                      enabled: provider.enabled,
+                    })
+                  }
+                >
+                  <Edit3 size={14} /> Edit
+                </button>
+                {!provider.isDefault && (
+                  <button
+                    className="text-action"
+                    disabled={!provider.enabled}
+                    onClick={() => setDefault(provider.id)}
+                  >
+                    <Star size={14} /> Set as default
+                  </button>
+                )}
+                <button
+                  className="text-action destructive"
+                  onClick={() => remove(provider.id)}
+                >
+                  <Trash2 size={14} /> Delete
+                </button>
+              </div>
+              <div className="browser-provider-unavailable">
+                <CircleAlert size={13} />
+                <span>
+                  Connection tests and model discovery are only available in the
+                  desktop app.
+                </span>
+              </div>
+            </article>
+          ))}
+          {!providers.length && (
+            <div className="browser-demo-empty">
+              <KeyRound size={24} />
+              <h4>No demo services</h4>
+              <p>
+                Add a temporary service to try the management interactions.
+                Nothing here is kept after refreshing the page.
+              </p>
               <button
-                className="text-action destructive"
-                onClick={() => remove(provider.id)}
+                className="secondary-button"
+                onClick={() => setDraft(emptyProvider())}
               >
-                <Trash2 size={14} /> Delete
+                <Plus size={14} /> Add service
               </button>
             </div>
-            <div className="browser-provider-unavailable">
-              <CircleAlert size={13} />
+          )}
+        </div>
+        {draft && (
+          <section className="browser-provider-editor">
+            <div className="browser-editor-head">
+              <div>
+                <h4>{draft.id ? "Edit demo service" : "Add demo service"}</h4>
+              </div>
+              <button className="text-action" onClick={() => setDraft(null)}>
+                Cancel
+              </button>
+            </div>
+            <div className="browser-editor-note">
+              <ShieldCheck size={15} />
               <span>
-                Connection tests and model discovery are only available in the
-                desktop app.
+                This is an in-memory browser demo. Don't enter a real API key;
+                this page never saves or sends keys.
               </span>
             </div>
-          </article>
-        ))}
-        {!providers.length && (
-          <div className="browser-demo-empty">
-            <KeyRound size={24} />
-            <h4>No demo services</h4>
-            <p>
-              Add a temporary service to try the management interactions.
-              Nothing here is kept after refreshing the page.
-            </p>
-            <button
-              className="secondary-button"
-              onClick={() => setDraft(emptyProvider())}
-            >
-              <Plus size={14} /> Add service
-            </button>
-          </div>
-        )}
-      </div>
-      {draft && (
-        <section className="browser-provider-editor">
-          <div className="browser-editor-head">
-            <div>
-              <p className="eyebrow">
-                {draft.id ? "EDIT DEMO PROVIDER" : "NEW DEMO PROVIDER"}
-              </p>
-              <h4>{draft.id ? "Edit demo service" : "Add demo service"}</h4>
+            <div className="browser-form-grid">
+              <label>
+                Service name
+                <input
+                  value={draft.label}
+                  onChange={event =>
+                    setDraft(
+                      current =>
+                        current && { ...current, label: event.target.value }
+                    )
+                  }
+                  placeholder="For example: my demo grading service"
+                />
+              </label>
+              <label>
+                Model identifier
+                <input
+                  value={draft.model}
+                  onChange={event =>
+                    setDraft(
+                      current =>
+                        current && { ...current, model: event.target.value }
+                    )
+                  }
+                  placeholder="For example: judge-model"
+                />
+              </label>
+              <label className="span-two">
+                HTTPS API base address
+                <input
+                  value={draft.baseUrl}
+                  onChange={event =>
+                    setDraft(
+                      current =>
+                        current && { ...current, baseUrl: event.target.value }
+                    )
+                  }
+                  placeholder="https://api.example.com/v1"
+                />
+              </label>
+              <label className="browser-key-disabled span-two">
+                API key
+                <input
+                  disabled
+                  value="Browser demo mode doesn't accept or save keys"
+                />
+              </label>
+              <label className="browser-enabled">
+                <input
+                  type="checkbox"
+                  checked={draft.enabled}
+                  onChange={event =>
+                    setDraft(
+                      current =>
+                        current && { ...current, enabled: event.target.checked }
+                    )
+                  }
+                />{" "}
+                <span>Enable this demo service</span>
+              </label>
             </div>
-            <button className="text-action" onClick={() => setDraft(null)}>
-              Cancel
-            </button>
-          </div>
-          <div className="browser-editor-note">
-            <ShieldCheck size={15} />
-            <span>
-              This is an in-memory browser demo. Don't enter a real API key;
-              this page never saves or sends keys.
-            </span>
-          </div>
-          <div className="browser-form-grid">
-            <label>
-              Service name
-              <input
-                value={draft.label}
-                onChange={event =>
-                  setDraft(
-                    current =>
-                      current && { ...current, label: event.target.value }
-                  )
-                }
-                placeholder="For example: my demo grading service"
-              />
-            </label>
-            <label>
-              Model identifier
-              <input
-                value={draft.model}
-                onChange={event =>
-                  setDraft(
-                    current =>
-                      current && { ...current, model: event.target.value }
-                  )
-                }
-                placeholder="For example: judge-model"
-              />
-            </label>
-            <label className="span-two">
-              HTTPS API base address
-              <input
-                value={draft.baseUrl}
-                onChange={event =>
-                  setDraft(
-                    current =>
-                      current && { ...current, baseUrl: event.target.value }
-                  )
-                }
-                placeholder="https://api.example.com/v1"
-              />
-            </label>
-            <label className="browser-key-disabled span-two">
-              API key
-              <input
-                disabled
-                value="Browser demo mode doesn't accept or save keys"
-              />
-            </label>
-            <label className="browser-enabled">
-              <input
-                type="checkbox"
-                checked={draft.enabled}
-                onChange={event =>
-                  setDraft(
-                    current =>
-                      current && { ...current, enabled: event.target.checked }
-                  )
-                }
-              />{" "}
-              <span>Enable this demo service</span>
-            </label>
-          </div>
-          <div className="browser-editor-actions">
-            <button className="secondary-button" onClick={() => setDraft(null)}>
-              Cancel
-            </button>
-            <button className="primary-button" onClick={save}>
-              <ShieldCheck size={15} /> Update demo state
-            </button>
+            <div className="browser-editor-actions">
+              <button
+                className="secondary-button"
+                onClick={() => setDraft(null)}
+              >
+                Cancel
+              </button>
+              <button className="primary-button" onClick={save}>
+                <ShieldCheck size={15} /> Update demo state
+              </button>
+            </div>
+          </section>
+        )}
+        <section className="browser-real-note">
+          <LockKeyhole size={16} />
+          <div>
+            <strong>The real config is still in the desktop app</strong>
+            <p>
+              Only after starting <code>pnpm dev:desktop</code> does the AI
+              services page access the macOS Keychain, test connections and
+              discover models, asking for your explicit authorization before
+              every grading.
+            </p>
           </div>
         </section>
-      )}
-      <section className="browser-real-note">
-        <LockKeyhole size={16} />
-        <div>
-          <strong>The real config is still in the desktop app</strong>
-          <p>
-            Only after starting <code>pnpm dev:desktop</code> does the AI
-            services page access the macOS Keychain, test connections and
-            discover models, asking for your explicit authorization before every
-            grading.
-          </p>
-        </div>
-      </section>
-    </div>
+      </div>
+    </>
   );
 }

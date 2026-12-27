@@ -3,7 +3,6 @@
  * Home only handles view routing and global refresh; notifications go through the lib/toast global store.
  */
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { BackupModal } from "@/components/home/BackupModal";
 import { Dashboard } from "@/components/home/Dashboard";
 import { ImportModal } from "@/components/home/ImportModal";
@@ -25,24 +24,13 @@ import {
   readLocalFlag,
 } from "@/lib/constants";
 import { useNotify } from "@/lib/toast";
-import type { ImportKind, View } from "@/lib/views";
-
-const viewByParam: Record<string, View> = {
-  library: "library",
-  review: "review",
-  training: "training",
-  evidence: "evidence",
-  reports: "reports",
-  ai: "ai",
-};
+import { isView, type ImportKind, type View } from "@/lib/views";
 
 export default function Home() {
-  const [active, setActive] = useState<View>(
-    () =>
-      viewByParam[
-        new URLSearchParams(window.location.search).get("view") ?? ""
-      ] ?? "dashboard"
-  );
+  const [active, setActive] = useState<View>(() => {
+    const view = new URLSearchParams(window.location.search).get("view");
+    return isView(view) ? view : "dashboard";
+  });
   const [importKind, setImportKind] = useState<ImportKind>(null);
   const [trainingId, setTrainingId] = useState(DEMO_QUESTION_ID);
   const [backupOpen, setBackupOpen] = useState(false);
@@ -116,6 +104,16 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  useEffect(() => {
+    if (!isDesktop) return;
+    return api().app.onMenuCommand(command => {
+      if (command === "import-source") setImportKind("source");
+      else if (command === "import-paper") setImportKind("paper");
+      else if (command === "backup") setBackupOpen(true);
+      else if (isView(command)) setActive(command);
+    });
+  }, []);
+
   const runAutoReviewSilently = async () => {
     if (
       !isDesktop ||
@@ -161,6 +159,9 @@ export default function Home() {
     setActive("training");
   };
 
+  const openAiSettings = () =>
+    isDesktop ? void api().app.openSettings() : setActive("ai");
+
   const renderView = () => {
     switch (active) {
       case "library":
@@ -197,7 +198,7 @@ export default function Home() {
             sessions={assessmentSessions}
             records={assessmentRecords}
             refresh={refreshAssessments}
-            openAiSettings={() => setActive("ai")}
+            openAiSettings={openAiSettings}
           />
         );
       case "reports":
@@ -234,30 +235,17 @@ export default function Home() {
 
   return (
     <div className="archive-app">
-      <SideNav active={active} onChange={setActive} />
-      <main className="workbench">
-        <header className="topbar">
-          <div className="crumb">
-            <span>Archive workbench</span>
-            <i /> <span>{navLabel(active)}</span>
-          </div>
-          <div className="top-actions">
-            <button
-              className="quiet-button"
-              onClick={() => setBackupOpen(true)}
-            >
-              Local backup <ArrowUpRight size={15} />
-            </button>
-            <button
-              className="profile-chip"
-              onClick={() => setProfileOpen(true)}
-              aria-label="Edit local user"
-            >
-              <span>{localUserName.slice(0, 1)}</span>
-              <ChevronDown size={14} />
-            </button>
-          </div>
-        </header>
+      <SideNav
+        active={active}
+        userName={localUserName}
+        reviewCount={
+          reviewDocuments.filter(item => item.reviewStatus === "needs_review")
+            .length
+        }
+        onChange={setActive}
+        onEditProfile={() => setProfileOpen(true)}
+      />
+      <main className="workbench" key={active}>
         {renderView()}
       </main>
       {importKind && (
@@ -278,17 +266,4 @@ export default function Home() {
       )}
     </div>
   );
-}
-
-const viewLabels: Record<View, string> = {
-  dashboard: "Workbench",
-  library: "Question bank",
-  review: "Review workbench",
-  training: "Training sessions",
-  evidence: "Error evidence",
-  reports: "Reports & trajectory",
-  ai: "AI services",
-};
-function navLabel(view: View): string {
-  return viewLabels[view];
 }

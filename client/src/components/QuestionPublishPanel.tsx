@@ -109,7 +109,6 @@ export function QuestionPublishPanel({
     <section className="question-publish-panel">
       <div className="publish-panel-head">
         <div>
-          <p className="eyebrow">PUBLISH TO QUESTION BANK</p>
           <h3>Complete the training metadata</h3>
         </div>
         <button className="text-action" onClick={onClose} disabled={busy}>

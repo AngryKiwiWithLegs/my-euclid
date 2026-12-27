@@ -21,6 +21,7 @@ import type {
   ImportResult,
   InkResponseDetail,
   InkSaveResult,
+  MenuCommand,
   MockExamComposeInput,
   MockExamDetail,
   NormalizedRect,
@@ -61,6 +62,14 @@ const toDefaultStatus = (registry: AiProviderRegistry): AiProviderStatus => {
     message: registry.message,
   };
 };
+
+// A command can arrive before the page is ready to act on it, for example when the menu reopens the window
+let menuListener: ((command: MenuCommand) => void) | null = null;
+const pendingMenuCommands: MenuCommand[] = [];
+ipcRenderer.on("app:menu-command", (_event, command: MenuCommand) => {
+  if (menuListener) menuListener(command);
+  else pendingMenuCommands.push(command);
+});
 
 contextBridge.exposeInMainWorld("myEuclid", {
   archive: {
@@ -257,5 +266,14 @@ contextBridge.exposeInMainWorld("myEuclid", {
   app: {
     openExternal: (url: string): Promise<void> =>
       ipcRenderer.invoke("app:open-external", url),
+    openSettings: (): Promise<void> => ipcRenderer.invoke("app:open-settings"),
+    hasVibrancy: process.platform === "darwin",
+    onMenuCommand: (listener: (command: MenuCommand) => void) => {
+      menuListener = listener;
+      pendingMenuCommands.splice(0).forEach(listener);
+      return () => {
+        if (menuListener === listener) menuListener = null;
+      };
+    },
   },
 });

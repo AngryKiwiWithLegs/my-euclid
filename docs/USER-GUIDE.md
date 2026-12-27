@@ -49,17 +49,20 @@ To wipe all data completely: quit the software and delete the whole "My Euclid" 
 
 ## 3. Getting to know the workbench
 
-After opening the software, there are 7 navigation areas on the left:
+The sidebar on the left has six pages. You can also open them with ⌘1 to ⌘6 from the **View** menu:
 
 | Page | Purpose |
 | --- | --- |
-| **Workbench** | Home overview, with the three entry points for importing documents |
+| **Workbench** | Home overview: official papers, importing your own documents, and the training queue |
 | **Question bank** | View the published official question bank; search, filter, and start explanations/variants/training |
 | **Review workbench** | Revise OCR text, select areas for local recognition, split questions, publish to the question bank |
 | **Training sessions** | Single-question training, full mock exams, IRT focused training |
 | **Error evidence** | Manual scoring, AI grading, viewing each question's scoring rationale and error causes |
 | **Reports & trajectory** | Long-term statistics such as score rate, module analysis and error cause distribution |
-| **AI services** | Configure AI providers and keys |
+
+AI services are in **My Euclid → Settings…** (⌘,). Importing (⌘O) and backups are in the **File** menu. The name at the bottom of the sidebar is only a label on this Mac; click it to change it.
+
+The app follows the light or dark appearance of your Mac. Question papers stay white in both.
 
 ---
 
@@ -81,7 +84,7 @@ You can also save the web version of a paper or its solutions from the CEMC webs
 2. **Wait for processing**: the software copies the originals into the local archive and extracts the text automatically (PDFs have their text layer extracted directly; images and scans are recognized with local OCR, no internet needed).
 3. **AI automatic review (optional)**: if you've configured an AI service, "proofread OCR → split questions → complete tags → publish to the question bank" starts automatically after import, with nothing for you to do; if you haven't configured AI, that's fine too — you can do the same thing by hand in the "Review workbench" (see §5.3).
 4. **Take a look at the question bank**: open "Question bank" and you'll see the published questions, each marked with its source file and page number.
-5. **Assemble a mock exam**: go to "Training sessions" → "Full 150-minute mock exam", tick 10 questions (or click "AI smart assembly" to pick them automatically), and start the timed exam.
+5. **Assemble a mock exam**: go to "Training sessions" → "Mock exam", tick 10 questions (or click "Let AI choose 10" to pick them automatically), and start the timed exam.
 
 ---
 
@@ -122,27 +125,29 @@ The "Question and part split" panel on the right:
 - The search box at the top searches by question number, source, topic or method; the drop-down filters by main topic.
 - Each question shows: source · year · question number, the original file and page number, number of parts, tags and difficulty.
 - Three action buttons:
-  - **AI variant**: has AI generate a new question modeled on this question's type and difficulty, published to the question bank automatically (requires AI configured).
+  - **Variant**: has AI generate a new question modeled on this question's type and difficulty, published to the question bank automatically (requires AI configured).
   - **Explain**: opens the AI interactive explanation panel (see §5.7).
   - **Train**: goes to the training page.
 
 ### 5.5 Three ways to answer (Training sessions)
 
-- **Keyboard answer**: type directly, with room to write out your full reasoning. Leaving the input box saves a draft automatically; every save is a separate version and never overwrites another.
-- **Handwriting board**: write by hand with a trackpad or drawing tablet, with multiple layers and pen/eraser tools, saved as a timestamped handwriting record.
-- **Upload paper answer**: choose photos or scans; the files are copied into the local archive and linked to this answer.
+- **Keyboard**: type directly, with room to write out your full reasoning. Leaving the input box saves a draft automatically; every save is a separate version and never overwrites another.
+- **Handwriting**: write by hand with a trackpad or drawing tablet, with multiple layers and pen/eraser tools, saved as a timestamped handwriting record.
+- **Paper**: choose photos or scans; the files are copied into the local archive and linked to this answer.
 
 ### 5.6 Full mock exams
 
-- Tick **exactly 10** questions from the question bank, or use **AI smart assembly** (AI automatically balances modules and difficulty following the structure of a real Euclid paper; when AI isn't available it falls back to a local balanced selection).
-- The standard length is **150 minutes**; click "Start" to begin the countdown.
+- Tick **exactly 10** questions from the question bank, or use **Let AI choose 10** (AI automatically balances modules and difficulty following the structure of a real Euclid paper; when AI isn't available it falls back to a local balanced selection).
+- The standard length is **150 minutes**; click "Start the exam" to begin the countdown.
 - The answer screen switches question by question, and the left column shows each question's answer status (unanswered/draft/submitted).
 - After you click **Hand in**, the paper is locked as "Submitted", and you then score and review it in "Error evidence" and "Reports & trajectory".
 - Note: the timer counts from "the real time at the start", so **quitting the software midway doesn't pause the timer**; please finish in one go.
 
 ### 5.7 AI features (configure an AI service first)
 
-#### First, configure: the AI services page
+#### First, configure: Settings
+
+Open **My Euclid → Settings…** (⌘,), then:
 
 1. Click **Add service** and fill in:
    - Service name: anything, such as "My AI service";
@@ -201,7 +206,7 @@ This is an adaptive training system that needs a little setup from you first:
 
 ### 5.11 Backup and restore
 
-Click **Local backup** in the top bar:
+Choose **File → Back Up and Restore…**:
 
 - **Export**: generates a `.myeuclid-backup.zip` containing the database, all original files and a per-file checksum list (manifest). Regular backups to an external drive or cloud storage are recommended.
 - **Restore**: first "Choose a backup package and preflight it" (checks integrity and shows the document/answer/attachment counts, without writing anything yet); only after you confirm does it overwrite the current data. Before overwriting, the software automatically keeps a restore point of the existing data (stored under `recovery/` in the data directory), so mistakes can be recovered by hand.
@@ -220,9 +225,9 @@ Click **Local backup** in the top bar:
 ## 7. Frequently asked questions (FAQ)
 
 **Q: No questions show up after importing?**
-Without an AI service configured, nothing is split automatically. Go to the "Review workbench" to add questions by hand and publish them, or configure an AI service first and then click "Run AI review now to fill gaps".
+Without an AI service configured, nothing is split automatically. Go to the "Review workbench" to add questions by hand and publish them, or configure an AI service first and then click "Run AI review".
 
-**Q: After importing, an error popped up saying "First choose an enabled default provider in AI Services"?**
+**Q: After importing, an error popped up saying "First choose an enabled default provider in Settings"?**
 That means the automatic review toggle is on, but you haven't configured AI yet. You can go configure it, or turn off "Auto-review after import" in the top right of the "Review workbench".
 
 **Q: OCR results are poor?**

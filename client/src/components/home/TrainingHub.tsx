@@ -1,16 +1,6 @@
 /** Training sessions: switches between single-question training (real problem statements from the bank, with demo questions only as a fallback), full mock exams and IRT focused training. */
 import { useEffect, useMemo, useState } from "react";
-import {
-  ArrowLeft,
-  CheckCircle2,
-  Clock3,
-  ImageUp,
-  Keyboard,
-  MousePointer2,
-  Save,
-  Send,
-  Undo2,
-} from "lucide-react";
+import { CheckCircle2, Clock3, ImageUp } from "lucide-react";
 import { AdaptiveTrainingWorkspace } from "@/components/AdaptiveTrainingWorkspace";
 import { InkCanvas } from "@/components/InkCanvas";
 import { MathText } from "@/components/MathText";
@@ -19,8 +9,16 @@ import { api, isDesktop, runAction } from "@/lib/api";
 import { MOCK_EXAM_VIEW } from "@/lib/constants";
 import { demoTasks } from "@/lib/demoQuestions";
 import { OfficialSolution } from "@/components/OfficialSolution";
-import "@/components/TrainingHub.css";
+import { Segmented } from "@/components/Segmented";
+import { Toolbar } from "@/components/Toolbar";
 import { useNotify } from "@/lib/toast";
+
+type TrainingMode = "single" | "mock" | "adaptive";
+const trainingModes: { id: TrainingMode; label: string }[] = [
+  { id: "single", label: "Single question" },
+  { id: "mock", label: "Mock exam" },
+  { id: "adaptive", label: "Focused (IRT)" },
+];
 
 export function TrainingHub({
   initialId,
@@ -31,21 +29,29 @@ export function TrainingHub({
   backToLibrary: () => void;
   onSubmit: () => void;
 }) {
-  const [mode, setMode] = useState<"single" | "mock" | "adaptive">(() =>
+  const [mode, setMode] = useState<TrainingMode>(() =>
     initialId.startsWith(MOCK_EXAM_VIEW) ? "mock" : "single"
   );
   const [selectedId, setSelectedId] = useState(initialId);
+  const modeSwitch = (
+    <Segmented
+      label="Training mode"
+      value={mode}
+      options={trainingModes}
+      onChange={setMode}
+    />
+  );
   if (mode === "mock")
     return (
       <MockExamWorkspace
         initialExamId={initialId.split(":")[1]}
-        backToSingle={() => setMode("single")}
+        modeSwitch={modeSwitch}
       />
     );
   if (mode === "adaptive")
     return (
       <AdaptiveTrainingWorkspace
-        backToSingle={() => setMode("single")}
+        modeSwitch={modeSwitch}
         openQuestion={id => {
           setSelectedId(id);
           setMode("single");
@@ -53,33 +59,21 @@ export function TrainingHub({
       />
     );
   return (
-    <>
-      <div className="training-mode-switch">
-        <button className="is-selected" onClick={() => setMode("single")}>
-          Single-question training
-        </button>
-        <button onClick={() => setMode("mock")}>
-          Full 150-minute mock exam
-        </button>
-        <button onClick={() => setMode("adaptive")}>
-          IRT focused training
-        </button>
-      </div>
-      <TrainingView
-        initialId={selectedId}
-        backToLibrary={backToLibrary}
-        onSubmit={onSubmit}
-      />
-    </>
+    <TrainingView
+      initialId={selectedId}
+      backToLibrary={backToLibrary}
+      onSubmit={onSubmit}
+      modeSwitch={modeSwitch}
+    />
   );
 }
 
 type AnswerMode = "keyboard" | "ink" | "paper";
 
 const answerModes: { id: AnswerMode; label: string }[] = [
-  { id: "keyboard", label: "Keyboard answer" },
-  { id: "ink", label: "Handwriting board" },
-  { id: "paper", label: "Upload paper answer" },
+  { id: "keyboard", label: "Keyboard" },
+  { id: "ink", label: "Handwriting" },
+  { id: "paper", label: "Paper" },
 ];
 
 interface BankTrainingTask {
@@ -152,11 +146,9 @@ function SessionClock() {
   const seconds = Math.floor((now - startedAt) / 1000);
   const elapsed = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   return (
-    <div className="timer-block">
-      <Clock3 size={18} />
-      <strong>{elapsed}</strong>
-      <span>This session</span>
-    </div>
+    <span className="toolbar-clock" title="Time in this session">
+      <Clock3 size={14} /> {elapsed}
+    </span>
   );
 }
 
@@ -164,10 +156,12 @@ export function TrainingView({
   initialId,
   backToLibrary,
   onSubmit,
+  modeSwitch,
 }: {
   initialId: string;
   backToLibrary: () => void;
   onSubmit: () => void;
+  modeSwitch: React.ReactNode;
 }) {
   const notify = useNotify();
   const [mode, setMode] = useState<AnswerMode>(() =>
@@ -176,6 +170,7 @@ export function TrainingView({
       : "keyboard"
   );
   const [answer, setAnswer] = useState("");
+  const [savedAnswer, setSavedAnswer] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [session, setSession] = useState<MyEuclidPracticeSession | null>(null);
   const [isSaving, setIsSaving] = useState(false);
@@ -238,6 +233,7 @@ export function TrainingView({
           status,
         });
         setSession(next);
+        setSavedAnswer(answer);
         if (status === "submitted") {
           setSubmitted(true);
           onSubmit();
@@ -295,33 +291,35 @@ export function TrainingView({
     session?.responses.flatMap(response => response.attachments).length ?? 0;
   if (!task)
     return (
-      <div className="training-view">
-        <button className="back-link" onClick={backToLibrary}>
-          <ArrowLeft size={16} /> Back to the question bank
-        </button>
-        <div className="review-loading">Reading the question…</div>
-      </div>
+      <>
+        <Toolbar
+          title="Training sessions"
+          onBack={backToLibrary}
+          backLabel="Back to the question bank"
+        >
+          {modeSwitch}
+        </Toolbar>
+        <p className="view-shell review-loading">Reading the question…</p>
+      </>
     );
   return (
-    <div className="training-view">
-      <button className="back-link" onClick={backToLibrary}>
-        <ArrowLeft size={16} /> Back to the question bank
-      </button>
-      <div className="training-top">
-        <div>
-          <p className="eyebrow">TRAINING SESSION</p>
-          <h2>{task.heading}</h2>
-        </div>
+    <>
+      <Toolbar
+        title={task.title}
+        subtitle={task.heading}
+        onBack={backToLibrary}
+        backLabel="Back to the question bank"
+      >
         <SessionClock />
-      </div>
-      <div className="training-grid">
-        <article className="problem-sheet">
-          <div className="sheet-label">
-            <span>Problem</span>
-            <small>{task.note}</small>
+        {modeSwitch}
+      </Toolbar>
+      <div className="view-shell training-grid">
+        <article className="paper problem-sheet">
+          <div className="paper-label">
+            <span>{task.note}</span>
           </div>
-          <h3>{task.title}</h3>
-          <MathText text={task.promptText} className="problem-prompt" />
+          <h2>{task.title}</h2>
+          <MathText text={task.promptText} />
           {task.kind === "bank" && task.subquestions.length > 0 && (
             <ol className="problem-subquestions">
               {task.subquestions.map(sub => (
@@ -349,39 +347,22 @@ export function TrainingView({
         </article>
         <aside className="answer-panel">
           <div className="answer-head">
-            <div>
-              <p className="eyebrow">YOUR WORK</p>
-              <h3>Answer history</h3>
-            </div>
+            <h3>Your answer</h3>
             <span className="autosave">
-              {session ? (
+              {session && (
                 <>
-                  <CheckCircle2 size={14} /> Saved {session.responses.length}{" "}
-                  versions
+                  <CheckCircle2 size={13} /> Saved {session.responses.length}{" "}
+                  {session.responses.length === 1 ? "version" : "versions"}
                 </>
-              ) : (
-                "Not saved yet"
               )}
             </span>
           </div>
-          <div className="answer-modes">
-            {answerModes.map(({ id, label }) => (
-              <button
-                key={id}
-                className={mode === id ? "is-selected" : ""}
-                onClick={() => setMode(id)}
-              >
-                {id === "keyboard" ? (
-                  <Keyboard size={15} />
-                ) : id === "ink" ? (
-                  <MousePointer2 size={15} />
-                ) : (
-                  <ImageUp size={15} />
-                )}
-                {label}
-              </button>
-            ))}
-          </div>
+          <Segmented
+            label="Answer format"
+            value={mode}
+            options={answerModes}
+            onChange={setMode}
+          />
           {mode === "paper" ? (
             <div className="input-placeholder">
               <ImageUp size={26} />
@@ -390,8 +371,12 @@ export function TrainingView({
                 After you choose a PDF, scan or photo, the file is copied into
                 the local archive and bound to this answer.
               </p>
-              <button onClick={() => void attachPaper()} disabled={isSaving}>
-                {isSaving ? "Archiving…" : "Choose paper answer"}
+              <button
+                className="secondary-button"
+                onClick={() => void attachPaper()}
+                disabled={isSaving}
+              >
+                {isSaving ? "Archiving…" : "Choose paper answer…"}
               </button>
               {attachmentCount ? (
                 <small>{attachmentCount} attachments linked</small>
@@ -404,50 +389,50 @@ export function TrainingView({
               <textarea
                 value={answer}
                 onChange={event => setAnswer(event.target.value)}
-                onBlur={() => void save("draft")}
-                placeholder="Write your proof here. Formulas can use LaTeX syntax, such as $\frac{a}{b}$, and are shown with math typesetting after saving."
+                onBlur={event => {
+                  // The buttons below do their own saving; a save started here would disable them mid-click
+                  const staysHere = event.currentTarget
+                    .closest(".answer-panel")
+                    ?.contains(event.relatedTarget);
+                  if (!staysHere && answer.trim() && answer !== savedAnswer)
+                    void save("draft");
+                }}
+                aria-label="Your answer"
+                placeholder="Write your solution. Formulas can use LaTeX, such as $\frac{a}{b}$."
               />
               <p className="session-hint">
-                Leaving the input box saves a draft automatically; every save is
-                kept as a separate version.
+                A draft is saved whenever you leave the box, and every version
+                is kept.
               </p>
+              <div className="answer-actions">
+                <button
+                  className="secondary-button"
+                  onClick={() => setAnswer("")}
+                >
+                  Clear
+                </button>
+                <button
+                  className="secondary-button"
+                  onClick={() => void save("draft")}
+                  disabled={isSaving}
+                >
+                  Save draft
+                </button>
+                <button
+                  className="primary-button"
+                  onClick={() => void save("submitted")}
+                  disabled={isSaving}
+                >
+                  Submit
+                </button>
+              </div>
             </>
-          )}
-          {mode === "keyboard" && (
-            <div className="answer-actions">
-              <button
-                className="secondary-button"
-                onClick={() => setAnswer("")}
-              >
-                <Undo2 size={15} /> Clear draft
-              </button>
-              <button
-                className="secondary-button"
-                onClick={() => void save("draft")}
-                disabled={isSaving}
-              >
-                <Save size={15} /> Save draft
-              </button>
-              <button
-                className="primary-button"
-                onClick={() => void save("submitted")}
-                disabled={isSaving}
-              >
-                <Send size={15} /> Submit and analyze
-              </button>
-            </div>
           )}
           {submitted && (
             <div className="assessment-card">
-              <div>
-                <p className="eyebrow">ASSESSMENT ARCHIVE</p>
-                <h4>The answer has entered the local score archive</h4>
-              </div>
-              <span>Awaiting score confirmation</span>
+              <h4>Answer submitted</h4>
               <p>
-                In “Error evidence”, you can create traceable scoring criteria,
-                error causes and a module breakdown for this answer. AI grading
-                is enabled only after you configure a service and key yourself.
+                Score it in Error evidence, by hand or with your own AI service.
               </p>
             </div>
           )}
@@ -456,6 +441,6 @@ export function TrainingView({
           )}
         </aside>
       </div>
-    </div>
+    </>
   );
 }

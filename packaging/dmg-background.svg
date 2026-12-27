@@ -1,0 +1,6 @@
+<svg width="540" height="380" viewBox="0 0 540 380" xmlns="http://www.w3.org/2000/svg">
+  <rect width="540" height="380" fill="#F5F5F7"/>
+  <text x="270" y="58" text-anchor="middle" font-family="Inter, Helvetica Neue, sans-serif" font-size="20" font-weight="600" fill="#1D1D1F">My Euclid</text>
+  <text x="270" y="82" text-anchor="middle" font-family="Inter, Helvetica Neue, sans-serif" font-size="13" fill="#6B6B70">Drag the app into Applications to install it</text>
+  <path d="M 238 200 H 298 M 280 182 L 299 200 L 280 218" fill="none" stroke="#A5A5AB" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

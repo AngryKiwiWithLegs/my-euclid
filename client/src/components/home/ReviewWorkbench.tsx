@@ -10,13 +10,12 @@ import {
   Save,
   Sparkles,
   Trash2,
-  Zap,
 } from "lucide-react";
 import { OcrRegionSelector } from "@/components/OcrRegionSelector";
 import { QuestionPublishPanel } from "@/components/QuestionPublishPanel";
 import { api, isDesktop, runAction, toUserMessage } from "@/lib/api";
 import { STORAGE_KEYS, readLocalFlag, writeLocalFlag } from "@/lib/constants";
-import { SectionTitle } from "./shared";
+import { Toolbar } from "@/components/Toolbar";
 import { useNotify } from "@/lib/toast";
 
 export function ReviewWorkbench({
@@ -246,321 +245,320 @@ export function ReviewWorkbench({
 
   if (!isDesktop)
     return (
-      <div className="view-shell">
-        <SectionTitle eyebrow="REVIEW WORKBENCH" title="Review workbench" />
-        <div className="review-empty">
-          <FileSearch size={32} />
-          <h3>The browser preview doesn't access your local documents.</h3>
-          <p>
-            Use `pnpm dev:desktop` to launch the desktop version; after
-            importing documents, review pages, OCR text, questions and parts
-            here.
-          </p>
+      <>
+        <Toolbar title="Review workbench" />
+        <div className="view-shell">
+          <div className="review-empty">
+            <FileSearch size={32} />
+            <h3>The browser preview doesn't access your local documents.</h3>
+            <p>
+              Use `pnpm dev:desktop` to launch the desktop version; after
+              importing documents, review pages, OCR text, questions and parts
+              here.
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   if (!documents.length)
     return (
-      <div className="view-shell">
-        <SectionTitle eyebrow="REVIEW WORKBENCH" title="Review workbench" />
-        <div className="review-empty">
-          <Archive size={32} />
-          <h3>No documents awaiting review yet.</h3>
-          <p>
-            After importing PDFs, images or paper answers from the “Workbench”
-            or the “Question bank archive”, the system creates page records
-            locally and lists them here.
-          </p>
+      <>
+        <Toolbar title="Review workbench" />
+        <div className="view-shell">
+          <div className="review-empty">
+            <Archive size={32} />
+            <h3>No documents awaiting review yet.</h3>
+            <p>
+              After importing PDFs, images or paper answers from the “Workbench”
+              or the “Question bank archive”, the system creates page records
+              locally and lists them here.
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   return (
-    <div className="view-shell review-view">
-      <SectionTitle
-        eyebrow="LOCAL OCR · AI AUTO REVIEW"
+    <>
+      <Toolbar
         title="Review workbench"
-        action={
-          <span className="inline-actions">
-            <button className="icon-label" onClick={toggleAuto}>
-              <Zap size={14} /> Auto-review after import:{" "}
-              {autoOn ? "On" : "Off"}
-            </button>
-            <button
-              className="primary-button"
-              disabled={autoBusy}
-              onClick={() => void runAutoReview()}
-            >
-              <Sparkles size={15} />{" "}
-              {autoBusy ? "AI reviewing…" : "Run AI review now to fill gaps"}
-            </button>
-          </span>
-        }
-      />
-      <div className="review-layout">
-        <aside className="review-doc-list">
-          <p className="eyebrow">
-            Documents awaiting review · {documents.length}
-          </p>
-          {documents.map(document => (
-            <button
-              key={document.sourceDocumentId}
-              className={
-                selectedId === document.sourceDocumentId ? "is-selected" : ""
-              }
-              onClick={() => setSelectedId(document.sourceDocumentId)}
-            >
-              <FileText size={16} />
-              <span>
-                <strong>{document.originalName}</strong>
-                <small>
-                  {document.kind === "paper_response"
-                    ? "Paper answer"
-                    : "Question document"}{" "}
-                  · {document.pageCount} pages
-                </small>
-              </span>
-              <i>
-                {document.reviewStatus === "needs_review"
-                  ? "To review"
-                  : "Reviewed"}
-              </i>
-            </button>
-          ))}
-        </aside>
-        <section className="review-page-panel">
-          {loading || !detail ? (
-            <div className="review-loading">
-              Reading the local review archive…
-            </div>
-          ) : (
-            <>
-              <div className="review-panel-head">
-                <div>
-                  <p className="eyebrow">PAGE REVIEW</p>
-                  <h3>{detail.originalName}</h3>
-                </div>
-                <span className="status-pill">
-                  {activePage?.ocrStatus === "failed"
-                    ? "OCR to retry"
-                    : activePage?.ocrStatus === "pending"
-                      ? "Awaiting OCR"
-                      : "Ready for human confirmation"}
+        subtitle="Check recognized text and split questions"
+      >
+        <label className="toolbar-check">
+          <input type="checkbox" checked={autoOn} onChange={toggleAuto} />
+          Auto-review after import
+        </label>
+        <button
+          className="secondary-button"
+          disabled={autoBusy}
+          onClick={() => void runAutoReview()}
+        >
+          {autoBusy ? "AI reviewing…" : "Run AI review"}
+        </button>
+      </Toolbar>
+      <div className="view-shell review-view">
+        <div className="review-layout">
+          <aside className="review-doc-list">
+            <p className="section-label">Documents · {documents.length}</p>
+            {documents.map(document => (
+              <button
+                key={document.sourceDocumentId}
+                className={
+                  selectedId === document.sourceDocumentId ? "is-selected" : ""
+                }
+                onClick={() => setSelectedId(document.sourceDocumentId)}
+              >
+                <FileText size={16} />
+                <span>
+                  <strong>{document.originalName}</strong>
+                  <small>
+                    {document.kind === "paper_response"
+                      ? "Paper answer"
+                      : "Question document"}{" "}
+                    · {document.pageCount} pages
+                  </small>
                 </span>
+                <i>
+                  {document.reviewStatus === "needs_review"
+                    ? "To review"
+                    : "Reviewed"}
+                </i>
+              </button>
+            ))}
+          </aside>
+          <section className="review-page-panel">
+            {loading || !detail ? (
+              <div className="review-loading">
+                Reading the local review archive…
               </div>
-              <div className="page-tabs">
-                {detail.pages.map(page => (
-                  <button
-                    key={page.id}
-                    className={pageId === page.id ? "is-selected" : ""}
-                    onClick={() => selectPage(page.id)}
-                  >
-                    P.{page.pageNumber}
+            ) : (
+              <>
+                <div className="review-panel-head">
+                  <div>
+                    <h3>{detail.originalName}</h3>
+                  </div>
+                  <span className="status-pill">
+                    {activePage?.ocrStatus === "failed"
+                      ? "OCR to retry"
+                      : activePage?.ocrStatus === "pending"
+                        ? "Awaiting OCR"
+                        : "Ready for human confirmation"}
+                  </span>
+                </div>
+                <div className="page-tabs">
+                  {detail.pages.map(page => (
+                    <button
+                      key={page.id}
+                      className={pageId === page.id ? "is-selected" : ""}
+                      onClick={() => selectPage(page.id)}
+                    >
+                      P.{page.pageNumber}
+                      <small>
+                        {page.ocrStatus === "extracted"
+                          ? "Extracted"
+                          : page.ocrStatus === "failed"
+                            ? "Failed"
+                            : "Pending"}
+                      </small>
+                    </button>
+                  ))}
+                </div>
+                <div className="original-preview">
+                  <span className="page-watermark">
+                    {activePage
+                      ? String(activePage.pageNumber).padStart(2, "0")
+                      : "—"}
+                  </span>
+                  <div>
+                    <strong>Original page number linked</strong>
                     <small>
-                      {page.ocrStatus === "extracted"
-                        ? "Extracted"
-                        : page.ocrStatus === "failed"
-                          ? "Failed"
-                          : "Pending"}
+                      Local recognition from a drag selection is kept
+                      separately, and enters this page's human OCR only when you
+                      click to adopt it and save.
                     </small>
-                  </button>
-                ))}
-              </div>
-              <div className="original-preview">
-                <span className="page-watermark">
-                  {activePage
-                    ? String(activePage.pageNumber).padStart(2, "0")
-                    : "—"}
-                </span>
-                <div>
-                  <p className="eyebrow">ORIGINAL PAGE LINK</p>
-                  <strong>Original page number linked</strong>
-                  <small>
-                    Local recognition from a drag selection is kept separately,
-                    and enters this page's human OCR only when you click to
-                    adopt it and save.
-                  </small>
+                  </div>
                 </div>
-              </div>
-              <OcrRegionSelector
-                preview={pagePreview}
-                regions={activePage?.regions ?? []}
-                isBusy={recognizingRegion}
-                onRecognize={recognizeRegion}
-                onUseText={adoptRegionText}
-              />
-              <label className="ocr-editor">
-                <span>
-                  <strong>OCR text</strong>
-                  <small>
-                    Recognition errors can be corrected directly; after saving
-                    it's kept as the human-reviewed version.
-                  </small>
-                </span>
-                <textarea
-                  value={pageText}
-                  onChange={event => setPageText(event.target.value)}
-                  placeholder="Text extracted by local OCR appears here."
+                <OcrRegionSelector
+                  preview={pagePreview}
+                  regions={activePage?.regions ?? []}
+                  isBusy={recognizingRegion}
+                  onRecognize={recognizeRegion}
+                  onUseText={adoptRegionText}
                 />
-              </label>
-              <div className="review-actions">
-                <span>
-                  {activePage?.reviewStatus === "confirmed" ? (
-                    <>
-                      <CheckCircle2 size={15} /> This page's text is confirmed
-                    </>
-                  ) : (
-                    "Save this page's text after editing"
-                  )}
-                </span>
-                <button
-                  className="primary-button"
-                  onClick={() => void savePage()}
-                  disabled={savingPage}
-                >
-                  <Save size={15} />{" "}
-                  {savingPage ? "Saving…" : "Save this page's OCR"}
-                </button>
-              </div>
-            </>
-          )}
-        </section>
-        <section className="draft-panel">
-          {detail && (
-            <>
-              <div className="review-panel-head">
-                <div>
-                  <p className="eyebrow">QUESTION BOUNDARIES</p>
-                  <h3>Question and part split</h3>
-                </div>
-                <button className="icon-label" onClick={addQuestion}>
-                  <Plus size={15} /> Add question
-                </button>
-              </div>
-              <p className="draft-note">
-                AI Automatic review is off by default; when on, questions are
-                split and published automatically on import. This panel is for
-                viewing and revising drafts; after revising, rerun AI review to
-                publish again.
-              </p>
-              <div className="draft-list">
-                {drafts.map((draft, index) => (
-                  <article
-                    key={`${draft.id ?? "new"}-${index}`}
-                    className="draft-card"
+                <label className="ocr-editor">
+                  <span>
+                    <strong>OCR text</strong>
+                    <small>
+                      Recognition errors can be corrected directly; after saving
+                      it's kept as the human-reviewed version.
+                    </small>
+                  </span>
+                  <textarea
+                    value={pageText}
+                    onChange={event => setPageText(event.target.value)}
+                    placeholder="Text extracted by local OCR appears here."
+                  />
+                </label>
+                <div className="review-actions">
+                  <span>
+                    {activePage?.reviewStatus === "confirmed" ? (
+                      <>
+                        <CheckCircle2 size={15} /> This page's text is confirmed
+                      </>
+                    ) : (
+                      "Save this page's text after editing"
+                    )}
+                  </span>
+                  <button
+                    className="primary-button"
+                    onClick={() => void savePage()}
+                    disabled={savingPage}
                   >
-                    <div className="draft-card-head">
-                      <span className="draft-index">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <input
-                        value={draft.label}
-                        onChange={event =>
-                          updateDraft(index, "label", event.target.value)
-                        }
-                        aria-label="Question number"
-                      />
-                      <button
-                        className="remove-draft"
-                        onClick={() =>
-                          setDrafts(current =>
-                            current.filter(
-                              (_, draftIndex) => draftIndex !== index
+                    <Save size={15} />{" "}
+                    {savingPage ? "Saving…" : "Save this page's OCR"}
+                  </button>
+                </div>
+              </>
+            )}
+          </section>
+          <section className="draft-panel">
+            {detail && (
+              <>
+                <div className="review-panel-head">
+                  <div>
+                    <h3>Question and part split</h3>
+                  </div>
+                  <button className="icon-label" onClick={addQuestion}>
+                    <Plus size={15} /> Add question
+                  </button>
+                </div>
+                <p className="draft-note">
+                  AI Automatic review is off by default; when on, questions are
+                  split and published automatically on import. This panel is for
+                  viewing and revising drafts; after revising, rerun AI review
+                  to publish again.
+                </p>
+                <div className="draft-list">
+                  {drafts.map((draft, index) => (
+                    <article
+                      key={`${draft.id ?? "new"}-${index}`}
+                      className="draft-card"
+                    >
+                      <div className="draft-card-head">
+                        <span className="draft-index">
+                          {String(index + 1).padStart(2, "0")}
+                        </span>
+                        <input
+                          value={draft.label}
+                          onChange={event =>
+                            updateDraft(index, "label", event.target.value)
+                          }
+                          aria-label="Question number"
+                        />
+                        <button
+                          className="remove-draft"
+                          onClick={() =>
+                            setDrafts(current =>
+                              current.filter(
+                                (_, draftIndex) => draftIndex !== index
+                              )
                             )
-                          )
-                        }
-                        aria-label="Delete question draft"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                    <input
-                      className="draft-title"
-                      value={draft.title}
-                      onChange={event =>
-                        updateDraft(index, "title", event.target.value)
-                      }
-                      aria-label="Question title"
-                    />
-                    <textarea
-                      value={draft.promptText}
-                      onChange={event =>
-                        updateDraft(index, "promptText", event.target.value)
-                      }
-                      aria-label="Question text"
-                    />
-                    <label className="draft-page-select">
-                      Source page
-                      <select
-                        value={draft.pageId}
+                          }
+                          aria-label="Delete question draft"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                      <input
+                        className="draft-title"
+                        value={draft.title}
                         onChange={event =>
-                          updateDraft(index, "pageId", event.target.value)
+                          updateDraft(index, "title", event.target.value)
                         }
-                      >
-                        {detail.pages.map(page => (
-                          <option key={page.id} value={page.id}>
-                            Page {page.pageNumber}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </article>
-                ))}
-                {!drafts.length && (
-                  <div className="no-drafts">
-                    <Sparkles size={17} /> Add a question first, or wait for
-                    later automatic split suggestions.
+                        aria-label="Question title"
+                      />
+                      <textarea
+                        value={draft.promptText}
+                        onChange={event =>
+                          updateDraft(index, "promptText", event.target.value)
+                        }
+                        aria-label="Question text"
+                      />
+                      <label className="draft-page-select">
+                        Source page
+                        <select
+                          value={draft.pageId}
+                          onChange={event =>
+                            updateDraft(index, "pageId", event.target.value)
+                          }
+                        >
+                          {detail.pages.map(page => (
+                            <option key={page.id} value={page.id}>
+                              Page {page.pageNumber}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                    </article>
+                  ))}
+                  {!drafts.length && (
+                    <div className="no-drafts">
+                      <Sparkles size={17} /> Add a question first, or wait for
+                      later automatic split suggestions.
+                    </div>
+                  )}
+                </div>
+                <button
+                  className="primary-button wide-button"
+                  onClick={() => {
+                    if (!drafts.length) {
+                      notify(
+                        "First click “Add question”, then fill in the question number and problem text and confirm."
+                      );
+                      return;
+                    }
+                    void saveDrafts();
+                  }}
+                  disabled={savingDrafts}
+                >
+                  <Check size={15} />{" "}
+                  {savingDrafts
+                    ? "Confirming…"
+                    : drafts.length
+                      ? "Confirm and write to the question archive"
+                      : "Add a question before confirming"}
+                </button>
+                {drafts.some(draft => draft.id) && (
+                  <button
+                    className="icon-label"
+                    onClick={() => setPublishing(value => !value)}
+                  >
+                    <CheckCircle2 size={14} />{" "}
+                    {publishing
+                      ? "Hide manual publish options"
+                      : "Manual publish options (AI has already published automatically; usually not needed)"}
+                  </button>
+                )}
+                {publishing && (
+                  <div className="publish-drawer">
+                    <QuestionPublishPanel
+                      sourceDocumentId={selectedId!}
+                      drafts={drafts}
+                      onClose={() => setPublishing(false)}
+                      onPublished={async () => {
+                        const next = await api().review.getDocument(
+                          selectedId!
+                        );
+                        setDetail(next);
+                        setDrafts(next?.questions ?? []);
+                      }}
+                    />
                   </div>
                 )}
-              </div>
-              <button
-                className="primary-button wide-button"
-                onClick={() => {
-                  if (!drafts.length) {
-                    notify(
-                      "First click “Add question”, then fill in the question number and problem text and confirm."
-                    );
-                    return;
-                  }
-                  void saveDrafts();
-                }}
-                disabled={savingDrafts}
-              >
-                <Check size={15} />{" "}
-                {savingDrafts
-                  ? "Confirming…"
-                  : drafts.length
-                    ? "Confirm and write to the question archive"
-                    : "Add a question before confirming"}
-              </button>
-              {drafts.some(draft => draft.id) && (
-                <button
-                  className="icon-label"
-                  onClick={() => setPublishing(value => !value)}
-                >
-                  <CheckCircle2 size={14} />{" "}
-                  {publishing
-                    ? "Hide manual publish options"
-                    : "Manual publish options (AI has already published automatically; usually not needed)"}
-                </button>
-              )}
-              {publishing && (
-                <div className="publish-drawer">
-                  <QuestionPublishPanel
-                    sourceDocumentId={selectedId!}
-                    drafts={drafts}
-                    onClose={() => setPublishing(false)}
-                    onPublished={async () => {
-                      const next = await api().review.getDocument(selectedId!);
-                      setDetail(next);
-                      setDrafts(next?.questions ?? []);
-                    }}
-                  />
-                </div>
-              )}
-            </>
-          )}
-        </section>
+              </>
+            )}
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

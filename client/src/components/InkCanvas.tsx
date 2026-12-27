@@ -14,7 +14,6 @@ import {
   Plus,
   Redo2,
   RotateCcw,
-  Save,
   Undo2,
 } from "lucide-react";
 import "./InkCanvas.css";
@@ -289,7 +288,7 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
   return (
     <section className="ink-workspace">
       <div className="ink-toolbar">
-        <div className="ink-tool-group">
+        <div className="ink-tool-group segmented">
           <button
             className={tool === "pen" ? "is-selected" : ""}
             onClick={() => setTool("pen")}
@@ -352,45 +351,65 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
               </option>
             ))}
           </select>
-          <button onClick={addLayer} title="Add layer">
+          <button
+            className="icon-button"
+            onClick={addLayer}
+            title="Add layer"
+            aria-label="Add layer"
+          >
             <Plus size={15} />
           </button>
         </div>
         <div className="ink-actions">
           <button
+            className="icon-button"
+            title="Undo"
+            aria-label="Undo"
             onClick={undo}
             disabled={!layers[activeLayer]?.strokes.length || isSaving}
           >
-            <Undo2 size={15} /> Undo
-          </button>
-          <button onClick={redo} disabled={!redoStack.length || isSaving}>
-            <Redo2 size={15} /> Redo
+            <Undo2 size={15} />
           </button>
           <button
+            className="icon-button"
+            title="Redo"
+            aria-label="Redo"
+            onClick={redo}
+            disabled={!redoStack.length || isSaving}
+          >
+            <Redo2 size={15} />
+          </button>
+          <button
+            className="icon-button"
+            title="Clear"
+            aria-label="Clear"
             onClick={clearLayer}
             disabled={!layers[activeLayer]?.strokes.length || isSaving}
           >
-            <RotateCcw size={15} /> Clear
+            <RotateCcw size={15} />
           </button>
           <button
+            className="icon-button"
+            title="Replay"
+            aria-label="Replay"
             onClick={() => setReplayCount(0)}
             disabled={!allStrokes.length || replayCount !== null}
           >
-            <Play size={15} /> Replay
+            <Play size={15} />
           </button>
           <button
-            className="ink-save"
+            className="secondary-button"
             onClick={() => void save("draft")}
             disabled={!allStrokes.length || isSaving}
           >
-            <Save size={15} /> {isSaving ? "Saving…" : "Save draft"}
+            {isSaving ? "Saving…" : "Save draft"}
           </button>
           <button
-            className="ink-submit"
+            className="primary-button"
             onClick={() => void save("submitted")}
             disabled={!allStrokes.length || isSaving}
           >
-            <CheckCircle2 size={15} /> Submit handwriting
+            Submit
           </button>
         </div>
       </div>

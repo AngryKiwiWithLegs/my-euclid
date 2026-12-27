@@ -9,6 +9,19 @@ export type View =
   | "reports"
   | "ai";
 
+export const viewLabels: Record<View, string> = {
+  dashboard: "Workbench",
+  library: "Question bank",
+  review: "Review workbench",
+  training: "Training sessions",
+  evidence: "Error evidence",
+  reports: "Reports & trajectory",
+  ai: "AI services",
+};
+
+export const isView = (value: string | null): value is View =>
+  value !== null && value in viewLabels;
+
 export type ImportKind = "source" | "paper" | "answer" | null;
 
 export type Notify = (message: string, duration?: number) => void;

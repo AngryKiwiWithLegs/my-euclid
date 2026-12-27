@@ -1,6 +1,6 @@
 /** Local user profile: saves only the display name in the interface; no sign-up or sign-in needed. */
 import { useState } from "react";
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { STORAGE_KEYS } from "@/lib/constants";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 import { useNotify } from "@/lib/toast";
@@ -39,10 +39,6 @@ export function LocalProfileModal({
       ref={dialogRef}
     >
       <div className="modal-card answer-modal">
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={19} />
-        </button>
-        <p className="eyebrow">LOCAL PROFILE</p>
         <h2 id="local-profile-title">Local user</h2>
         <p>
           My Euclid is a personal offline exam-prep tool, with no user sign-up

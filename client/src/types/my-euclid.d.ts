@@ -705,7 +705,14 @@ declare global {
         }>;
         restore: (token: string) => Promise<MyEuclidBackupSummary>;
       };
-      app: { openExternal: (url: string) => Promise<void> };
+      app: {
+        openExternal: (url: string) => Promise<void>;
+        openSettings: () => Promise<void>;
+        /** The Mac window draws the sidebar material behind the page */
+        hasVibrancy: boolean;
+        /** Returns a function that stops listening */
+        onMenuCommand: (listener: (command: string) => void) => () => void;
+      };
     };
   }
 }

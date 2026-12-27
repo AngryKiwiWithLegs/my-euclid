@@ -7,30 +7,32 @@
   grid-template-columns: auto 1fr auto;
   gap: 11px;
   align-items: start;
-  border: 1px solid #d7aaa2;
-  background: #fbf2ee;
-  color: #7d4037;
+  border: 1px solid var(--red-line);
+  background: var(--fill);
+  color: var(--red);
   padding: 15px;
   margin: 15px 0;
+  border-radius: 10px;
 }
 .browser-demo-banner strong {
-  font-size: 12px;
+  font-size: 13px;
   display: block;
 }
 .browser-demo-banner p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   margin: 4px 0 0;
   max-width: 700px;
 }
 .browser-demo-banner > span {
-  border: 1px solid #d7aaa2;
-  font-size: 9px;
+  border: 1px solid var(--red-line);
+  font-size: 11px;
   padding: 4px 6px;
   display: flex;
   gap: 3px;
   align-items: center;
   white-space: nowrap;
+  border-radius: 6px;
 }
 .browser-demo-actions {
   display: flex;
@@ -42,10 +44,9 @@
 .browser-provider-card h4,
 .browser-provider-editor h4,
 .browser-demo-empty h4 {
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  color: var(--navy);
-  font-size: 22px;
-  font-weight: 400;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
   margin: 3px 0;
 }
 .browser-demo-actions button {
@@ -58,16 +59,17 @@
 }
 .browser-provider-card {
   border: 1px solid var(--line);
-  background: #fffdf8;
+  background: var(--card);
   padding: 15px;
+  border-radius: 10px;
 }
 .browser-provider-card.is-default {
-  border-color: #b67264;
+  border-color: var(--red-line);
   box-shadow: inset 3px 0 var(--red);
 }
 .browser-provider-card.is-disabled {
   opacity: 0.62;
-  background: #f5f2eb;
+  background: var(--fill);
 }
 .browser-provider-top {
   display: flex;
@@ -82,26 +84,27 @@
   width: 30px;
   height: 30px;
   color: var(--red);
-  background: #f8e8e3;
+  background: var(--red-fill);
 }
 .browser-provider-top h4 {
   font-size: 19px;
 }
 .browser-provider-top p {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin: 2px 0;
 }
 .browser-provider-top b {
   margin-left: auto;
-  font-size: 9px;
-  color: #8a4339;
-  border: 1px solid #d7aaa2;
-  background: #fff6f2;
+  font-size: 11px;
+  color: var(--red);
+  border: 1px solid var(--red-line);
+  background: var(--fill);
   padding: 4px 5px;
   display: flex;
   gap: 3px;
   align-items: center;
+  border-radius: 6px;
 }
 .browser-provider-card dl {
   margin: 12px 0;
@@ -111,15 +114,15 @@
   grid-template-columns: 42px 1fr;
   gap: 7px;
   padding: 5px 0;
-  border-bottom: 1px solid #ece4d8;
+  border-bottom: 1px solid var(--line);
 }
 .browser-provider-card dt {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--muted);
 }
 .browser-provider-card dd {
   margin: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
@@ -130,11 +133,6 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.browser-provider-controls .text-action {
-  margin: 0;
-  padding: 4px 0;
-  font-size: 10px;
-}
 .browser-provider-controls .destructive {
   color: var(--red);
 }
@@ -144,13 +142,13 @@
   padding-top: 8px;
   display: flex;
   gap: 4px;
-  color: #7c6852;
-  font-size: 9px;
+  color: var(--muted);
+  font-size: 11px;
 }
 .browser-demo-empty {
   grid-column: 1/-1;
   min-height: 200px;
-  border: 1px dashed #c9b9aa;
+  border: 1px dashed var(--line);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -158,13 +156,14 @@
   text-align: center;
   color: var(--muted);
   padding: 20px;
+  border-radius: 10px;
 }
 .browser-demo-empty h4 {
   font-size: 20px;
   margin: 8px 0 0;
 }
 .browser-demo-empty p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   max-width: 320px;
   margin: 5px 0 11px;
@@ -173,31 +172,29 @@
   margin: 0;
 }
 .browser-provider-editor {
-  border: 1px solid #d7aaa2;
-  background: #fff6f2;
+  border: 1px solid var(--red-line);
+  background: var(--fill);
   padding: 16px;
   margin-top: 15px;
+  border-radius: 10px;
 }
 .browser-editor-head {
   display: flex;
   justify-content: space-between;
   align-items: start;
-  border-bottom: 1px solid #e4c5bc;
+  border-bottom: 1px solid var(--red-line);
   padding-bottom: 9px;
-}
-.browser-editor-head .text-action {
-  margin: 0;
-  font-size: 10px;
 }
 .browser-editor-note {
   display: flex;
   gap: 6px;
-  background: #f7e4de;
-  color: #85483d;
-  font-size: 10px;
+  background: var(--red-fill);
+  color: var(--red);
+  font-size: 11px;
   line-height: 1.55;
   padding: 8px;
   margin: 11px 0;
+  border-radius: 6px;
 }
 .browser-form-grid {
   display: grid;
@@ -205,24 +202,17 @@
   gap: 10px;
 }
 .browser-form-grid label {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .browser-form-grid input:not([type="checkbox"]) {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid #d7c1b8;
-  background: #fffefa;
-  color: var(--ink);
-  font: inherit;
-  font-size: 11px;
-  padding: 8px;
   margin-top: 4px;
-  outline-color: var(--red);
 }
 .browser-form-grid input:disabled {
-  color: #927d6e;
-  background: #f4eee8;
+  color: var(--muted);
+  background: var(--fill);
 }
 .browser-form-grid .span-two {
   grid-column: 1/-1;
@@ -233,10 +223,7 @@
   align-items: center;
   gap: 6px;
   color: var(--ink) !important;
-  font-size: 11px !important;
-}
-.browser-enabled input {
-  accent-color: var(--red);
+  font-size: 12px !important;
 }
 .browser-editor-actions {
   display: flex;
@@ -248,43 +235,24 @@
   margin: 0;
 }
 .browser-real-note {
-  border: 1px solid #c7d4d1;
-  background: #f3f8f6;
+  border: 1px solid var(--line);
+  background: var(--fill);
   margin-top: 16px;
   padding: 12px;
   display: flex;
   gap: 8px;
-  color: #47636a;
+  color: var(--muted);
+  border-radius: 10px;
 }
 .browser-real-note strong {
-  font-size: 11px;
+  font-size: 12px;
 }
 .browser-real-note p {
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.6;
   margin: 3px 0 0;
 }
 .browser-real-note code {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 9px;
-}
-@media (max-width: 760px) {
-  .browser-demo-banner {
-    grid-template-columns: auto 1fr;
-  }
-  .browser-demo-banner > span {
-    grid-column: 1/-1;
-    justify-self: start;
-  }
-  .browser-provider-grid,
-  .browser-form-grid {
-    grid-template-columns: 1fr;
-  }
-  .browser-form-grid .span-two {
-    grid-column: auto;
-  }
-  .browser-demo-actions {
-    gap: 10px;
-    align-items: start;
-  }
+  font-family: var(--mono);
+  font-size: 11px;
 }

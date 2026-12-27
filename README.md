@@ -45,7 +45,7 @@ pnpm install
 pnpm dev
 ```
 
-Open the dev server address in a browser to see a preview of the "Euclid Archive" workbench. The browser preview never touches local documents; to verify real local archiving, launch Electron with `pnpm dev:desktop`.
+Open the dev server address in a browser to see a preview of the interface. The browser preview never touches local documents; to verify real local archiving, launch Electron with `pnpm dev:desktop`.
 
 Local regression verification covers archiving, PDF/image OCR, scanned PDF page rendering, area OCR, handwriting, and backup and restore. After building the desktop app, run `pnpm exec electron --runAsNode scripts/verify-region-ocr.mjs /tmp/euclid-region-ocr-scan-sample.pdf` to verify area OCR; the PDF fixture can be generated with `pandoc scripts/fixtures/region-ocr-scan-sample.md -o /tmp/euclid-region-ocr-scan-sample.pdf` (needs pandoc installed locally).
 

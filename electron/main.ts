@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  type BrowserWindowConstructorOptions,
   dialog,
   ipcMain,
   net,
@@ -53,6 +54,7 @@ import {
   updatePageOcr,
 } from "./database.js";
 import { getReviewPagePreview, recognizeReviewRegion } from "./review-media.js";
+import { installMenu } from "./menu.js";
 import { terminateOcrWorker } from "./ocr.js";
 import {
   getAiProviderRegistry,
@@ -98,6 +100,7 @@ import type {
   SavePracticeResponseInput,
   TutorPrepareInput,
   VariantGenerateInput,
+  MenuCommand,
 } from "./types.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -406,14 +409,23 @@ function requireIrtParameter(input: unknown): SaveIrtItemParameterInput {
   return value;
 }
 
-function createWindow() {
+let mainWindow: BrowserWindow | null = null;
+let settingsWindow: BrowserWindow | null = null;
+
+function openWindow(
+  options: BrowserWindowConstructorOptions,
+  query: Record<string, string> = {}
+) {
+  const isMac = process.platform === "darwin";
   const window = new BrowserWindow({
-    width: 1440,
-    height: 980,
-    minWidth: 1120,
-    minHeight: 720,
-    backgroundColor: "#F5F0E5",
-    titleBarStyle: "hiddenInset",
+    titleBarStyle: isMac ? "hiddenInset" : "default",
+    trafficLightPosition: { x: 19, y: 18 },
+    // On the Mac the system draws the translucent sidebar; elsewhere the page paints it
+    ...(isMac
+      ? { vibrancy: "sidebar" as const, backgroundColor: "#00000000" }
+      : {}),
+    autoHideMenuBar: true,
+    ...options,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
       contextIsolation: true,
@@ -430,12 +442,66 @@ function createWindow() {
     if (!isDevelopment && url.startsWith("file:")) return;
     event.preventDefault();
   });
-  if (isDevelopment) window.loadURL(process.env.VITE_DEV_SERVER_URL!);
-  else
-    window.loadFile(
-      path.join(app.getAppPath(), "dist", "public", "index.html")
+  if (isDevelopment) {
+    const url = new URL(process.env.VITE_DEV_SERVER_URL!);
+    for (const [key, value] of Object.entries(query))
+      url.searchParams.set(key, value);
+    void window.loadURL(url.toString());
+  } else
+    void window.loadFile(
+      path.join(app.getAppPath(), "dist", "public", "index.html"),
+      { query }
     );
   return window;
+}
+
+function createWindow() {
+  const window = openWindow({
+    title: "My Euclid",
+    width: 1280,
+    height: 840,
+    minWidth: 1020,
+    minHeight: 640,
+  });
+  mainWindow = window;
+  window.on("closed", () => {
+    if (mainWindow === window) mainWindow = null;
+  });
+  return window;
+}
+
+function openSettings() {
+  if (settingsWindow) {
+    settingsWindow.focus();
+    return;
+  }
+  settingsWindow = openWindow(
+    {
+      title: "Settings",
+      width: 760,
+      height: 640,
+      minWidth: 640,
+      minHeight: 480,
+      fullscreenable: false,
+    },
+    { window: "settings" }
+  );
+  settingsWindow.on("closed", () => {
+    settingsWindow = null;
+  });
+}
+
+/** Menu commands go to the main window, which is opened again first if it was closed. */
+function sendMenuCommand(command: MenuCommand) {
+  if (mainWindow) {
+    mainWindow.show();
+    mainWindow.webContents.send("app:menu-command", command);
+    return;
+  }
+  const window = createWindow();
+  window.webContents.once("did-finish-load", () =>
+    window.webContents.send("app:menu-command", command)
+  );
 }
 
 app.whenReady().then(async () => {
@@ -793,6 +859,8 @@ app.whenReady().then(async () => {
       throw new Error("Only HTTPS links may be opened.");
     await shell.openExternal(parsed.toString());
   });
+  ipcMain.handle("app:open-settings", () => openSettings());
+  installMenu({ send: sendMenuCommand, openSettings });
   createWindow();
 });
 
@@ -800,7 +868,8 @@ app.on("window-all-closed", () => {
   if (process.platform !== "darwin") app.quit();
 });
 app.on("activate", () => {
-  if (BrowserWindow.getAllWindows().length === 0) createWindow();
+  if (mainWindow) mainWindow.show();
+  else createWindow();
 });
 app.on("will-quit", () => {
   void terminateOcrWorker();

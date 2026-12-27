@@ -92,7 +92,6 @@ export function TutorPanel({
         <button className="icon-button tutor-close" onClick={close}>
           <X size={18} />
         </button>
-        <p className="eyebrow">SOCRATIC AI TUTOR</p>
         <h3>
           {session
             ? "Three-method explanation plan"

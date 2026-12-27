@@ -1,21 +1,20 @@
 /** Euclid Archive: the official question bank shows traceable questions, and offers a per-use authorized interactive explanation entry point in the desktop app. */
-import {
-  BookOpenCheck,
-  ChevronRight,
-  Filter,
-  Search,
-  Sparkles,
-} from "lucide-react";
+import { ChevronRight, LibraryBig, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { api, isDesktop } from "@/lib/api";
+import { Toolbar } from "./Toolbar";
 import { TutorPanel } from "./TutorPanel";
 
 export function PublishedQuestionLibrary({
   openTraining,
   openReview,
+  toolbarActions,
+  children,
 }: {
   openTraining: (id: string) => void;
   openReview: () => void;
+  toolbarActions: React.ReactNode;
+  children: React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState("All modules");
@@ -83,116 +82,116 @@ export function PublishedQuestionLibrary({
   );
   return (
     <>
-      <div className="library-toolbar">
+      <Toolbar
+        title="Question bank"
+        subtitle={loading ? "Reading…" : `${rows.length} published questions`}
+      >
         <label className="search-box">
-          <Search size={16} />
+          <Search size={14} />
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Search question number, source, topic, method"
+            placeholder="Search"
+            aria-label="Search question number, source, topic or method"
           />
         </label>
         <label className="filter-select">
-          <Filter size={15} />
           <select
             value={topic}
             onChange={event => setTopic(event.target.value)}
+            aria-label="Topic"
           >
             {topics.map(item => (
               <option key={item}>{item}</option>
             ))}
           </select>
         </label>
-        <span className="result-count">
-          {loading
-            ? "Reading the local question bank…"
-            : `${rows.length} published questions`}
-        </span>
-      </div>
-      {notice && <p className="form-note">{notice}</p>}
-      {rows.length ? (
-        <div className="library-table">
-          <div className="table-head">
-            <span>Source / question</span>
-            <span>Tags</span>
-            <span>Difficulty</span>
-            <span>Status</span>
-            <span />
-          </div>
-          {rows.map(row => (
-            <article className="library-row" key={row.id}>
-              <div>
-                <p className="record-id">
-                  {row.sourceName} · {row.competitionYear ?? "—"} · {row.label}
-                </p>
-                <h4>{row.title || row.label}</h4>
-                <small>
-                  Original: {row.originalName} · page {row.pageNumber} ·{" "}
-                  {row.subquestions.length} parts
-                </small>
-              </div>
-              <div>
-                {[row.primaryTopic, ...row.secondaryTopics, ...row.methods]
-                  .filter(Boolean)
-                  .slice(0, 5)
-                  .map(tag => (
-                    <span className="tag" key={tag}>
-                      {tag}
-                    </span>
-                  ))}
-              </div>
-              <span className="difficulty-dot">
-                <i />
-                {row.difficulty ? `${row.difficulty} / 5` : "Not set"}
-              </span>
-              <span className="status-pill">Published</span>
-              <div className="library-actions">
-                {isDesktop && (
+        {toolbarActions}
+      </Toolbar>
+      <div className="view-shell">
+        {notice && <p className="form-note">{notice}</p>}
+        {rows.length ? (
+          <div className="group">
+            <div className="table-head">
+              <span>Question</span>
+              <span>Tags</span>
+              <span>Difficulty</span>
+              <span />
+            </div>
+            {rows.map(row => (
+              <article className="library-row" key={row.id}>
+                <div>
+                  <h4>{row.title || row.label}</h4>
+                  <small>
+                    {row.sourceName} · {row.competitionYear ?? "—"} ·{" "}
+                    {row.label} · {row.subquestions.length} parts
+                  </small>
+                </div>
+                <div>
+                  {[row.primaryTopic, ...row.secondaryTopics, ...row.methods]
+                    .filter(Boolean)
+                    .slice(0, 5)
+                    .map(tag => (
+                      <span className="tag" key={tag}>
+                        {tag}
+                      </span>
+                    ))}
+                </div>
+                <span className="difficulty-dot">
+                  {row.difficulty ? `${row.difficulty} / 5` : "Not set"}
+                </span>
+                <div className="library-actions">
                   <button
-                    className="text-action"
+                    className="row-action"
                     disabled={variantBusy === row.id}
                     onClick={() => void generateVariant(row)}
                   >
-                    <Sparkles size={14} />{" "}
-                    {variantBusy === row.id ? "Generating…" : "AI variant"}
+                    <Sparkles size={13} />{" "}
+                    {variantBusy === row.id ? "Generating…" : "Variant"}
                   </button>
-                )}
-                <button
-                  className="text-action"
-                  onClick={() => setTutorQuestion(row)}
-                >
-                  <Sparkles size={14} /> Explain
-                </button>
-                <button
-                  className="row-action"
-                  onClick={() => openTraining(row.id)}
-                >
-                  Train <ChevronRight size={15} />
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div className="review-empty">
-          <BookOpenCheck size={28} />
-          <h3>No real questions published yet.</h3>
-          <p>
-            After confirming the question and part split in the “review
-            workbench”, complete the source, topic, difficulty, method and
-            scoring points to publish here.
-          </p>
-          <button className="secondary-button" onClick={openReview}>
-            Go to the review workbench
-          </button>
-        </div>
-      )}
-      {tutorQuestion && (
-        <TutorPanel
-          question={tutorQuestion}
-          close={() => setTutorQuestion(null)}
-        />
-      )}
+                  <button
+                    className="row-action"
+                    onClick={() => setTutorQuestion(row)}
+                  >
+                    <Sparkles size={13} /> Explain
+                  </button>
+                  <button
+                    className="row-action"
+                    onClick={() => openTraining(row.id)}
+                  >
+                    Train <ChevronRight size={14} />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          !loading && (
+            <div className="review-empty">
+              <LibraryBig size={28} />
+              <h3>
+                {query || topic !== "All modules"
+                  ? "No matching questions"
+                  : "No questions yet"}
+              </h3>
+              <p>
+                Add an official paper on the Workbench, or import a document and
+                publish its questions in the Review workbench.
+              </p>
+              <button className="secondary-button" onClick={openReview}>
+                Open the review workbench
+              </button>
+            </div>
+          )
+        )}
+        {children}
+        {tutorQuestion && (
+          <TutorPanel
+            question={tutorQuestion}
+            close={() => setTutorQuestion(null)}
+          />
+        )}
+      </div>
     </>
   );
 }

@@ -107,7 +107,6 @@ export function AiAssessmentWizard({
     <section className="ai-assessment-wizard">
       <div className="assessment-section-head">
         <div>
-          <p className="eyebrow">EXPLICIT AI AUTHORIZATION</p>
           <h3>Generate an AI scoring draft</h3>
         </div>
         <span className="status-pill">Confirm each time</span>

@@ -6,9 +6,7 @@ import {
   ChevronRight,
   CircleHelp,
   FolderOpen,
-  Play,
   Upload,
-  X,
 } from "lucide-react";
 import { isDesktop, toUserMessage } from "@/lib/api";
 import type { ImportKind } from "@/lib/views";
@@ -86,25 +84,26 @@ export function ImportModal({
         ref={dialogRef}
       >
         <div className="modal-card answer-modal">
-          <button className="modal-close" onClick={onClose} aria-label="Close">
-            <X size={19} />
-          </button>
-          <p className="eyebrow">ONLINE ANSWER</p>
           <h2>Start an online answer</h2>
           <p>
             Choose a question to open the unified answer page. Typing,
             handwriting and paper attachments are saved to the same question
             along a timeline.
           </p>
-          <button
-            className="primary-button wide-button"
-            onClick={() => {
-              onClose();
-              openTraining();
-            }}
-          >
-            <Play size={16} /> Open a sample problem
-          </button>
+          <div className="modal-actions">
+            <button className="secondary-button" onClick={onClose}>
+              Cancel
+            </button>
+            <button
+              className="primary-button"
+              onClick={() => {
+                onClose();
+                openTraining();
+              }}
+            >
+              Open a sample problem
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -116,15 +115,11 @@ export function ImportModal({
       ref={dialogRef}
     >
       <div className="modal-card">
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={19} />
-        </button>
-        <p className="eyebrow">LOCAL IMPORT · STEP {step} / 2</p>
         <h2>{title}</h2>
         {step === 1 ? (
           <>
             <p className="modal-copy">
-              Original files stay local.
+              Original files stay on this Mac.{" "}
               {isPaper
                 ? "After submitting, it's archived page by page, and after review it enters the same scoring flow as online answers."
                 : "After import, OCR text is generated for you to review and split item by item."}

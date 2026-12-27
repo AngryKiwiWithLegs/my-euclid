@@ -1,64 +1,91 @@
-/** Left navigation: English view identifiers carry the logic, and display copy is centralized in the navItems mapping. */
+/** Source list on the left of the window. AI services are in the Settings window on the Mac, so only the browser preview lists them here. */
 import {
-  Archive,
-  BookOpenCheck,
-  BrainCircuit,
-  FileSearch,
+  ChartNoAxesColumn,
+  House,
   LibraryBig,
-  Settings2,
+  ScanText,
+  Sparkles,
+  SquarePen,
   Target,
 } from "lucide-react";
-import { BrandMark } from "@/components/BrandMark";
-import type { View } from "@/lib/views";
+import { isDesktop } from "@/lib/api";
+import { viewLabels, type View } from "@/lib/views";
 
-const navItems: { id: View; label: string; icon: typeof Archive }[] = [
-  { id: "dashboard", label: "Workbench", icon: Archive },
-  { id: "library", label: "Question bank", icon: LibraryBig },
-  { id: "review", label: "Review workbench", icon: FileSearch },
-  { id: "training", label: "Training sessions", icon: Target },
-  { id: "evidence", label: "Error evidence", icon: BookOpenCheck },
-  { id: "reports", label: "Reports & trajectory", icon: BrainCircuit },
-  { id: "ai", label: "AI services", icon: Settings2 },
-];
+const groups: { title?: string; items: { id: View; icon: typeof House }[] }[] =
+  [
+    { items: [{ id: "dashboard", icon: House }] },
+    {
+      title: "Practice",
+      items: [
+        { id: "training", icon: SquarePen },
+        { id: "library", icon: LibraryBig },
+      ],
+    },
+    {
+      title: "Results",
+      items: [
+        { id: "evidence", icon: Target },
+        { id: "reports", icon: ChartNoAxesColumn },
+      ],
+    },
+    {
+      title: "Documents",
+      items: [{ id: "review", icon: ScanText }],
+    },
+    ...(isDesktop
+      ? []
+      : [
+          {
+            title: "Settings",
+            items: [{ id: "ai" as const, icon: Sparkles }],
+          },
+        ]),
+  ];
 
 export function SideNav({
   active,
+  userName,
+  reviewCount,
   onChange,
+  onEditProfile,
 }: {
   active: View;
+  userName: string;
+  reviewCount: number;
   onChange: (view: View) => void;
+  onEditProfile: () => void;
 }) {
   return (
     <aside className="sidebar">
-      <div className="brand-lockup">
-        <BrandMark className="brand-mark" />
-        <div>
-          <p className="brand-kicker">PERSONAL MATH ARCHIVE</p>
-          <h1>My Euclid</h1>
-        </div>
-      </div>
       <nav aria-label="Main navigation" className="primary-nav">
-        {navItems.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={`nav-item ${active === id ? "is-active" : ""}`}
-            onClick={() => onChange(id)}
-          >
-            <Icon size={18} strokeWidth={1.7} />
-            <span>{label}</span>
-          </button>
+        {groups.map(group => (
+          <div key={group.title ?? "home"}>
+            {group.title && <h2>{group.title}</h2>}
+            {group.items.map(({ id, icon: Icon }) => (
+              <button
+                key={id}
+                className={`nav-item ${active === id ? "is-active" : ""}`}
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => onChange(id)}
+              >
+                <Icon size={16} strokeWidth={1.8} />
+                <span>{viewLabels[id]}</span>
+                {id === "review" && reviewCount > 0 && (
+                  <span className="badge">{reviewCount}</span>
+                )}
+              </button>
+            ))}
+          </div>
         ))}
       </nav>
-      <div className="sidebar-foot">
-        <div className="local-status">
-          <span /> Local archive mode
-        </div>
-        <p>
-          Documents, answers and reports are saved on this Mac by default. AI
-          requests happen only when you start them one by one, or after you
-          explicitly turn on automatic review.
-        </p>
-      </div>
+      <button
+        className="nav-item"
+        onClick={onEditProfile}
+        title="Edit local user"
+      >
+        <span className="avatar">{userName.slice(0, 1)}</span>
+        <span>{userName}</span>
+      </button>
     </aside>
   );
 }

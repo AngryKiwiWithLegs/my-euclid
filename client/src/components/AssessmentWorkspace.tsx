@@ -5,13 +5,11 @@
 import {
   BarChart3,
   BookOpenCheck,
-  CheckCircle2,
   ChevronRight,
   CircleAlert,
   FileCheck2,
   Gauge,
   Plus,
-  Save,
   Sparkles,
   Target,
   Trash2,
@@ -25,6 +23,7 @@ import { OfficialSolution } from "./OfficialSolution";
 import { answerFormatName, questionToText } from "@/lib/ui";
 import "./AssessmentWorkspace.css";
 import { useNotify } from "@/lib/toast";
+import { Toolbar } from "./Toolbar";
 
 const categoryNames: Record<MyEuclidMistakeCategory, string> = {
   conceptual: "Concept",
@@ -74,31 +73,20 @@ const stripUid = <T extends { uid: string }>({
   ...rest
 }: T): Omit<T, "uid"> => rest;
 
-function LocalOnlyNote() {
-  return (
-    <div className="assessment-ai-note">
-      <Sparkles size={17} />
-      <div>
-        <strong>Scores are kept as an auditable local archive</strong>
-        <p>
-          You can add providers, models and keys yourself on the “AI Services”
-          page. Even with a service configured, every real grading must still be
-          confirmed by you.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function AiReadiness({ openSettings }: { openSettings: () => void }) {
   const [registry, setRegistry] = useState<MyEuclidAiProviderRegistry | null>(
     null
   );
   useEffect(() => {
-    api()
-      .ai.getProviderRegistry()
-      .then(setRegistry)
-      .catch(() => setRegistry(null));
+    const load = () =>
+      void api()
+        .ai.getProviderRegistry()
+        .then(setRegistry)
+        .catch(() => setRegistry(null));
+    load();
+    // Services are edited in the Settings window; pick the changes up on return
+    window.addEventListener("focus", load);
+    return () => window.removeEventListener("focus", load);
   }, []);
   const provider = registry?.providers.find(item => item.isDefault);
   return (
@@ -114,12 +102,12 @@ function AiReadiness({ openSettings }: { openSettings: () => void }) {
           {provider
             ? `${provider.model} · every grading still needs you to confirm what's sent.`
             : registry?.secureStorageAvailable
-              ? "First add a provider in AI Services and set a default."
+              ? "First add a provider in Settings and set a default."
               : "macOS Keychain is currently unavailable, so service keys can't be saved."}
         </p>
       </div>
       <button className="text-action" onClick={openSettings}>
-        Manage AI services
+        AI settings…
       </button>
     </div>
   );
@@ -347,7 +335,6 @@ function AssessmentEditor({
     <section className="assessment-editor">
       <div className="assessment-section-head">
         <div>
-          <p className="eyebrow">LOCAL ASSESSMENT</p>
           <h3>Create a manual score record</h3>
         </div>
         <span className="status-pill">Local only</span>
@@ -706,14 +693,14 @@ function AssessmentEditor({
           disabled={busy}
           onClick={() => void save("draft")}
         >
-          <Save size={15} /> Save draft
+          Save draft
         </button>
         <button
           className="primary-button"
           disabled={busy}
           onClick={() => void save("confirmed")}
         >
-          <CheckCircle2 size={15} /> Confirm and add to report
+          Confirm and add to report
         </button>
       </div>
     </section>
@@ -739,7 +726,6 @@ function AssessmentDetail({
     <section className="assessment-detail">
       <div className="assessment-detail-title">
         <div>
-          <p className="eyebrow">ASSESSMENT EVIDENCE</p>
           <h3>{record.title}</h3>
           <small>
             Answer V{record.responseVersion} ·{" "}
@@ -861,62 +847,67 @@ export function EvidenceWorkspace({
   };
   if (!isDesktop)
     return (
-      <div className="view-shell">
-        <SectionFallback
-          icon={<BookOpenCheck size={32} />}
-          title="The browser preview doesn't access score records."
-          body="Launch the desktop version with pnpm dev:desktop. Scores, criteria and reports all stay in local SQLite."
-        />
-      </div>
+      <>
+        <Toolbar title="Error evidence" />
+        <div className="view-shell">
+          <SectionFallback
+            icon={<BookOpenCheck size={32} />}
+            title="The browser preview doesn't access score records."
+            body="Launch the desktop version with pnpm dev:desktop. Scores, criteria and reports all stay in local SQLite."
+          />
+        </div>
+      </>
     );
   return (
-    <div className="view-shell assessment-view">
-      <SectionTitleLocal
-        eyebrow="MISCONCEPTION LEDGER"
+    <>
+      <Toolbar
         title="Error evidence"
-        note="Every score must be traceable to the answer version and scoring criteria"
+        subtitle="Scores traced back to an answer and its criteria"
       />
-      <LocalOnlyNote />
-      <AiReadiness openSettings={openAiSettings} />
-      <AiAssessmentWizard sessions={sessions} onCreated={refreshAll} />
-      <div className="assessment-layout">
-        <aside className="assessment-record-list">
-          <div className="assessment-list-head">
-            <span>Local score records</span>
-            <b>{records.length}</b>
+      <div className="view-shell assessment-view">
+        <AiReadiness openSettings={openAiSettings} />
+        <AiAssessmentWizard sessions={sessions} onCreated={refreshAll} />
+        <div className="assessment-layout">
+          <aside className="assessment-record-list">
+            <div className="assessment-list-head">
+              <span>Local score records</span>
+              <b>{records.length}</b>
+            </div>
+            {records.length ? (
+              records.map(record => (
+                <button
+                  key={record.id}
+                  className={selectedId === record.id ? "is-selected" : ""}
+                  onClick={() => setSelectedId(record.id)}
+                >
+                  <span>
+                    <strong>{record.title}</strong>
+                    <small>
+                      {record.scoreAwarded} / {record.scoreMaximum} ·{" "}
+                      {record.status === "confirmed" ? "Confirmed" : "Draft"}
+                    </small>
+                  </span>
+                  <ChevronRight size={15} />
+                </button>
+              ))
+            ) : (
+              <p className="assessment-list-empty">
+                No real score records yet.
+              </p>
+            )}
+          </aside>
+          <div>
+            <AssessmentDetail record={detail} />
+            <AssessmentDiffPanel current={detail} records={records} />
           </div>
-          {records.length ? (
-            records.map(record => (
-              <button
-                key={record.id}
-                className={selectedId === record.id ? "is-selected" : ""}
-                onClick={() => setSelectedId(record.id)}
-              >
-                <span>
-                  <strong>{record.title}</strong>
-                  <small>
-                    {record.scoreAwarded} / {record.scoreMaximum} ·{" "}
-                    {record.status === "confirmed" ? "Confirmed" : "Draft"}
-                  </small>
-                </span>
-                <ChevronRight size={15} />
-              </button>
-            ))
-          ) : (
-            <p className="assessment-list-empty">No real score records yet.</p>
-          )}
-        </aside>
-        <div>
-          <AssessmentDetail record={detail} />
-          <AssessmentDiffPanel current={detail} records={records} />
+          <AssessmentEditor
+            sessions={sessions}
+            busy={saving}
+            onSaved={refreshAll}
+          />
         </div>
-        <AssessmentEditor
-          sessions={sessions}
-          busy={saving}
-          onSaved={refreshAll}
-        />
       </div>
-    </div>
+    </>
   );
 }
 
@@ -929,152 +920,134 @@ export function ReportsWorkspace({
   const history = dashboard?.history ?? [];
   if (!isDesktop)
     return (
-      <div className="view-shell">
-        <SectionFallback
-          icon={<BarChart3 size={32} />}
-          title="The browser preview doesn't read local report data."
-          body="Use pnpm dev:desktop to see the real report aggregated from local score records."
-        />
-      </div>
+      <>
+        <Toolbar title="Reports & trajectory" />
+        <div className="view-shell">
+          <SectionFallback
+            icon={<BarChart3 size={32} />}
+            title="The browser preview doesn't read local report data."
+            body="Use pnpm dev:desktop to see the real report aggregated from local score records."
+          />
+        </div>
+      </>
     );
   return (
-    <div className="view-shell report-real-view">
-      <SectionTitleLocal
-        eyebrow="LONGITUDINAL EVIDENCE"
-        title="Reports and trajectory"
-        note="Summarizes only confirmed local score records"
+    <>
+      <Toolbar
+        title="Reports & trajectory"
+        subtitle="From confirmed scores only"
       />
-      <LocalOnlyNote />
-      <div className="report-real-metrics">
-        <MetricLocal
-          icon={<Gauge size={17} />}
-          value={percent(dashboard?.weightedScoreRate ?? null)}
-          label="Cumulative weighted score rate"
-          note={`${dashboard?.confirmedCount ?? 0} confirmed scores`}
-        />
-        <MetricLocal
-          icon={<Target size={17} />}
-          value={percent(dashboard?.latestScoreRate ?? null)}
-          label="Most recent score rate"
-          note={
-            dashboard?.assessmentCount
-              ? "From the latest confirmed record"
-              : "No confirmed records yet"
-          }
-        />
-        <MetricLocal
-          icon={<BookOpenCheck size={17} />}
-          value={String(
-            dashboard?.mistakes.reduce((sum, item) => sum + item.count, 0) ?? 0
-          )}
-          label="Archived error causes"
-          note="From error cause entries in confirmed scores"
-        />
-      </div>
-      <div className="report-real-grid">
-        <section className="report-real-card history-card">
-          <div className="card-head">
-            <div>
-              <p className="eyebrow">SCORE HISTORY</p>
-              <h3>Score trajectory</h3>
+      <div className="view-shell report-real-view">
+        <div className="report-real-metrics">
+          <MetricLocal
+            icon={<Gauge size={17} />}
+            value={percent(dashboard?.weightedScoreRate ?? null)}
+            label="Cumulative weighted score rate"
+            note={`${dashboard?.confirmedCount ?? 0} confirmed scores`}
+          />
+          <MetricLocal
+            icon={<Target size={17} />}
+            value={percent(dashboard?.latestScoreRate ?? null)}
+            label="Most recent score rate"
+            note={
+              dashboard?.assessmentCount
+                ? "From the latest confirmed record"
+                : "No confirmed records yet"
+            }
+          />
+          <MetricLocal
+            icon={<BookOpenCheck size={17} />}
+            value={String(
+              dashboard?.mistakes.reduce((sum, item) => sum + item.count, 0) ??
+                0
+            )}
+            label="Archived error causes"
+            note="From error cause entries in confirmed scores"
+          />
+        </div>
+        <div className="report-real-grid">
+          <section className="report-real-card history-card">
+            <div className="card-head">
+              <div>
+                <h3>Score trajectory</h3>
+              </div>
+              <span>{history.length} real data points</span>
             </div>
-            <span>{history.length} real data points</span>
-          </div>
-          {history.length ? (
-            <div className="history-points">
-              {history.map(point => (
-                <div
-                  key={point.assessmentId}
-                  title={`${Math.round(point.scoreRate * 100)}%`}
-                >
-                  <i
-                    style={{
-                      height: `${Math.max(4, Math.round(point.scoreRate * 100))}%`,
-                    }}
-                  />
-                  <small>{Math.round(point.scoreRate * 100)}%</small>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyReport text="After you confirm your first score record, the real score trajectory appears here." />
-          )}
-        </section>
-        <section className="report-real-card">
-          <div className="card-head">
-            <div>
-              <p className="eyebrow">MODULE BREAKDOWN</p>
-              <h3>Module analysis</h3>
-            </div>
-            <BarChart3 size={18} />
-          </div>
-          {modules.length ? (
-            <div className="report-module-list">
-              {modules.map(module => (
-                <div key={module.module}>
-                  <span>{module.module}</span>
-                  <i>
-                    <b
+            {history.length ? (
+              <div className="history-points">
+                {history.map(point => (
+                  <div
+                    key={point.assessmentId}
+                    title={`${Math.round(point.scoreRate * 100)}%`}
+                  >
+                    <i
                       style={{
-                        width: `${Math.round(module.scoreRate * 100)}%`,
+                        height: `${Math.max(4, Math.round(point.scoreRate * 100))}%`,
                       }}
                     />
-                  </i>
-                  <em>
-                    {module.awardedPoints} / {module.maximumPoints}
-                  </em>
-                </div>
-              ))}
+                    <small>{Math.round(point.scoreRate * 100)}%</small>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyReport text="After you confirm your first score record, the real score trajectory appears here." />
+            )}
+          </section>
+          <section className="report-real-card">
+            <div className="card-head">
+              <div>
+                <h3>Module analysis</h3>
+              </div>
+              <BarChart3 size={18} />
             </div>
-          ) : (
-            <EmptyReport text="After you enter module breakdowns, actual scores are summarized here." />
-          )}
-        </section>
-        <section className="report-real-card">
-          <div className="card-head">
-            <div>
-              <p className="eyebrow">MISTAKE PROFILE</p>
-              <h3>Error cause distribution</h3>
+            {modules.length ? (
+              <div className="report-module-list">
+                {modules.map(module => (
+                  <div key={module.module}>
+                    <span>{module.module}</span>
+                    <i>
+                      <b
+                        style={{
+                          width: `${Math.round(module.scoreRate * 100)}%`,
+                        }}
+                      />
+                    </i>
+                    <em>
+                      {module.awardedPoints} / {module.maximumPoints}
+                    </em>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyReport text="After you enter module breakdowns, actual scores are summarized here." />
+            )}
+          </section>
+          <section className="report-real-card">
+            <div className="card-head">
+              <div>
+                <h3>Error cause distribution</h3>
+              </div>
+              <CircleAlert size={18} />
             </div>
-            <CircleAlert size={18} />
-          </div>
-          {dashboard?.mistakes.length ? (
-            <div className="report-mistake-list">
-              {dashboard.mistakes.map(item => (
-                <div key={item.category}>
-                  <span>{categoryNames[item.category]}</span>
-                  <strong>{item.count}</strong>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <EmptyReport text="After you confirm scores and record error causes, the real distribution appears here." />
-          )}
-        </section>
+            {dashboard?.mistakes.length ? (
+              <div className="report-mistake-list">
+                {dashboard.mistakes.map(item => (
+                  <div key={item.category}>
+                    <span>{categoryNames[item.category]}</span>
+                    <strong>{item.count}</strong>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <EmptyReport text="After you confirm scores and record error causes, the real distribution appears here." />
+            )}
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
-function SectionTitleLocal({
-  eyebrow,
-  title,
-  note,
-}: {
-  eyebrow: string;
-  title: string;
-  note: string;
-}) {
-  return (
-    <div className="section-heading">
-      <div>
-        <p className="eyebrow">{eyebrow}</p>
-        <h3>{title}</h3>
-      </div>
-      <span className="subtle-caption">{note}</span>
-    </div>
-  );
-}
 function MetricLocal({
   icon,
   value,

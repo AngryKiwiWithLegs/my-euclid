@@ -1,14 +1,10 @@
 /** Question bank archive view: the desktop app shows the real question bank and import ledger; the browser preview falls back to a demo table. */
 import {
-  Archive,
   Camera,
-  CheckCircle2,
   ChevronRight,
-  FileSearch,
+  FilePlus2,
   FileText,
-  Filter,
   Search,
-  Upload,
 } from "lucide-react";
 import { useState } from "react";
 import { PublishedQuestionLibrary } from "@/components/PublishedQuestionLibrary";
@@ -16,6 +12,7 @@ import { demoTasks } from "@/lib/demoQuestions";
 import { isDesktop } from "@/lib/api";
 import { formatDateTime } from "@/lib/ui";
 import type { ImportKind } from "@/lib/views";
+import { Toolbar } from "@/components/Toolbar";
 import { SectionTitle } from "./shared";
 
 export function LibraryView({
@@ -39,59 +36,55 @@ export function LibraryView({
       (filter === "All modules" || task.tags.includes(filter))
   );
   const importActions = (
-    <div className="inline-actions">
-      <button className="text-action" onClick={() => openImport("source")}>
-        <Upload size={15} /> Import documents
+    <>
+      <button
+        className="icon-button"
+        onClick={() => openImport("source")}
+        title="Import documents"
+        aria-label="Import documents"
+      >
+        <FilePlus2 size={17} />
       </button>
-      <button className="text-action" onClick={() => openImport("paper")}>
-        <Camera size={15} /> Upload answers
+      <button
+        className="icon-button"
+        onClick={() => openImport("paper")}
+        title="Upload answers"
+        aria-label="Upload answers"
+      >
+        <Camera size={17} />
       </button>
-    </div>
+    </>
   );
   if (isDesktop)
     return (
-      <div className="view-shell">
-        <SectionTitle
-          eyebrow="SOURCE INDEX"
-          title="Question bank archive"
-          action={importActions}
-        />
-        <PublishedQuestionLibrary
-          openTraining={openTraining}
-          openReview={openReview}
-        />
+      <PublishedQuestionLibrary
+        openTraining={openTraining}
+        openReview={openReview}
+        toolbarActions={importActions}
+      >
         <ImportLedger importJobs={importJobs} openReview={openReview} />
-        <div className="archive-footnote">
-          <Archive size={17} />
-          <p>
-            The official question bank shows only published questions; every
-            record links back to the original, page number, OCR review version,
-            split draft and human tags.
-          </p>
-        </div>
-      </div>
+      </PublishedQuestionLibrary>
     );
   return (
-    <div className="view-shell">
-      <SectionTitle
-        eyebrow="SOURCE INDEX"
-        title="Question bank archive"
-        action={importActions}
-      />
-      <div className="library-toolbar">
+    <>
+      <Toolbar
+        title="Question bank"
+        subtitle={`${filtered.length} sample entries`}
+      >
         <label className="search-box">
-          <Search size={16} />
+          <Search size={14} />
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Search question number, source, topic"
+            placeholder="Search"
+            aria-label="Search question number, source or topic"
           />
         </label>
         <label className="filter-select">
-          <Filter size={15} />
           <select
             value={filter}
             onChange={event => setFilter(event.target.value)}
+            aria-label="Topic"
           >
             <option>All modules</option>
             <option>Sequences</option>
@@ -99,56 +92,49 @@ export function LibraryView({
             <option>Geometry</option>
           </select>
         </label>
-        <span className="result-count">{filtered.length} sample entries</span>
-      </div>
-      <div className="library-table">
-        <div className="table-head">
-          <span>Source / part</span>
-          <span>Tags</span>
-          <span>Difficulty</span>
-          <span>Status</span>
-          <span />
+        {importActions}
+      </Toolbar>
+      <div className="view-shell">
+        <div className="group">
+          <div className="table-head">
+            <span>Question</span>
+            <span>Tags</span>
+            <span>Difficulty</span>
+            <span />
+          </div>
+          {filtered.map(task => (
+            <article className="library-row" key={task.id}>
+              <div>
+                <h4>{task.title}</h4>
+                <small>
+                  {task.source} · {task.number}
+                </small>
+              </div>
+              <div>
+                {task.tags.map(tag => (
+                  <span className="tag" key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              <span className="difficulty-dot">{task.difficulty}</span>
+              <div className="library-actions">
+                <button
+                  className="row-action"
+                  onClick={() => openTraining(task.id)}
+                >
+                  Train <ChevronRight size={14} />
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
-        {filtered.map(task => (
-          <article className="library-row" key={task.id}>
-            <div>
-              <p className="record-id">{task.id}</p>
-              <h4>
-                {task.source} · {task.number}
-              </h4>
-              <small>{task.title}</small>
-            </div>
-            <div>
-              {task.tags.map(tag => (
-                <span className="tag" key={tag}>
-                  {tag}
-                </span>
-              ))}
-            </div>
-            <span className="difficulty-dot">
-              <i />
-              {task.difficulty}
-            </span>
-            <span className="status-pill">{task.status}</span>
-            <button
-              className="row-action"
-              onClick={() => openTraining(task.id)}
-            >
-              Open <ChevronRight size={15} />
-            </button>
-          </article>
-        ))}
-      </div>
-      <ImportLedger importJobs={importJobs} openReview={openReview} />
-      <div className="archive-footnote">
-        <Archive size={17} />
-        <p>
-          Sample questions are only for showing the training interface. Really
-          imported documents link back to the original file, page number, split
-          area, OCR version and tag review records.
+        <p className="archive-footnote">
+          Sample questions only show the training interface. Imported questions
+          link back to their original file and page.
         </p>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -163,35 +149,29 @@ function ImportLedger({
   return (
     <section className="import-ledger">
       <SectionTitle
-        eyebrow="LOCAL IMPORT LEDGER"
-        title="Archived real documents"
+        title="Archived documents"
         action={
           <button className="text-action" onClick={openReview}>
-            <FileSearch size={15} /> Open the review workbench
+            Open the review workbench
           </button>
         }
       />
-      <div className="import-job-list">
+      <div className="group">
         {importJobs.map(job => (
-          <article key={job.id}>
+          <article className="list-row" key={job.id}>
+            <FileText size={17} />
             <div>
-              <FileText size={17} />
-              <span>
-                <strong>{job.originalName}</strong>
-                <small>
-                  {job.kind === "paper_response"
-                    ? "Paper answer"
-                    : "Question document"}{" "}
-                  · {formatDateTime(job.createdAt)}
-                </small>
-              </span>
+              <strong>{job.originalName}</strong>
+              <small>
+                {job.kind === "paper_response"
+                  ? "Paper answer"
+                  : "Question document"}{" "}
+                · {formatDateTime(job.createdAt)}
+              </small>
             </div>
-            <span className="job-status">
-              <CheckCircle2 size={14} />{" "}
-              {job.status === "needs_review"
-                ? "Awaiting OCR / split review"
-                : job.status}
-            </span>
+            {job.status === "needs_review" && (
+              <span className="row-meta">Awaiting review</span>
+            )}
           </article>
         ))}
       </div>

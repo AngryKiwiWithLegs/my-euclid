@@ -4,32 +4,6 @@
    Spacing rhythm: inside cards 18-20 · between components 14 · grid gap 14. */
 
 /* ---------- View skeleton and notice bar ---------- */
-.assessment-ai-note {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--navy);
-  background: rgba(255, 253, 248, 0.72);
-  padding: 13px 15px;
-  margin: 0 0 14px;
-  color: var(--muted);
-}
-.assessment-ai-note svg {
-  color: var(--navy);
-  flex: 0 0 auto;
-  margin-top: 1px;
-}
-.assessment-ai-note strong {
-  display: block;
-  font-size: 12px;
-  color: var(--navy);
-}
-.assessment-ai-note p {
-  margin: 3px 0 0;
-  font-size: 11px;
-  line-height: 1.6;
-}
 
 .assessment-section-head {
   display: flex;
@@ -39,15 +13,11 @@
   margin-bottom: 7px;
 }
 .assessment-section-head h3 {
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  font-size: 20px;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  margin: 5px 0 0;
+  margin: 0;
+  font-size: 13px;
 }
 .assessment-note {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
   margin: 0 0 12px;
@@ -67,8 +37,9 @@
 
 .assessment-record-list {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.74);
+  background: var(--card);
   padding: 12px;
+  border-radius: 10px;
 }
 .assessment-list-head {
   display: flex;
@@ -77,15 +48,13 @@
   padding: 2px 4px 10px;
   border-bottom: 1px solid var(--line);
   color: var(--muted);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 11px;
+  font-weight: 600;
 }
 .assessment-list-head b {
-  font-family: "DM Serif Display", serif;
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 .assessment-record-list button {
   width: 100%;
@@ -101,8 +70,8 @@
   color: var(--ink);
 }
 .assessment-record-list button.is-selected {
-  background: var(--navy-soft);
-  color: var(--navy);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 .assessment-record-list button svg {
   flex: 0 0 auto;
@@ -110,7 +79,7 @@
 }
 .assessment-record-list strong {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -118,12 +87,12 @@
 }
 .assessment-record-list small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 2px;
 }
 .assessment-list-empty {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
   padding: 12px 2px;
@@ -133,12 +102,13 @@
 /* ---------- Score details (evidence cards) ---------- */
 .assessment-detail {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.74);
+  background: var(--card);
   padding: 18px 20px;
+  border-radius: 10px;
 }
 .assessment-detail-empty {
-  border: 1px dashed #b9b3a7;
-  background: rgba(255, 253, 248, 0.6);
+  border: 1px dashed var(--line);
+  background: var(--card);
   min-height: 200px;
   display: flex;
   flex-direction: column;
@@ -148,9 +118,10 @@
   text-align: center;
   color: var(--muted);
   padding: 30px;
+  border-radius: 10px;
 }
 .assessment-detail-empty p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   max-width: 300px;
   margin: 0;
@@ -164,31 +135,29 @@
   padding-bottom: 13px;
 }
 .assessment-detail-title h3 {
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--ink);
   margin: 4px 0 3px;
 }
 .assessment-detail-title small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .assessment-detail-title > strong {
-  font-family: "DM Serif Display", serif;
-  font-size: 26px;
-  font-weight: 400;
-  color: var(--navy);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--ink);
   white-space: nowrap;
 }
 .assessment-summary {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
   color: var(--ink);
   margin: 13px 0 0;
 }
 .assessment-feedback {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
   color: var(--muted);
   margin: 9px 0 0;
@@ -199,17 +168,17 @@
   margin-top: 16px;
 }
 .assessment-detail-section h4 {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--muted);
   margin: 0 0 8px;
 }
 .assessment-detail-section article {
   border: 1px solid var(--line);
-  background: #fffdf8;
+  background: var(--card);
   padding: 12px 13px;
   margin: 0 0 8px;
+  border-radius: 10px;
 }
 .assessment-detail-section article > div {
   display: flex;
@@ -218,38 +187,38 @@
   gap: 10px;
 }
 .assessment-detail-section article strong {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--ink);
 }
 .assessment-detail-section article span {
-  font-family: "DM Serif Display", serif;
   font-size: 13px;
-  font-weight: 400;
-  color: var(--navy);
+  font-weight: 600;
+  color: var(--ink);
   white-space: nowrap;
 }
 .assessment-detail-section article p {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.65;
   color: var(--muted);
   margin: 6px 0 0;
 }
 .assessment-detail-section blockquote {
   margin: 8px 0 0;
-  border-left: 3px solid var(--navy);
-  background: #f3eee5;
+  border-left: 3px solid var(--line);
+  background: var(--fill);
   padding: 8px 10px;
-  font-family: "Noto Serif SC", serif;
-  font-size: 11px;
+  font-family: var(--serif);
+  font-size: 12px;
   line-height: 1.65;
-  color: #354249;
+  color: var(--muted);
+  border-radius: 6px;
 }
 .mistake-evidence > span {
   display: inline-block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--red);
-  background: #f1e5df;
+  background: var(--red-fill);
   border-radius: 20px;
   padding: 3px 8px;
 }
@@ -258,7 +227,7 @@
   margin-top: 7px;
 }
 .assessment-empty-inline {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--muted);
   margin: 6px 0;
@@ -267,9 +236,9 @@
 /* ---------- Manual score editor ---------- */
 .assessment-editor {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.78);
+  background: var(--card);
   padding: 18px 20px;
-  box-shadow: 0 12px 28px rgba(31, 43, 50, 0.04);
+  border-radius: 10px;
 }
 .assessment-source-select {
   display: grid;
@@ -282,7 +251,7 @@
 .assessment-total label,
 .score-pair label {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 .assessment-source-select select,
@@ -293,13 +262,6 @@
 .assessment-edit-row select {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid var(--line);
-  background: #fffefa;
-  padding: 8px 9px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--ink);
-  outline-color: var(--navy);
   margin-top: 3px;
 }
 .assessment-text-field {
@@ -318,26 +280,20 @@
 .assessment-total input {
   box-sizing: border-box;
   width: 92px;
-  border: 1px solid var(--line);
-  background: #fffefa;
-  padding: 8px 9px;
-  font-size: 12px;
-  color: var(--ink);
-  outline-color: var(--navy);
   margin-top: 3px;
 }
 .assessment-total > span {
-  font-family: "DM Serif Display", serif;
-  font-size: 18px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1;
   padding-bottom: 6px;
 }
 .assessment-group {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.6);
+  background: var(--card);
   padding: 12px 13px;
   margin: 0 0 10px;
+  border-radius: 10px;
 }
 .assessment-group-head {
   display: flex;
@@ -346,33 +302,33 @@
   margin: 0 0 9px;
 }
 .assessment-group-head strong {
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--navy);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
 }
 .assessment-group-head button {
   border: 0;
   background: transparent;
-  color: var(--navy);
-  font-size: 10px;
-  font-weight: 700;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 600;
   display: inline-flex;
   gap: 4px;
   align-items: center;
 }
 .assessment-edit-row {
   border: 1px solid var(--line);
-  background: #fffdf8;
+  background: var(--card);
   padding: 10px 11px;
   margin: 0 0 8px;
+  border-radius: 10px;
 }
 .assessment-edit-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
+  font-size: 11px;
+  font-weight: 600;
   color: var(--muted);
   margin-bottom: 6px;
 }
@@ -398,12 +354,6 @@
 .assessment-select-grid input {
   box-sizing: border-box;
   width: 100%;
-  border: 1px solid var(--line);
-  background: #fffefa;
-  padding: 8px 9px;
-  font-size: 12px;
-  color: var(--ink);
-  outline-color: var(--navy);
 }
 .assessment-save-actions {
   display: flex;
@@ -415,25 +365,25 @@
 /* ---------- AI / manual difference review ---------- */
 .assessment-diff {
   margin-top: 0;
-  border-top: 3px double #b9c8c8;
+  border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: #f5f8f6;
+  background: var(--fill);
   padding: 14px 16px;
-  color: #294750;
+  color: var(--muted);
+  border-radius: 10px;
 }
 .assessment-diff h4 {
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  font-size: 20px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 600;
   margin: 3px 0 8px;
-  color: var(--navy);
+  color: var(--ink);
 }
 .assessment-diff > p:last-of-type {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
-  color: #587279;
+  color: var(--muted);
   margin: 0;
 }
 .assessment-diff > div {
@@ -441,26 +391,25 @@
   grid-template-columns: auto 1fr;
   gap: 4px 10px;
   align-items: center;
-  border-top: 1px solid #c9d4d5;
-  border-bottom: 1px solid #c9d4d5;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
   padding: 8px 0;
   margin: 9px 0;
 }
 .assessment-diff > div strong {
-  font-family: "DM Serif Display", serif;
-  font-size: 22px;
-  font-weight: 400;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--red);
 }
 .assessment-diff > div span,
 .assessment-diff > div em {
-  font-size: 10px;
+  font-size: 11px;
   font-style: normal;
-  color: #45626b;
+  color: var(--muted);
 }
 .assessment-diff > div em {
   grid-column: 1/-1;
-  color: #6c6255;
+  color: var(--muted);
 }
 .assessment-diff ul {
   list-style: none;
@@ -472,8 +421,8 @@
   grid-template-columns: 1fr auto;
   gap: 3px 8px;
   padding: 7px 0;
-  border-bottom: 1px dotted #b9c8c8;
-  font-size: 11px;
+  border-bottom: 1px dotted var(--line);
+  font-size: 12px;
 }
 .assessment-diff li:last-child {
   border-bottom: 0;
@@ -483,230 +432,80 @@
   color: var(--ink);
 }
 .assessment-diff li b {
-  font-size: 11px;
-  color: var(--navy);
+  font-size: 12px;
+  color: var(--muted);
 }
 .assessment-diff li small {
   grid-column: 1/-1;
-  color: #587279;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 11px;
   line-height: 1.45;
 }
 
 /* ---------- AI service panel and readiness bar ---------- */
-.ai-provider-panel {
-  border: 1px solid #c9d4d5;
-  background: #f4f8f7;
-  padding: 14px 16px;
-  margin: 0 0 14px;
-}
-.ai-provider-panel.is-loading {
-  font-size: 11px;
-  color: var(--muted);
-  padding: 13px;
-}
-.ai-provider-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: start;
-}
-.ai-provider-head h4 {
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  font-size: 20px;
-  font-weight: 400;
-  color: var(--navy);
-  margin: 4px 0 0;
-}
-.ai-provider-head > span {
-  font-size: 10px;
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  padding: 4px 7px;
-  border: 1px solid;
-}
-.ai-provider-head .is-secure {
-  color: #356451;
-  border-color: #9bbdac;
-}
-.ai-provider-head .is-unavailable {
-  color: #9a4a3e;
-  border-color: #d7aaa2;
-}
-.ai-provider-copy {
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--muted);
-  margin: 9px 0;
-}
-.ai-provider-meta {
-  display: flex;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin: 8px 0;
-}
-.ai-provider-meta span {
-  font-size: 10px;
-  color: #45626b;
-  border: 1px solid #c9d4d5;
-  background: #fbfdfc;
-  padding: 4px 7px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.ai-provider-actions {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.ai-provider-actions button {
-  margin: 0;
-  font-size: 11px;
-  padding: 7px 9px;
-}
-.destructive-outline {
-  color: var(--red) !important;
-  border-color: #d6aaa2 !important;
-}
-.ai-provider-form {
-  border-top: 1px solid #c9d4d5;
-  margin-top: 12px;
-  padding-top: 11px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.ai-provider-form > p {
-  grid-column: 1/-1;
-  margin: 0;
-  background: #e7f0ee;
-  color: #3c6261;
-  padding: 7px;
-  font-size: 10px;
-  line-height: 1.55;
-  display: flex;
-  align-items: flex-start;
-  gap: 5px;
-}
-.ai-provider-form label {
-  font-size: 10px;
-  color: var(--muted);
-  display: block;
-}
-.ai-provider-form input {
-  box-sizing: border-box;
-  width: 100%;
-  font-size: 12px;
-  border: 1px solid #c6d3d0;
-  background: #fffefa;
-  padding: 8px;
-  margin-top: 3px;
-  color: var(--ink);
-  outline-color: var(--navy);
-}
-.ai-provider-form > div {
-  grid-column: 1/-1;
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  margin-top: 2px;
-}
-.ai-provider-form button {
-  margin: 0;
-  font-size: 11px;
-  padding: 7px 9px;
-}
-.ai-request-boundary {
-  border-top: 1px solid #c9d4d5;
-  margin-top: 11px;
-  padding-top: 9px;
-  color: #486168;
-  font-size: 10px;
-  line-height: 1.55;
-  display: flex;
-  gap: 5px;
-}
-.ai-request-boundary svg {
-  flex: 0 0 auto;
-  margin-top: 1px;
-}
-@media (max-width: 760px) {
-  .ai-provider-form {
-    grid-template-columns: 1fr;
-  }
-  .ai-provider-meta span {
-    max-width: 100%;
-  }
-}
 
 .ai-readiness {
-  border: 1px solid #c9d4d5;
-  background: #f4f8f7;
-  color: #39585f;
   display: flex;
   align-items: center;
   gap: 9px;
-  padding: 10px 13px;
   margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
 }
 .ai-readiness > svg {
-  color: #356451;
+  color: var(--accent);
   flex: 0 0 auto;
 }
 .ai-readiness strong {
   display: block;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ai-readiness p {
-  font-size: 10px;
-  line-height: 1.55;
-  color: #587279;
-  margin: 2px 0 0;
-}
-.ai-readiness .text-action {
-  margin-left: auto;
-  white-space: nowrap;
   font-size: 11px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 2px 0 0;
 }
 
 /* ---------- Reports and trajectory ---------- */
 .report-real-metrics {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
   margin: 0 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--card);
 }
 .report-real-metrics article {
-  background: #fffdf8;
-  padding: 16px 18px;
+  padding: 12px 16px;
+  border-left: 1px solid var(--line);
+}
+.report-real-metrics article:first-child {
+  border-left: 0;
 }
 .report-real-metrics span {
   display: inline-flex;
-  color: var(--navy);
+  color: var(--muted);
 }
 .report-real-metrics strong {
   display: block;
-  font-family: "DM Serif Display", "Noto Serif SC", serif;
-  font-size: 26px;
-  font-weight: 400;
-  color: var(--navy);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--ink);
   margin: 7px 0 3px;
   line-height: 1;
 }
 .report-real-metrics p {
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
 }
 .report-real-metrics small {
   display: block;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   margin-top: 3px;
 }
@@ -719,14 +518,12 @@
 }
 .report-real-card {
   border: 1px solid var(--line);
-  background: rgba(255, 253, 248, 0.74);
+  background: var(--card);
   padding: 18px 20px;
+  border-radius: 10px;
 }
 .history-card {
   grid-row: span 2;
-}
-.report-real-card .card-head h3 {
-  font-size: 20px;
 }
 
 .history-points {
@@ -735,7 +532,7 @@
   align-items: flex-end;
   height: 190px;
   margin-top: 18px;
-  border-bottom: 1px solid #82929a;
+  border-bottom: 1px solid var(--line);
   padding: 0 4px;
 }
 .history-points > div {
@@ -752,11 +549,11 @@
   display: block;
   width: 100%;
   max-width: 36px;
-  background: linear-gradient(180deg, var(--navy), #4a6f92);
+  background: var(--accent);
   border-radius: 2px 2px 0 0;
 }
 .history-points small {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
 }
 
@@ -769,22 +566,24 @@
   gap: 8px;
   align-items: center;
   margin: 13px 0;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink);
 }
 .report-module-list i {
+  overflow: hidden;
+  border-radius: 3px;
   height: 6px;
-  background: #e9e4da;
+  background: var(--fill);
   display: block;
 }
 .report-module-list i b {
   display: block;
   height: 100%;
-  background: #b5c3cf;
+  background: var(--accent);
 }
 .report-module-list em {
   font-style: normal;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--muted);
   text-align: right;
   white-space: nowrap;
@@ -797,23 +596,22 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(216, 209, 197, 0.72);
+  border-bottom: 1px solid var(--line);
   padding: 9px 2px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink);
 }
 .report-mistake-list > div:last-child {
   border-bottom: 0;
 }
 .report-mistake-list strong {
-  font-family: "DM Serif Display", serif;
-  font-size: 15px;
-  font-weight: 400;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--red);
 }
 
 .report-empty-local {
-  border: 1px dashed #b9b3a7;
+  border: 1px dashed var(--line);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -821,11 +619,12 @@
   gap: 8px;
   text-align: center;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
   min-height: 130px;
   padding: 22px;
   margin-top: 16px;
+  border-radius: 10px;
 }
 .report-empty-local p {
   max-width: 320px;
