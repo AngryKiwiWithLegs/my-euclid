@@ -29,8 +29,8 @@ const app = {
 try {
   await mkdir(app.getPath("userData"), { recursive: true });
   const first = await saveResponse(app, {
-    referenceKey: "E-2025-07b",
-    title: "Euclid 2025 · Question 7 (b)",
+    referenceKey: "sample-1",
+    title: "Sample paper · Question 7 (b)",
     answerFormat: "keyboard",
     content: "First proof draft",
     status: "draft",
@@ -42,8 +42,8 @@ try {
   );
   const withAttachment = await importResponseAttachments(app, {
     sessionId: first.id,
-    referenceKey: "E-2025-07b",
-    title: "Euclid 2025 · Question 7 (b)",
+    referenceKey: "sample-1",
+    title: "Sample paper · Question 7 (b)",
     filePaths: [path.join(root, "paper-answer.png")],
   });
   if (
@@ -58,8 +58,8 @@ try {
     throw new Error("Backup summary did not include practice data.");
   await saveResponse(app, {
     sessionId: first.id,
-    referenceKey: "E-2025-07b",
-    title: "Euclid 2025 · Question 7 (b)",
+    referenceKey: "sample-1",
+    title: "Sample paper · Question 7 (b)",
     answerFormat: "keyboard",
     content: "Later change",
     status: "submitted",

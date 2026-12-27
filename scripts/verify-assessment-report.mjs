@@ -27,8 +27,8 @@ const app = {
 try {
   await mkdir(app.getPath("userData"), { recursive: true });
   const session = await saveResponse(app, {
-    referenceKey: "E-2025-07b",
-    title: "Euclid 2025 · Question 7 (b)",
+    referenceKey: "sample-1",
+    title: "Sample paper · Question 7 (b)",
     answerFormat: "keyboard",
     content: "I propose an invariant and justify the induction step.",
     status: "submitted",
