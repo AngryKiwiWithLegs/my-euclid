@@ -22,12 +22,11 @@ Its core features:
 
 ### 2.1 Installing (recommended)
 
-1. Get the `My Euclid-arm64.dmg` disk image file and double-click to open it.
+1. Download the `.dmg` file from the [latest release](https://github.com/AngryKiwiWithLegs/my-euclid/releases/latest) and double-click to open it.
 2. Drag the **My Euclid** icon into the **Applications** folder.
-3. On first launch, macOS may say it "can't verify the developer". This is because the software hasn't been notarized by Apple yet, which is normal:
-   - Method one: in the "Applications" folder, **Control-click** My Euclid, choose "Open", then click "Open" again;
-   - Method two: go to **System Settings → Privacy & Security**, find the related message and click "Open Anyway".
-4. After that you can open it from Launchpad like any normal app.
+3. Open **My Euclid**. The software hasn't been notarized by Apple, so macOS blocks it the first time. Close the message.
+4. Open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to My Euclid, and confirm. You only do this once.
+5. After that you can open it like any normal app.
 
 > System requirements: an Apple Silicon (M1 or later) Mac with macOS 12 or newer.
 

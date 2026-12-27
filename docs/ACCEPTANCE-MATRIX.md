@@ -44,7 +44,7 @@
 | preload runtime | PASS | The ESM/CJS preload issue is fixed |
 | First-screen resources | PASS | Relative asset paths and hash routing are fixed; 404s appeared in the past |
 | Native SQLite/dependencies | PASS | Builds and regressions on the target Mac have passed |
-| Signing | PARTIAL | The log shows Apple Development signing |
+| Signing | PARTIAL | A free local signature, checked in CI by `check-mac-installer.sh`; there is no Developer ID |
 | Gatekeeper | BLOCKED | `spctl --assess` is rejected |
 | Notarization | BLOCKED | No evidence of a successful notarization ticket |
 | First userData | PARTIAL | This code now creates the parent directory; needs a rerun on the user's Mac |
