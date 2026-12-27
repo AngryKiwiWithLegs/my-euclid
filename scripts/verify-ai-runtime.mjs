@@ -15,6 +15,7 @@ import {
 
 const root = await mkdtemp(path.join(os.tmpdir(), "my-euclid-ai-runtime-"));
 const app = {
+  getPreferredSystemLanguages: () => ["en-CA"],
   getPath: name =>
     name === "userData"
       ? path.join(root, "user-data")

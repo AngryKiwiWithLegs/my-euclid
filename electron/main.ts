@@ -4,6 +4,7 @@ import {
   type BrowserWindowConstructorOptions,
   dialog,
   ipcMain,
+  nativeTheme,
   net,
   safeStorage,
   shell,
@@ -55,6 +56,8 @@ import {
 } from "./database.js";
 import { getReviewPagePreview, recognizeReviewRegion } from "./review-media.js";
 import { installMenu } from "./menu.js";
+import { nativeText } from "./native-text.js";
+import { getPreferences, savePreferences } from "./preferences.js";
 import { terminateOcrWorker } from "./ocr.js";
 import {
   getAiProviderRegistry,
@@ -477,10 +480,10 @@ function openSettings() {
   }
   settingsWindow = openWindow(
     {
-      title: "Settings",
-      width: 760,
+      title: text("Settings"),
+      width: 860,
       height: 640,
-      minWidth: 640,
+      minWidth: 760,
       minHeight: 480,
       fullscreenable: false,
     },
@@ -489,6 +492,20 @@ function openSettings() {
   settingsWindow.on("closed", () => {
     settingsWindow = null;
   });
+}
+
+/** Copy for system dialogs and the menu bar, in the interface language. */
+const text = (source: string) =>
+  nativeText(source, getPreferences(app).language);
+
+/** Applies the saved language and appearance to everything outside the pages themselves. */
+function applyPreferences() {
+  const preferences = getPreferences(app);
+  nativeTheme.themeSource = preferences.appearance;
+  installMenu({ send: sendMenuCommand, openSettings, text });
+  settingsWindow?.setTitle(text("Settings"));
+  for (const window of BrowserWindow.getAllWindows())
+    window.webContents.send("app:preferences-changed", preferences);
 }
 
 /** Menu commands go to the main window, which is opened again first if it was closed. */
@@ -800,8 +817,8 @@ app.whenReady().then(async () => {
       input: { sessionId?: string; referenceKey: string; title: string }
     ) => {
       const result = await dialog.showOpenDialog({
-        title: "Choose paper answer attachments",
-        buttonLabel: "Archive to the current answer",
+        title: text("Choose paper answer attachments"),
+        buttonLabel: text("Archive to the current answer"),
         filters: responseFileFilters,
         properties: ["openFile", "multiSelections"],
       });
@@ -822,9 +839,9 @@ app.whenReady().then(async () => {
       const result = await dialog.showOpenDialog({
         title:
           kind === "paper_response"
-            ? "Choose scans or photos of paper answers"
-            : "Choose question documents",
-        buttonLabel: "Archive and create review task",
+            ? text("Choose scans or photos of paper answers")
+            : text("Choose question documents"),
+        buttonLabel: text("Archive and create review task"),
         filters: importFileFilters,
         properties: ["openFile", "multiSelections"],
       });
@@ -834,17 +851,21 @@ app.whenReady().then(async () => {
   );
   ipcMain.handle("backup:export", async () => {
     const result = await dialog.showSaveDialog({
-      title: "Export My Euclid local backup",
+      title: text("Export My Euclid local backup"),
       defaultPath: `My-Euclid-${new Date().toISOString().slice(0, 10)}.myeuclid-backup.zip`,
-      filters: [{ name: "My Euclid backup package", extensions: ["zip"] }],
+      filters: [
+        { name: text("My Euclid backup package"), extensions: ["zip"] },
+      ],
     });
     if (result.canceled || !result.filePath) return { cancelled: true };
     return exportBackup(app, result.filePath);
   });
   ipcMain.handle("backup:select-for-restore", async () => {
     const result = await dialog.showOpenDialog({
-      title: "Choose a My Euclid backup package",
-      filters: [{ name: "My Euclid backup package", extensions: ["zip"] }],
+      title: text("Choose a My Euclid backup package"),
+      filters: [
+        { name: text("My Euclid backup package"), extensions: ["zip"] },
+      ],
       properties: ["openFile"],
     });
     if (result.canceled || !result.filePaths[0]) return { cancelled: true };
@@ -860,7 +881,14 @@ app.whenReady().then(async () => {
     await shell.openExternal(parsed.toString());
   });
   ipcMain.handle("app:open-settings", () => openSettings());
-  installMenu({ send: sendMenuCommand, openSettings });
+  ipcMain.on("app:get-preferences", event => {
+    event.returnValue = getPreferences(app);
+  });
+  ipcMain.handle("app:save-preferences", (_event, change: unknown) => {
+    savePreferences(app, change);
+    applyPreferences();
+  });
+  applyPreferences();
   createWindow();
 });
 

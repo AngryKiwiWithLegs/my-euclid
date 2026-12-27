@@ -1,4 +1,5 @@
 /** Global error boundary: archive paper style, English copy, with the error stack and a reload entry point. */
+import { t } from "@/lib/i18n";
 import { AlertTriangle, RotateCcw } from "lucide-react";
 import { Component, ReactNode } from "react";
 
@@ -26,7 +27,7 @@ class ErrorBoundary extends Component<Props, State> {
         <div className="error-screen">
           <div className="error-card">
             <AlertTriangle size={34} />
-            <h2>An unexpected error occurred</h2>
+            <h2>{t("An unexpected error occurred")}</h2>
             <div className="error-stack">
               <pre>{this.state.error?.stack}</pre>
             </div>
@@ -34,7 +35,7 @@ class ErrorBoundary extends Component<Props, State> {
               className="primary-button"
               onClick={() => window.location.reload()}
             >
-              <RotateCcw size={15} /> Reload
+              <RotateCcw size={15} /> {t("Reload")}
             </button>
           </div>
         </div>

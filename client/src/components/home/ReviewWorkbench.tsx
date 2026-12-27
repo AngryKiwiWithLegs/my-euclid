@@ -1,4 +1,5 @@
 /** Review workbench: OCR revision, area-selection recognition, question splitting and the publish entry point; AI automatic review is off by default and turned on explicitly by the user. */
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import {
   Archive,
@@ -51,8 +52,10 @@ export function ReviewWorkbench({
     setAutoOn(next);
     notify(
       next
-        ? "On: automatic AI review and publishing after import, with no clicks needed."
-        : "Off: after import, review must be triggered manually here."
+        ? t(
+            "On: automatic AI review and publishing after import, with no clicks needed."
+          )
+        : t("Off: after import, review must be triggered manually here.")
     );
   };
 
@@ -60,21 +63,38 @@ export function ReviewWorkbench({
     runAction({
       setBusy: setAutoBusy,
       notify,
-      fallbackError: "AI automatic review failed",
+      fallbackError: t("AI automatic review failed"),
       work: async () => {
         notify(
-          "AI automatic review started: proofreading OCR, splitting and publishing to the question bank. This may take a few minutes; please keep the network connected.",
+          t(
+            "AI automatic review started: proofreading OCR, splitting and publishing to the question bank. This may take a few minutes; please keep the network connected."
+          ),
           15000
         );
         const summary = await api().ai.autoReviewAll();
         const detailText = summary.documents
-          .map(
-            item =>
-              `“${item.originalName}”: proofread ${item.pagesReviewed} pages, published ${item.questionsPublished} questions${item.warnings?.length ? ` (warnings: ${item.warnings.join("; ")})` : ""}`
+          .map(item =>
+            t(
+              "“{0}”: proofread {1} pages, published {2} questions{3}",
+              item.originalName,
+              item.pagesReviewed,
+              item.questionsPublished,
+              item.warnings?.length
+                ? t(" (warnings: {0})", item.warnings.join("; "))
+                : ""
+            )
           )
           .join("; ");
         notify(
-          `AI automatic review done (${summary.providerLabel} · ${summary.model}): ${detailText || "no documents processed"}${summary.failures.length ? `; unfinished → ${summary.failures.join("; ")}` : ""}`,
+          t(
+            "AI automatic review done ({0} · {1}): {2}{3}",
+            summary.providerLabel,
+            summary.model,
+            detailText || t("no documents processed"),
+            summary.failures.length
+              ? t("; unfinished → {0}", summary.failures.join("; "))
+              : ""
+          ),
           20000
         );
         await refreshDocuments();
@@ -103,7 +123,7 @@ export function ReviewWorkbench({
         setPageText(next?.pages[0]?.ocrText ?? "");
         setDrafts(next?.questions ?? []);
       } catch (error) {
-        notify(toUserMessage(error, "Failed to read the review archive"));
+        notify(toUserMessage(error, t("Failed to read the review archive")));
       } finally {
         setLoading(false);
       }
@@ -131,7 +151,7 @@ export function ReviewWorkbench({
             available: false,
             reason: toUserMessage(
               error,
-              "Unable to generate the local page preview."
+              t("Unable to generate the local page preview.")
             ),
           });
       }
@@ -151,15 +171,15 @@ export function ReviewWorkbench({
     runAction({
       setBusy: setSavingPage,
       notify,
-      fallbackError: "Failed to save this page's OCR",
+      fallbackError: t("Failed to save this page's OCR"),
       work: async () => {
         if (!pageId || !selectedId)
-          throw new Error("Choose the page to save first.");
+          throw new Error(t("Choose the page to save first."));
         await api().review.updatePageOcr(pageId, pageText);
         const next = await api().review.getDocument(selectedId);
         setDetail(next);
         await refreshDocuments();
-        notify("This page's OCR text was saved and marked as reviewed");
+        notify(t("This page's OCR text was saved and marked as reviewed"));
       },
     });
   const addQuestion = () => {
@@ -168,8 +188,8 @@ export function ReviewWorkbench({
       ...current,
       {
         pageId: activePage?.id ?? detail.pages[0].id,
-        label: `Question ${current.length + 1}`,
-        title: "Untitled question",
+        label: t("Question {0}", current.length + 1),
+        title: t("Untitled question"),
         promptText: activePage?.ocrText ?? "",
         ordinal: current.length + 1,
         subquestions: [],
@@ -190,10 +210,11 @@ export function ReviewWorkbench({
     runAction({
       setBusy: setSavingDrafts,
       notify,
-      fallbackError:
-        "Failed to save the question drafts. Check each question's number, problem text and source page.",
+      fallbackError: t(
+        "Failed to save the question drafts. Check each question's number, problem text and source page."
+      ),
       work: async () => {
-        if (!selectedId) throw new Error("Choose a document first.");
+        if (!selectedId) throw new Error(t("Choose a document first."));
         const invalidDraft = drafts.find(
           draft =>
             !draft.label.trim() ||
@@ -201,19 +222,25 @@ export function ReviewWorkbench({
         );
         if (invalidDraft)
           throw new Error(
-            "Fill in the number and problem text for every question before confirming them into the question archive."
+            t(
+              "Fill in the number and problem text for every question before confirming them into the question archive."
+            )
           );
         await api().review.saveQuestionDrafts(selectedId, drafts);
         const next = await api().review.getDocument(selectedId);
         if (!next)
           throw new Error(
-            "The question drafts were saved, but the current document couldn't be read again. Reopen the review workbench to confirm."
+            t(
+              "The question drafts were saved, but the current document couldn't be read again. Reopen the review workbench to confirm."
+            )
           );
         setDetail(next);
         setDrafts(next.questions);
         await refreshDocuments();
         notify(
-          "Question and part split confirmed and written to the local archive."
+          t(
+            "Question and part split confirmed and written to the local archive."
+          )
         );
       },
     });
@@ -221,15 +248,17 @@ export function ReviewWorkbench({
     runAction({
       setBusy: setRecognizingRegion,
       notify,
-      fallbackError: "Local OCR failed",
+      fallbackError: t("Local OCR failed"),
       work: async () => {
-        if (!pageId || !selectedId) throw new Error("Choose a page first.");
+        if (!pageId || !selectedId) throw new Error(t("Choose a page first."));
         await api().review.recognizeRegion({ pageId, rect });
         const next = await api().review.getDocument(selectedId);
         setDetail(next);
         await refreshDocuments();
         notify(
-          "Local OCR saved as separate evidence; review it before adopting the text."
+          t(
+            "Local OCR saved as separate evidence; review it before adopting the text."
+          )
         );
       },
     });
@@ -239,22 +268,26 @@ export function ReviewWorkbench({
       current.trim() ? `${current.trim()}\n\n${text.trim()}` : text.trim()
     );
     notify(
-      "Locally recognized text added to the editor; this page's OCR is confirmed only after saving."
+      t(
+        "Locally recognized text added to the editor; this page's OCR is confirmed only after saving."
+      )
     );
   };
 
   if (!isDesktop)
     return (
       <>
-        <Toolbar title="Review workbench" />
+        <Toolbar title={t("Review workbench")} />
         <div className="view-shell">
           <div className="review-empty">
             <FileSearch size={32} />
-            <h3>The browser preview doesn't access your local documents.</h3>
+            <h3>
+              {t("The browser preview doesn't access your local documents.")}
+            </h3>
             <p>
-              Use `pnpm dev:desktop` to launch the desktop version; after
-              importing documents, review pages, OCR text, questions and parts
-              here.
+              {t(
+                "Use `pnpm dev:desktop` to launch the desktop version; after importing documents, review pages, OCR text, questions and parts here."
+              )}
             </p>
           </div>
         </div>
@@ -263,15 +296,15 @@ export function ReviewWorkbench({
   if (!documents.length)
     return (
       <>
-        <Toolbar title="Review workbench" />
+        <Toolbar title={t("Review workbench")} />
         <div className="view-shell">
           <div className="review-empty">
             <Archive size={32} />
-            <h3>No documents awaiting review yet.</h3>
+            <h3>{t("No documents awaiting review yet.")}</h3>
             <p>
-              After importing PDFs, images or paper answers from the “Workbench”
-              or the “Question bank archive”, the system creates page records
-              locally and lists them here.
+              {t(
+                "After importing PDFs, images or paper answers from the “Workbench” or the “Question bank archive”, the system creates page records locally and lists them here."
+              )}
             </p>
           </div>
         </div>
@@ -280,25 +313,27 @@ export function ReviewWorkbench({
   return (
     <>
       <Toolbar
-        title="Review workbench"
-        subtitle="Check recognized text and split questions"
+        title={t("Review workbench")}
+        subtitle={t("Check recognized text and split questions")}
       >
         <label className="toolbar-check">
           <input type="checkbox" checked={autoOn} onChange={toggleAuto} />
-          Auto-review after import
+          {t("Auto-review after import")}
         </label>
         <button
           className="secondary-button"
           disabled={autoBusy}
           onClick={() => void runAutoReview()}
         >
-          {autoBusy ? "AI reviewing…" : "Run AI review"}
+          {autoBusy ? t("AI reviewing…") : t("Run AI review")}
         </button>
       </Toolbar>
       <div className="view-shell review-view">
         <div className="review-layout">
           <aside className="review-doc-list">
-            <p className="section-label">Documents · {documents.length}</p>
+            <p className="section-label">
+              {t("Documents · {0}", documents.length)}
+            </p>
             {documents.map(document => (
               <button
                 key={document.sourceDocumentId}
@@ -311,16 +346,19 @@ export function ReviewWorkbench({
                 <span>
                   <strong>{document.originalName}</strong>
                   <small>
-                    {document.kind === "paper_response"
-                      ? "Paper answer"
-                      : "Question document"}{" "}
-                    · {document.pageCount} pages
+                    {t(
+                      "{0} · {1} pages",
+                      document.kind === "paper_response"
+                        ? t("Paper answer")
+                        : t("Question document"),
+                      document.pageCount
+                    )}
                   </small>
                 </span>
                 <i>
                   {document.reviewStatus === "needs_review"
-                    ? "To review"
-                    : "Reviewed"}
+                    ? t("To review")
+                    : t("Reviewed")}
                 </i>
               </button>
             ))}
@@ -328,7 +366,7 @@ export function ReviewWorkbench({
           <section className="review-page-panel">
             {loading || !detail ? (
               <div className="review-loading">
-                Reading the local review archive…
+                {t("Reading the local review archive…")}
               </div>
             ) : (
               <>
@@ -338,10 +376,10 @@ export function ReviewWorkbench({
                   </div>
                   <span className="status-pill">
                     {activePage?.ocrStatus === "failed"
-                      ? "OCR to retry"
+                      ? t("OCR to retry")
                       : activePage?.ocrStatus === "pending"
-                        ? "Awaiting OCR"
-                        : "Ready for human confirmation"}
+                        ? t("Awaiting OCR")
+                        : t("Ready for human confirmation")}
                   </span>
                 </div>
                 <div className="page-tabs">
@@ -351,13 +389,13 @@ export function ReviewWorkbench({
                       className={pageId === page.id ? "is-selected" : ""}
                       onClick={() => selectPage(page.id)}
                     >
-                      P.{page.pageNumber}
+                      {t("P.{0}", page.pageNumber)}
                       <small>
                         {page.ocrStatus === "extracted"
-                          ? "Extracted"
+                          ? t("Extracted")
                           : page.ocrStatus === "failed"
-                            ? "Failed"
-                            : "Pending"}
+                            ? t("Failed")
+                            : t("Pending")}
                       </small>
                     </button>
                   ))}
@@ -369,11 +407,11 @@ export function ReviewWorkbench({
                       : "—"}
                   </span>
                   <div>
-                    <strong>Original page number linked</strong>
+                    <strong>{t("Original page number linked")}</strong>
                     <small>
-                      Local recognition from a drag selection is kept
-                      separately, and enters this page's human OCR only when you
-                      click to adopt it and save.
+                      {t(
+                        "Local recognition from a drag selection is kept separately, and enters this page's human OCR only when you click to adopt it and save."
+                      )}
                     </small>
                   </div>
                 </div>
@@ -386,26 +424,28 @@ export function ReviewWorkbench({
                 />
                 <label className="ocr-editor">
                   <span>
-                    <strong>OCR text</strong>
+                    <strong>{t("OCR text")}</strong>
                     <small>
-                      Recognition errors can be corrected directly; after saving
-                      it's kept as the human-reviewed version.
+                      {t(
+                        "Recognition errors can be corrected directly; after saving it's kept as the human-reviewed version."
+                      )}
                     </small>
                   </span>
                   <textarea
                     value={pageText}
                     onChange={event => setPageText(event.target.value)}
-                    placeholder="Text extracted by local OCR appears here."
+                    placeholder={t("Text extracted by local OCR appears here.")}
                   />
                 </label>
                 <div className="review-actions">
                   <span>
                     {activePage?.reviewStatus === "confirmed" ? (
                       <>
-                        <CheckCircle2 size={15} /> This page's text is confirmed
+                        <CheckCircle2 size={15} />{" "}
+                        {t("This page's text is confirmed")}
                       </>
                     ) : (
-                      "Save this page's text after editing"
+                      t("Save this page's text after editing")
                     )}
                   </span>
                   <button
@@ -414,7 +454,7 @@ export function ReviewWorkbench({
                     disabled={savingPage}
                   >
                     <Save size={15} />{" "}
-                    {savingPage ? "Saving…" : "Save this page's OCR"}
+                    {savingPage ? t("Saving…") : t("Save this page's OCR")}
                   </button>
                 </div>
               </>
@@ -425,17 +465,16 @@ export function ReviewWorkbench({
               <>
                 <div className="review-panel-head">
                   <div>
-                    <h3>Question and part split</h3>
+                    <h3>{t("Question and part split")}</h3>
                   </div>
                   <button className="icon-label" onClick={addQuestion}>
-                    <Plus size={15} /> Add question
+                    <Plus size={15} /> {t("Add question")}
                   </button>
                 </div>
                 <p className="draft-note">
-                  AI Automatic review is off by default; when on, questions are
-                  split and published automatically on import. This panel is for
-                  viewing and revising drafts; after revising, rerun AI review
-                  to publish again.
+                  {t(
+                    "AI Automatic review is off by default; when on, questions are split and published automatically on import. This panel is for viewing and revising drafts; after revising, rerun AI review to publish again."
+                  )}
                 </p>
                 <div className="draft-list">
                   {drafts.map((draft, index) => (
@@ -452,7 +491,7 @@ export function ReviewWorkbench({
                           onChange={event =>
                             updateDraft(index, "label", event.target.value)
                           }
-                          aria-label="Question number"
+                          aria-label={t("Question number")}
                         />
                         <button
                           className="remove-draft"
@@ -463,7 +502,7 @@ export function ReviewWorkbench({
                               )
                             )
                           }
-                          aria-label="Delete question draft"
+                          aria-label={t("Delete question draft")}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -474,17 +513,17 @@ export function ReviewWorkbench({
                         onChange={event =>
                           updateDraft(index, "title", event.target.value)
                         }
-                        aria-label="Question title"
+                        aria-label={t("Question title")}
                       />
                       <textarea
                         value={draft.promptText}
                         onChange={event =>
                           updateDraft(index, "promptText", event.target.value)
                         }
-                        aria-label="Question text"
+                        aria-label={t("Question text")}
                       />
                       <label className="draft-page-select">
-                        Source page
+                        {t("Source page")}
                         <select
                           value={draft.pageId}
                           onChange={event =>
@@ -493,7 +532,7 @@ export function ReviewWorkbench({
                         >
                           {detail.pages.map(page => (
                             <option key={page.id} value={page.id}>
-                              Page {page.pageNumber}
+                              {t("Page {0}", page.pageNumber)}
                             </option>
                           ))}
                         </select>
@@ -502,8 +541,10 @@ export function ReviewWorkbench({
                   ))}
                   {!drafts.length && (
                     <div className="no-drafts">
-                      <Sparkles size={17} /> Add a question first, or wait for
-                      later automatic split suggestions.
+                      <Sparkles size={17} />{" "}
+                      {t(
+                        "Add a question first, or wait for later automatic split suggestions."
+                      )}
                     </div>
                   )}
                 </div>
@@ -512,7 +553,9 @@ export function ReviewWorkbench({
                   onClick={() => {
                     if (!drafts.length) {
                       notify(
-                        "First click “Add question”, then fill in the question number and problem text and confirm."
+                        t(
+                          "First click “Add question”, then fill in the question number and problem text and confirm."
+                        )
                       );
                       return;
                     }
@@ -522,10 +565,10 @@ export function ReviewWorkbench({
                 >
                   <Check size={15} />{" "}
                   {savingDrafts
-                    ? "Confirming…"
+                    ? t("Confirming…")
                     : drafts.length
-                      ? "Confirm and write to the question archive"
-                      : "Add a question before confirming"}
+                      ? t("Confirm and write to the question archive")
+                      : t("Add a question before confirming")}
                 </button>
                 {drafts.some(draft => draft.id) && (
                   <button
@@ -534,8 +577,10 @@ export function ReviewWorkbench({
                   >
                     <CheckCircle2 size={14} />{" "}
                     {publishing
-                      ? "Hide manual publish options"
-                      : "Manual publish options (AI has already published automatically; usually not needed)"}
+                      ? t("Hide manual publish options")
+                      : t(
+                          "Manual publish options (AI has already published automatically; usually not needed)"
+                        )}
                   </button>
                 )}
                 {publishing && (

@@ -1,7 +1,8 @@
 /** Euclid Archive: the official question bank shows traceable questions, and offers a per-use authorized interactive explanation entry point in the desktop app. */
+import { t, translateMessage } from "@/lib/i18n";
 import { ChevronRight, LibraryBig, Search, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { api, isDesktop } from "@/lib/api";
+import { api, isDesktop, toUserMessage } from "@/lib/api";
 import { Toolbar } from "./Toolbar";
 import { TutorPanel } from "./TutorPanel";
 
@@ -36,9 +37,7 @@ export function PublishedQuestionLibrary({
       );
     } catch (error) {
       setNotice(
-        error instanceof Error
-          ? error.message
-          : "Failed to read the local question bank."
+        toUserMessage(error, t("Failed to read the local question bank."))
       );
     } finally {
       setLoading(false);
@@ -49,7 +48,10 @@ export function PublishedQuestionLibrary({
     try {
       setVariantBusy(row.id);
       setNotice(
-        `Generating an AI variant question for “${row.title || row.label}”…`
+        t(
+          "Generating an AI variant question for “{0}”…",
+          row.title || row.label
+        )
       );
       const created = await api().ai.generateVariants({
         questionId: row.id,
@@ -57,14 +59,15 @@ export function PublishedQuestionLibrary({
       });
       setNotice(
         created.length
-          ? `AI variant question “${created[0].title || created[0].label}” generated and published to the question bank.`
-          : "AI didn't return a variant question."
+          ? t(
+              "AI variant question “{0}” generated and published to the question bank.",
+              created[0].title || created[0].label
+            )
+          : t("AI didn't return a variant question.")
       );
       await refresh();
     } catch (error) {
-      setNotice(
-        error instanceof Error ? error.message : "AI variant generation failed"
-      );
+      setNotice(toUserMessage(error, t("AI variant generation failed")));
     } finally {
       setVariantBusy(null);
     }
@@ -83,26 +86,30 @@ export function PublishedQuestionLibrary({
   return (
     <>
       <Toolbar
-        title="Question bank"
-        subtitle={loading ? "Reading…" : `${rows.length} published questions`}
+        title={t("Question bank")}
+        subtitle={
+          loading ? t("Reading…") : t("{0} published questions", rows.length)
+        }
       >
         <label className="search-box">
           <Search size={14} />
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search question number, source, topic or method"
+            placeholder={t("Search")}
+            aria-label={t("Search question number, source, topic or method")}
           />
         </label>
         <label className="filter-select">
           <select
             value={topic}
             onChange={event => setTopic(event.target.value)}
-            aria-label="Topic"
+            aria-label={t("Topic")}
           >
             {topics.map(item => (
-              <option key={item}>{item}</option>
+              <option key={item} value={item}>
+                {t(item)}
+              </option>
             ))}
           </select>
         </label>
@@ -113,18 +120,23 @@ export function PublishedQuestionLibrary({
         {rows.length ? (
           <div className="group">
             <div className="table-head">
-              <span>Question</span>
-              <span>Tags</span>
-              <span>Difficulty</span>
+              <span>{t("Question")}</span>
+              <span>{t("Tags")}</span>
+              <span>{t("Difficulty")}</span>
               <span />
             </div>
             {rows.map(row => (
               <article className="library-row" key={row.id}>
                 <div>
-                  <h4>{row.title || row.label}</h4>
+                  <h4>{translateMessage(row.title || row.label)}</h4>
                   <small>
-                    {row.sourceName} · {row.competitionYear ?? "—"} ·{" "}
-                    {row.label} · {row.subquestions.length} parts
+                    {t(
+                      "{0} · {1} · {2} · {3} parts",
+                      row.sourceName,
+                      row.competitionYear ?? "—",
+                      row.label,
+                      row.subquestions.length
+                    )}
                   </small>
                 </div>
                 <div>
@@ -133,12 +145,12 @@ export function PublishedQuestionLibrary({
                     .slice(0, 5)
                     .map(tag => (
                       <span className="tag" key={tag}>
-                        {tag}
+                        {t(tag)}
                       </span>
                     ))}
                 </div>
                 <span className="difficulty-dot">
-                  {row.difficulty ? `${row.difficulty} / 5` : "Not set"}
+                  {row.difficulty ? `${row.difficulty} / 5` : t("Not set")}
                 </span>
                 <div className="library-actions">
                   <button
@@ -147,19 +159,19 @@ export function PublishedQuestionLibrary({
                     onClick={() => void generateVariant(row)}
                   >
                     <Sparkles size={13} />{" "}
-                    {variantBusy === row.id ? "Generating…" : "Variant"}
+                    {variantBusy === row.id ? t("Generating…") : t("Variant")}
                   </button>
                   <button
                     className="row-action"
                     onClick={() => setTutorQuestion(row)}
                   >
-                    <Sparkles size={13} /> Explain
+                    <Sparkles size={13} /> {t("Explain")}
                   </button>
                   <button
                     className="row-action"
                     onClick={() => openTraining(row.id)}
                   >
-                    Train <ChevronRight size={14} />
+                    {t("Train")} <ChevronRight size={14} />
                   </button>
                 </div>
               </article>
@@ -171,15 +183,16 @@ export function PublishedQuestionLibrary({
               <LibraryBig size={28} />
               <h3>
                 {query || topic !== "All modules"
-                  ? "No matching questions"
-                  : "No questions yet"}
+                  ? t("No matching questions")
+                  : t("No questions yet")}
               </h3>
               <p>
-                Add an official paper on the Workbench, or import a document and
-                publish its questions in the Review workbench.
+                {t(
+                  "Add an official paper on the Workbench, or import a document and publish its questions in the Review workbench."
+                )}
               </p>
               <button className="secondary-button" onClick={openReview}>
-                Open the review workbench
+                {t("Open the review workbench")}
               </button>
             </div>
           )

@@ -27,6 +27,7 @@ import type {
   NormalizedRect,
   OcrRegion,
   PracticeSessionDetail,
+  Preferences,
   PublishQuestionDraftInput,
   OfficialPaperSummary,
   QuestionBankFilter,
@@ -267,6 +268,19 @@ contextBridge.exposeInMainWorld("myEuclid", {
     openExternal: (url: string): Promise<void> =>
       ipcRenderer.invoke("app:open-external", url),
     openSettings: (): Promise<void> => ipcRenderer.invoke("app:open-settings"),
+    // Read before the page draws, so it never flashes the wrong language
+    getPreferences: (): Preferences =>
+      ipcRenderer.sendSync("app:get-preferences"),
+    savePreferences: (change: Partial<Preferences>): Promise<void> =>
+      ipcRenderer.invoke("app:save-preferences", change),
+    onPreferencesChanged: (listener: (preferences: Preferences) => void) => {
+      const handler = (_event: unknown, preferences: Preferences) =>
+        listener(preferences);
+      ipcRenderer.on("app:preferences-changed", handler);
+      return () => {
+        ipcRenderer.removeListener("app:preferences-changed", handler);
+      };
+    },
     hasVibrancy: process.platform === "darwin",
     onMenuCommand: (listener: (command: MenuCommand) => void) => {
       menuListener = listener;

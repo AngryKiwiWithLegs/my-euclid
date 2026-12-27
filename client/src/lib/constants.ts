@@ -2,6 +2,7 @@
 
 export const STORAGE_KEYS = {
   autoReview: "my-euclid.auto-review",
+  language: "my-euclid.language",
   localUserName: "my-euclid.local-user-name",
 } as const;
 

@@ -2,9 +2,10 @@
  * Euclid Archive: publishing to the question bank must combine a reviewed draft with human-entered training metadata.
  * The page only calls restricted local IPC; the source, problem statement and parts all keep their link back to the original OCR draft.
  */
+import { t } from "@/lib/i18n";
 import { Send, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, isDesktop } from "@/lib/api";
+import { api, isDesktop, toUserMessage } from "@/lib/api";
 import "./QuestionPublishPanel.css";
 import { useNotify } from "@/lib/toast";
 
@@ -86,20 +87,23 @@ export function QuestionPublishPanel({
         }));
       if (!inputs.length)
         throw new Error(
-          "Confirm the question and part split before publishing to the official question bank."
+          t(
+            "Confirm the question and part split before publishing to the official question bank."
+          )
         );
       setBusy(true);
       await api().review.publishQuestionDrafts(sourceDocumentId, inputs);
       await onPublished();
       onClose();
       notify(
-        `Published ${inputs.length} official questions; the source, page number, parts and tags are all traceable.`
+        t(
+          "Published {0} official questions; the source, page number, parts and tags are all traceable.",
+          inputs.length
+        )
       );
     } catch (error) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to publish to the question bank."
+        toUserMessage(error, t("Failed to publish to the question bank."))
       );
     } finally {
       setBusy(false);
@@ -109,16 +113,16 @@ export function QuestionPublishPanel({
     <section className="question-publish-panel">
       <div className="publish-panel-head">
         <div>
-          <h3>Complete the training metadata</h3>
+          <h3>{t("Complete the training metadata")}</h3>
         </div>
         <button className="text-action" onClick={onClose} disabled={busy}>
-          <X size={15} /> Close
+          <X size={15} /> {t("Close")}
         </button>
       </div>
       <p className="publish-note">
-        Publishing never copies or overwrites the original; every official
-        question links back to the confirmed draft, the original document and
-        the page. Required fields are the source, main topic and question type.
+        {t(
+          "Publishing never copies or overwrites the original; every official question links back to the confirmed draft, the original document and the page. Required fields are the source, main topic and question type."
+        )}
       </p>
       {drafts
         .filter(draft => draft.id)
@@ -129,26 +133,29 @@ export function QuestionPublishPanel({
               <div className="publish-question-title">
                 <span>{draft.label}</span>
                 <div>
-                  <strong>{draft.title || "Untitled question"}</strong>
+                  <strong>{draft.title || t("Untitled question")}</strong>
                   <small>
-                    Original page link: {draft.pageId.slice(0, 8)}… · parts{" "}
-                    {draft.subquestions.length}
+                    {t(
+                      "Original page link: {0}… · parts {1}",
+                      draft.pageId.slice(0, 8),
+                      draft.subquestions.length
+                    )}
                   </small>
                 </div>
               </div>
               <div className="publish-grid">
                 <label>
-                  Source *
+                  {t("Source *")}
                   <input
                     value={meta.sourceName}
                     onChange={event =>
                       update(draft.id!, { sourceName: event.target.value })
                     }
-                    placeholder="For example: Euclid"
+                    placeholder={t("For example: Euclid")}
                   />
                 </label>
                 <label>
-                  Year
+                  {t("Year")}
                   <input
                     type="number"
                     value={meta.competitionYear ?? ""}
@@ -159,11 +166,11 @@ export function QuestionPublishPanel({
                           : undefined,
                       })
                     }
-                    placeholder="For example: 2025"
+                    placeholder={t("For example: 2025")}
                   />
                 </label>
                 <label>
-                  Question number
+                  {t("Question number")}
                   <input
                     type="number"
                     value={meta.questionNumber ?? ""}
@@ -174,31 +181,31 @@ export function QuestionPublishPanel({
                           : undefined,
                       })
                     }
-                    placeholder="For example: 7"
+                    placeholder={t("For example: 7")}
                   />
                 </label>
                 <label>
-                  Main topic *
+                  {t("Main topic *")}
                   <input
                     value={meta.primaryTopic}
                     onChange={event =>
                       update(draft.id!, { primaryTopic: event.target.value })
                     }
-                    placeholder="For example: sequences and recurrences"
+                    placeholder={t("For example: sequences and recurrences")}
                   />
                 </label>
                 <label>
-                  Question type *
+                  {t("Question type *")}
                   <input
                     value={meta.questionType}
                     onChange={event =>
                       update(draft.id!, { questionType: event.target.value })
                     }
-                    placeholder="For example: Proof"
+                    placeholder={t("For example: Proof")}
                   />
                 </label>
                 <label>
-                  Difficulty (1–5)
+                  {t("Difficulty (1–5)")}
                   <select
                     value={meta.difficulty ?? ""}
                     onChange={event =>
@@ -209,7 +216,7 @@ export function QuestionPublishPanel({
                       })
                     }
                   >
-                    <option value="">Not set</option>
+                    <option value="">{t("Not set")}</option>
                     {[1, 2, 3, 4, 5].map(value => (
                       <option value={value} key={value}>
                         {value}
@@ -218,7 +225,7 @@ export function QuestionPublishPanel({
                   </select>
                 </label>
                 <label>
-                  Estimated time (minutes)
+                  {t("Estimated time (minutes)")}
                   <input
                     type="number"
                     min="1"
@@ -234,7 +241,7 @@ export function QuestionPublishPanel({
                   />
                 </label>
                 <label>
-                  Full marks
+                  {t("Full marks")}
                   <input
                     type="number"
                     min="0.5"
@@ -251,7 +258,7 @@ export function QuestionPublishPanel({
                   />
                 </label>
                 <label className="span-two">
-                  Secondary topics (comma-separated)
+                  {t("Secondary topics (comma-separated)")}
                   <input
                     value={meta.secondaryTopics.join(", ")}
                     onChange={event =>
@@ -259,21 +266,23 @@ export function QuestionPublishPanel({
                         secondaryTopics: split(event.target.value),
                       })
                     }
-                    placeholder="For example: induction, invariants"
+                    placeholder={t("For example: induction, invariants")}
                   />
                 </label>
                 <label className="span-two">
-                  Common methods (comma-separated)
+                  {t("Common methods (comma-separated)")}
                   <input
                     value={meta.methods.join(", ")}
                     onChange={event =>
                       update(draft.id!, { methods: split(event.target.value) })
                     }
-                    placeholder="For example: construction, proof by contradiction"
+                    placeholder={t(
+                      "For example: construction, proof by contradiction"
+                    )}
                   />
                 </label>
                 <label className="span-two">
-                  Custom tags (format: category:value, comma-separated)
+                  {t("Custom tags (format: category:value, comma-separated)")}
                   <input
                     value={meta.tags
                       .map(tag => `${tag.category}:${tag.value}`)
@@ -289,17 +298,21 @@ export function QuestionPublishPanel({
                         }),
                       })
                     }
-                    placeholder="For example: topic:number theory, priority:mistakes"
+                    placeholder={t(
+                      "For example: topic:number theory, priority:mistakes"
+                    )}
                   />
                 </label>
                 <label className="span-two">
-                  Scoring points and grading notes
+                  {t("Scoring points and grading notes")}
                   <textarea
                     value={meta.scoringNotes}
                     onChange={event =>
                       update(draft.id!, { scoringNotes: event.target.value })
                     }
-                    placeholder="Record key scoring points, proof completeness requirements or grading notes."
+                    placeholder={t(
+                      "Record key scoring points, proof completeness requirements or grading notes."
+                    )}
                   />
                 </label>
                 <label className="proof-check">
@@ -310,10 +323,10 @@ export function QuestionPublishPanel({
                       update(draft.id!, { proofRequired: event.target.checked })
                     }
                   />{" "}
-                  Requires a complete proof
+                  {t("Requires a complete proof")}
                 </label>
                 <label className="priority-select">
-                  Training priority
+                  {t("Training priority")}
                   <select
                     value={meta.priority}
                     onChange={event =>
@@ -332,11 +345,11 @@ export function QuestionPublishPanel({
               </div>
               {draft.subquestions.length > 0 && (
                 <div className="publish-subs">
-                  <strong>Parts and their sources</strong>
+                  <strong>{t("Parts and their sources")}</strong>
                   {draft.subquestions.map(sub => (
                     <div key={sub.id ?? `${sub.ordinal}-${sub.label}`}>
                       <span>{sub.label}</span>
-                      <small>{sub.text || "No part text"}</small>
+                      <small>{sub.text || t("No part text")}</small>
                     </div>
                   ))}
                 </div>
@@ -346,7 +359,7 @@ export function QuestionPublishPanel({
         })}
       <div className="publish-actions">
         <button className="secondary-button" onClick={onClose} disabled={busy}>
-          Back to review
+          {t("Back to review")}
         </button>
         <button
           className="primary-button"
@@ -354,7 +367,7 @@ export function QuestionPublishPanel({
           disabled={busy || !drafts.some(draft => draft.id)}
         >
           <Send size={15} />{" "}
-          {busy ? "Publishing…" : "Publish to the official question bank"}
+          {busy ? t("Publishing…") : t("Publish to the official question bank")}
         </button>
       </div>
     </section>

@@ -2,6 +2,7 @@
  * Bridge layer: the only place responsible for checking whether window.myEuclid exists and for async action boilerplate.
  * Components always access local IPC through api(), and the browser preview path gets a readable error here in one place.
  */
+import { t, translateMessage } from "@/lib/i18n";
 
 type Bridge = NonNullable<Window["myEuclid"]>;
 
@@ -11,13 +12,22 @@ export const isDesktop =
 export function api(): Bridge {
   if (!window.myEuclid)
     throw new Error(
-      "The local desktop interface is unavailable; launch the desktop version with `pnpm dev:desktop`."
+      t(
+        "The local desktop interface is unavailable; launch the desktop version with `pnpm dev:desktop`."
+      )
     );
   return window.myEuclid;
 }
 
 export function toUserMessage(error: unknown, fallback: string): string {
-  return error instanceof Error && error.message ? error.message : fallback;
+  if (!(error instanceof Error) || !error.message) return fallback;
+  // Electron puts the channel name in front of errors from the main process
+  return translateMessage(
+    error.message.replace(
+      /^Error invoking remote method '[^']*': (?:\w*Error: )?/,
+      ""
+    )
+  );
 }
 
 interface RunActionOptions {

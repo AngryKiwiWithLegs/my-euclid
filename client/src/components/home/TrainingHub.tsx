@@ -1,4 +1,5 @@
 /** Training sessions: switches between single-question training (real problem statements from the bank, with demo questions only as a fallback), full mock exams and IRT focused training. */
+import { t, translateMessage } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { CheckCircle2, Clock3, ImageUp } from "lucide-react";
 import { AdaptiveTrainingWorkspace } from "@/components/AdaptiveTrainingWorkspace";
@@ -35,9 +36,12 @@ export function TrainingHub({
   const [selectedId, setSelectedId] = useState(initialId);
   const modeSwitch = (
     <Segmented
-      label="Training mode"
+      label={t("Training mode")}
       value={mode}
-      options={trainingModes}
+      options={trainingModes.map(item => ({
+        ...item,
+        label: t(item.label),
+      }))}
       onChange={setMode}
     />
   );
@@ -146,7 +150,7 @@ function SessionClock() {
   const seconds = Math.floor((now - startedAt) / 1000);
   const elapsed = `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
   return (
-    <span className="toolbar-clock" title="Time in this session">
+    <span className="toolbar-clock" title={t("Time in this session")}>
       <Clock3 size={14} /> {elapsed}
     </span>
   );
@@ -214,7 +218,7 @@ export function TrainingView({
     runAction({
       setBusy: setIsSaving,
       notify,
-      fallbackError: "Failed to save the answer",
+      fallbackError: t("Failed to save the answer"),
       work: async () => {
         if (!task) return;
         if (!isDesktop) {
@@ -237,14 +241,14 @@ export function TrainingView({
         if (status === "submitted") {
           setSubmitted(true);
           onSubmit();
-        } else notify("Draft written to the local archive");
+        } else notify(t("Draft written to the local archive"));
       },
     });
   const attachPaper = () =>
     runAction({
       setBusy: setIsSaving,
       notify,
-      fallbackError: "Failed to archive the paper answer",
+      fallbackError: t("Failed to archive the paper answer"),
       work: async () => {
         if (!task) return;
         const result = await api().practice.selectPaperAttachments({
@@ -254,7 +258,7 @@ export function TrainingView({
         });
         if (result.session) {
           setSession(result.session);
-          notify("Paper answer archived to this answer");
+          notify(t("Paper answer archived to this answer"));
         }
       },
     });
@@ -270,7 +274,7 @@ export function TrainingView({
     runAction({
       setBusy: setIsSaving,
       notify,
-      fallbackError: "Failed to save the handwriting",
+      fallbackError: t("Failed to save the handwriting"),
       work: async () => {
         if (!task) return;
         const result = await api().practice.saveInkResponse({
@@ -284,7 +288,7 @@ export function TrainingView({
         if (status === "submitted") {
           setSubmitted(true);
           onSubmit();
-        } else notify("Handwriting draft written to the local archive");
+        } else notify(t("Handwriting draft written to the local archive"));
       },
     });
   const attachmentCount =
@@ -293,22 +297,24 @@ export function TrainingView({
     return (
       <>
         <Toolbar
-          title="Training sessions"
+          title={t("Training sessions")}
           onBack={backToLibrary}
-          backLabel="Back to the question bank"
+          backLabel={t("Back to the question bank")}
         >
           {modeSwitch}
         </Toolbar>
-        <p className="view-shell review-loading">Reading the question…</p>
+        <p className="view-shell review-loading">
+          {t("Reading the question…")}
+        </p>
       </>
     );
   return (
     <>
       <Toolbar
-        title={task.title}
+        title={translateMessage(task.title)}
         subtitle={task.heading}
         onBack={backToLibrary}
-        backLabel="Back to the question bank"
+        backLabel={t("Back to the question bank")}
       >
         <SessionClock />
         {modeSwitch}
@@ -316,9 +322,9 @@ export function TrainingView({
       <div className="view-shell training-grid">
         <article className="paper problem-sheet">
           <div className="paper-label">
-            <span>{task.note}</span>
+            <span>{translateMessage(task.note)}</span>
           </div>
-          <h2>{task.title}</h2>
+          <h2>{translateMessage(task.title)}</h2>
           <MathText text={task.promptText} />
           {task.kind === "bank" && task.subquestions.length > 0 && (
             <ol className="problem-subquestions">
@@ -337,49 +343,57 @@ export function TrainingView({
           <div className="sheet-tags">
             {task.tags.map(tag => (
               <span key={tag} className="tag">
-                {tag}
+                {t(tag)}
               </span>
             ))}
             {(task.kind === "demo" || task.proofRequired) && (
-              <span className="tag proof-tag">Requires a complete proof</span>
+              <span className="tag proof-tag">
+                {t("Requires a complete proof")}
+              </span>
             )}
           </div>
         </article>
         <aside className="answer-panel">
           <div className="answer-head">
-            <h3>Your answer</h3>
+            <h3>{t("Your answer")}</h3>
             <span className="autosave">
               {session && (
                 <>
-                  <CheckCircle2 size={13} /> Saved {session.responses.length}{" "}
-                  {session.responses.length === 1 ? "version" : "versions"}
+                  <CheckCircle2 size={13} />{" "}
+                  {session.responses.length === 1
+                    ? t("1 version saved")
+                    : t("{0} versions saved", session.responses.length)}
                 </>
               )}
             </span>
           </div>
           <Segmented
-            label="Answer format"
+            label={t("Answer format")}
             value={mode}
-            options={answerModes}
+            options={answerModes.map(item => ({
+              ...item,
+              label: t(item.label),
+            }))}
             onChange={setMode}
           />
           {mode === "paper" ? (
             <div className="input-placeholder">
               <ImageUp size={26} />
-              <strong>Paper answer attachments</strong>
+              <strong>{t("Paper answer attachments")}</strong>
               <p>
-                After you choose a PDF, scan or photo, the file is copied into
-                the local archive and bound to this answer.
+                {t(
+                  "After you choose a PDF, scan or photo, the file is copied into the local archive and bound to this answer."
+                )}
               </p>
               <button
                 className="secondary-button"
                 onClick={() => void attachPaper()}
                 disabled={isSaving}
               >
-                {isSaving ? "Archiving…" : "Choose paper answer…"}
+                {isSaving ? t("Archiving…") : t("Choose paper answer…")}
               </button>
               {attachmentCount ? (
-                <small>{attachmentCount} attachments linked</small>
+                <small>{t("{0} attachments linked", attachmentCount)}</small>
               ) : null}
             </div>
           ) : mode === "ink" ? (
@@ -397,42 +411,47 @@ export function TrainingView({
                   if (!staysHere && answer.trim() && answer !== savedAnswer)
                     void save("draft");
                 }}
-                aria-label="Your answer"
-                placeholder="Write your solution. Formulas can use LaTeX, such as $\frac{a}{b}$."
+                aria-label={t("Your answer")}
+                placeholder={t(
+                  "Write your solution. Formulas can use LaTeX, such as $\\frac{a}{b}$."
+                )}
               />
               <p className="session-hint">
-                A draft is saved whenever you leave the box, and every version
-                is kept.
+                {t(
+                  "A draft is saved whenever you leave the box, and every version is kept."
+                )}
               </p>
               <div className="answer-actions">
                 <button
                   className="secondary-button"
                   onClick={() => setAnswer("")}
                 >
-                  Clear
+                  {t("Clear")}
                 </button>
                 <button
                   className="secondary-button"
                   onClick={() => void save("draft")}
                   disabled={isSaving}
                 >
-                  Save draft
+                  {t("Save draft")}
                 </button>
                 <button
                   className="primary-button"
                   onClick={() => void save("submitted")}
                   disabled={isSaving}
                 >
-                  Submit
+                  {t("Submit")}
                 </button>
               </div>
             </>
           )}
           {submitted && (
             <div className="assessment-card">
-              <h4>Answer submitted</h4>
+              <h4>{t("Answer submitted")}</h4>
               <p>
-                Score it in Error evidence, by hand or with your own AI service.
+                {t(
+                  "Score it in Error evidence, by hand or with your own AI service."
+                )}
               </p>
             </div>
           )}

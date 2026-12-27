@@ -1,11 +1,12 @@
 /** Window toolbar: every view puts its title, back button and actions here, as Mac apps do. */
+import { t } from "@/lib/i18n";
 import { ChevronLeft } from "lucide-react";
 
 export function Toolbar({
   title,
   subtitle,
   onBack,
-  backLabel = "Back",
+  backLabel = t("Back"),
   children,
 }: {
   title: string;

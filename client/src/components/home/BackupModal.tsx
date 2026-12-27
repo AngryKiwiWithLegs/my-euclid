@@ -1,4 +1,5 @@
 /** Local backup and restore dialog: exports a verifiable backup package; before restoring, runs a preflight and keeps a restore point before overwriting. */
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 import { ChevronRight, Download, Upload } from "lucide-react";
 import { api, runAction } from "@/lib/api";
@@ -16,18 +17,18 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
     runAction({
       setBusy,
       notify,
-      fallbackError: "Backup export failed",
+      fallbackError: t("Backup export failed"),
       work: async () => {
         const result = await api().backup.export();
         if ("outputName" in result)
-          notify(`Local backup exported: ${result.outputName}`);
+          notify(t("Local backup exported: {0}", result.outputName));
       },
     });
   const selectRestore = () =>
     runAction({
       setBusy,
       notify,
-      fallbackError: "Backup preflight failed",
+      fallbackError: t("Backup preflight failed"),
       work: async () => {
         const result = await api().backup.selectForRestore();
         if (result.selection) setSelection(result.selection);
@@ -37,11 +38,13 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
     runAction({
       setBusy,
       notify,
-      fallbackError: "Backup restore failed",
+      fallbackError: t("Backup restore failed"),
       work: async () => {
         if (!selection) return;
         await api().backup.restore(selection.token);
-        notify("Backup restored; the workbench will reload the local archive");
+        notify(
+          t("Backup restored; the workbench will reload the local archive")
+        );
         onClose();
         window.setTimeout(() => window.location.reload(), 800);
       },
@@ -54,12 +57,11 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
       ref={dialogRef}
     >
       <div className="modal-card backup-modal">
-        <h2>Local backup and restore</h2>
+        <h2>{t("Local backup and restore")}</h2>
         <p className="modal-copy">
-          The export package contains SQLite, original source files, answer
-          attachments and a checksum manifest. Restoring overwrites the current
-          local archive, automatically keeping a restore point before replacing
-          it.
+          {t(
+            "The export package contains SQLite, original source files, answer attachments and a checksum manifest. Restoring overwrites the current local archive, automatically keeping a restore point before replacing it."
+          )}
         </p>
         <div className="backup-actions">
           <button
@@ -69,8 +71,10 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
           >
             <Download size={22} />
             <span>
-              <strong>Export the current archive</strong>
-              <small>Generate a portable, verifiable backup package</small>
+              <strong>{t("Export the current archive")}</strong>
+              <small>
+                {t("Generate a portable, verifiable backup package")}
+              </small>
             </span>
             <ChevronRight size={17} />
           </button>
@@ -81,10 +85,11 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
           >
             <Upload size={22} />
             <span>
-              <strong>Choose a backup package and preflight it</strong>
+              <strong>{t("Choose a backup package and preflight it")}</strong>
               <small>
-                Verifies files and the manifest first, without overwriting
-                immediately
+                {t(
+                  "Verifies files and the manifest first, without overwriting immediately"
+                )}
               </small>
             </span>
             <ChevronRight size={17} />
@@ -94,26 +99,27 @@ export function BackupModal({ onClose }: { onClose: () => void }) {
           <div className="restore-preflight">
             <h3>{selection.fileName}</h3>
             <div>
-              <span>{selection.documentCount} documents</span>
-              <span>{selection.responseCount} answer versions</span>
-              <span>{selection.attachmentCount} attachments</span>
+              <span>{t("{0} documents", selection.documentCount)}</span>
+              <span>{t("{0} answer versions", selection.responseCount)}</span>
+              <span>{t("{0} attachments", selection.attachmentCount)}</span>
             </div>
             <p>
-              This will overwrite the current local archive. Make sure you've
-              exported the latest data you want to keep.
+              {t(
+                "This will overwrite the current local archive. Make sure you've exported the latest data you want to keep."
+              )}
             </p>
             <button
               className="primary-button wide-button destructive-action"
               onClick={() => void restore()}
               disabled={busy}
             >
-              Confirm overwrite and restore
+              {t("Confirm overwrite and restore")}
             </button>
           </div>
         )}
         <div className="modal-actions">
           <button className="secondary-button" onClick={onClose}>
-            Close
+            {t("Close")}
           </button>
         </div>
       </div>

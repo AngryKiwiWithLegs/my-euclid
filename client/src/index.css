@@ -11,6 +11,7 @@
   --window: #f6f6f7;
   --card: #ffffff;
   --control: #ffffff;
+  --segment: #ffffff;
   --fill: rgba(0, 0, 0, 0.045);
   --accent: #0068d9;
   --accent-soft: rgba(0, 104, 217, 0.12);
@@ -43,6 +44,7 @@
     --window: #1e1e20;
     --card: #29292c;
     --control: #3c3c40;
+    --segment: #636368;
     --fill: rgba(255, 255, 255, 0.07);
     --accent: #3d9bff;
     --accent-soft: rgba(61, 155, 255, 0.2);
@@ -239,7 +241,7 @@ input[type="range"] {
   white-space: nowrap;
 }
 .segmented button.is-selected {
-  background: var(--control);
+  background: var(--segment);
   box-shadow: var(--control-shadow);
 }
 
@@ -354,10 +356,30 @@ html.has-vibrancy .sidebar {
   white-space: nowrap;
 }
 .settings-window {
-  height: 100%;
+  grid-template-columns: 180px minmax(0, 1fr);
 }
-html.has-vibrancy .settings-window .toolbar {
-  padding-left: 88px;
+.settings-list {
+  display: grid;
+  gap: 12px;
+  max-width: 560px;
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 48px;
+  padding: 8px 14px;
+}
+.setting-row strong {
+  font-weight: 500;
+}
+.setting-row small {
+  display: block;
+  color: var(--muted);
+}
+.setting-row select {
+  width: 140px;
 }
 .toolbar-check {
   display: inline-flex;

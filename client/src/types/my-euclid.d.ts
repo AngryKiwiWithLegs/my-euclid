@@ -3,6 +3,10 @@ export {};
 declare global {
   type MyEuclidImportKind = "source_document" | "paper_response";
   type MyEuclidImportStatus = "queued" | "archived" | "needs_review" | "failed";
+  interface MyEuclidPreferences {
+    language: "en" | "zh";
+    appearance: "system" | "light" | "dark";
+  }
   interface MyEuclidImportJob {
     id: string;
     sourceDocumentId: string;
@@ -708,6 +712,14 @@ declare global {
       app: {
         openExternal: (url: string) => Promise<void>;
         openSettings: () => Promise<void>;
+        getPreferences: () => MyEuclidPreferences;
+        savePreferences: (
+          change: Partial<MyEuclidPreferences>
+        ) => Promise<void>;
+        /** Returns a function that stops listening */
+        onPreferencesChanged: (
+          listener: (preferences: MyEuclidPreferences) => void
+        ) => () => void;
         /** The Mac window draws the sidebar material behind the page */
         hasVibrancy: boolean;
         /** Returns a function that stops listening */

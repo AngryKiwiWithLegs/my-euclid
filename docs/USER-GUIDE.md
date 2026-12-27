@@ -60,9 +60,9 @@ The sidebar on the left has six pages. You can also open them with ⌘1 to ⌘6 
 | **Error evidence** | Manual scoring, AI grading, viewing each question's scoring rationale and error causes |
 | **Reports & trajectory** | Long-term statistics such as score rate, module analysis and error cause distribution |
 
-AI services are in **My Euclid → Settings…** (⌘,). Importing (⌘O) and backups are in the **File** menu. The name at the bottom of the sidebar is only a label on this Mac; click it to change it.
+Click the gear at the bottom of the sidebar, or press ⌘,, to open **Settings**: language, appearance and AI services. Importing (⌘O) and backups are in the **File** menu. The name at the bottom of the sidebar is only a label on this Mac; click it to change it.
 
-The app follows the light or dark appearance of your Mac. Question papers stay white in both.
+The interface is available in English and Chinese; it starts in the language of your Mac. Appearance can follow the Mac or stay light or dark. Contest questions stay in English and question papers stay white. With a Chinese interface, AI scoring and explanations are also written in Chinese.
 
 ---
 
@@ -147,7 +147,7 @@ The "Question and part split" panel on the right:
 
 #### First, configure: Settings
 
-Open **My Euclid → Settings…** (⌘,), then:
+Open **Settings** (the gear in the sidebar, or ⌘,) and choose **AI services**, then:
 
 1. Click **Add service** and fill in:
    - Service name: anything, such as "My AI service";

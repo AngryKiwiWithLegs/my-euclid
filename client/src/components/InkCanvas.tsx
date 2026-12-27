@@ -4,6 +4,7 @@
  * Drawing strategy: the active stroke only draws new segments incrementally (a ref holds the point sequence, without triggering React renders),
  * and only low-frequency changes such as commit/undo/clear/replay redraw everything.
  */
+import { t, translateMessage } from "@/lib/i18n";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CheckCircle2,
@@ -292,20 +293,20 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
           <button
             className={tool === "pen" ? "is-selected" : ""}
             onClick={() => setTool("pen")}
-            title="Pen"
+            title={t("Pen")}
           >
-            <PenLine size={15} /> Pen
+            <PenLine size={15} /> {t("Pen")}
           </button>
           <button
             className={tool === "eraser" ? "is-selected" : ""}
             onClick={() => setTool("eraser")}
-            title="Eraser"
+            title={t("Eraser")}
           >
-            <Eraser size={15} /> Eraser
+            <Eraser size={15} /> {t("Eraser")}
           </button>
         </div>
         <label className="ink-width">
-          Width{" "}
+          {t("Width")}{" "}
           <input
             type="range"
             min="2"
@@ -321,7 +322,7 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
               className={color === swatch ? "is-selected" : ""}
               style={{ backgroundColor: swatch }}
               onClick={() => setColor(swatch)}
-              aria-label={`Choose color ${swatch}`}
+              aria-label={t("Choose color {0}", swatch)}
             />
           ))}
         </div>
@@ -347,15 +348,19 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
           >
             {layers.map((layer, index) => (
               <option value={index} key={`${layer.title}-${index}`}>
-                {layer.title} · {layer.strokes.length} strokes
+                {t(
+                  "{0} · {1} strokes",
+                  translateMessage(layer.title),
+                  layer.strokes.length
+                )}
               </option>
             ))}
           </select>
           <button
             className="icon-button"
             onClick={addLayer}
-            title="Add layer"
-            aria-label="Add layer"
+            title={t("Add layer")}
+            aria-label={t("Add layer")}
           >
             <Plus size={15} />
           </button>
@@ -363,8 +368,8 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
         <div className="ink-actions">
           <button
             className="icon-button"
-            title="Undo"
-            aria-label="Undo"
+            title={t("Undo")}
+            aria-label={t("Undo")}
             onClick={undo}
             disabled={!layers[activeLayer]?.strokes.length || isSaving}
           >
@@ -372,8 +377,8 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
           </button>
           <button
             className="icon-button"
-            title="Redo"
-            aria-label="Redo"
+            title={t("Redo")}
+            aria-label={t("Redo")}
             onClick={redo}
             disabled={!redoStack.length || isSaving}
           >
@@ -381,8 +386,8 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
           </button>
           <button
             className="icon-button"
-            title="Clear"
-            aria-label="Clear"
+            title={t("Clear")}
+            aria-label={t("Clear")}
             onClick={clearLayer}
             disabled={!layers[activeLayer]?.strokes.length || isSaving}
           >
@@ -390,8 +395,8 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
           </button>
           <button
             className="icon-button"
-            title="Replay"
-            aria-label="Replay"
+            title={t("Replay")}
+            aria-label={t("Replay")}
             onClick={() => setReplayCount(0)}
             disabled={!allStrokes.length || replayCount !== null}
           >
@@ -402,26 +407,29 @@ export function InkCanvas({ onSave, isSaving = false }: InkCanvasProps) {
             onClick={() => void save("draft")}
             disabled={!allStrokes.length || isSaving}
           >
-            {isSaving ? "Saving…" : "Save draft"}
+            {isSaving ? t("Saving…") : t("Save draft")}
           </button>
           <button
             className="primary-button"
             onClick={() => void save("submitted")}
             disabled={!allStrokes.length || isSaving}
           >
-            Submit
+            {t("Submit")}
           </button>
         </div>
       </div>
       <p className="ink-caption">
         {saved ? (
           <>
-            <CheckCircle2 size={14} /> The current handwriting version is saved
-            in the local archive; replay rebuilds it in the original stroke
-            order.
+            <CheckCircle2 size={14} />{" "}
+            {t(
+              "The current handwriting version is saved in the local archive; replay rebuilds it in the original stroke order."
+            )}
           </>
         ) : (
-          "Handwriting is edited on the current canvas; after saving it enters the local backup as a separate answer version."
+          t(
+            "Handwriting is edited on the current canvas; after saving it enters the local backup as a separate answer version."
+          )
         )}
       </p>
     </section>

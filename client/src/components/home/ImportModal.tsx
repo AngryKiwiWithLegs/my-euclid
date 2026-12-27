@@ -1,4 +1,5 @@
 /** Import dialog: the desktop app uses the system file picker; the browser preview offers demo tasks. */
+import { t } from "@/lib/i18n";
 import { useState } from "react";
 import {
   Check,
@@ -33,10 +34,10 @@ export function ImportModal({
   const isPaper = kind === "paper";
   const title =
     kind === "source"
-      ? "Import question documents"
+      ? t("Import question documents")
       : isPaper
-        ? "Upload paper answers"
-        : "New online answer";
+        ? t("Upload paper answers")
+        : t("New online answer");
   const complete = async () => {
     setImportError(null);
     if (!isDesktop) {
@@ -45,8 +46,8 @@ export function ImportModal({
         () =>
           notify(
             isPaper
-              ? "Paper answer demo task created"
-              : "Document demo task created"
+              ? t("Paper answer demo task created")
+              : t("Document demo task created")
           ),
         350
       );
@@ -61,14 +62,17 @@ export function ImportModal({
       setStep(2);
       notify(
         isPaper
-          ? `Archived ${count} paper answers, awaiting question number review`
-          : `Archived ${count} documents, awaiting OCR and split review`
+          ? t(
+              "Archived {0} paper answers, awaiting question number review",
+              count
+            )
+          : t("Archived {0} documents, awaiting OCR and split review", count)
       );
     } catch (error) {
       setImportError(
         toUserMessage(
           error,
-          "Import failed; check the documents and try again."
+          t("Import failed; check the documents and try again.")
         )
       );
     } finally {
@@ -84,15 +88,15 @@ export function ImportModal({
         ref={dialogRef}
       >
         <div className="modal-card answer-modal">
-          <h2>Start an online answer</h2>
+          <h2>{t("Start an online answer")}</h2>
           <p>
-            Choose a question to open the unified answer page. Typing,
-            handwriting and paper attachments are saved to the same question
-            along a timeline.
+            {t(
+              "Choose a question to open the unified answer page. Typing, handwriting and paper attachments are saved to the same question along a timeline."
+            )}
           </p>
           <div className="modal-actions">
             <button className="secondary-button" onClick={onClose}>
-              Cancel
+              {t("Cancel")}
             </button>
             <button
               className="primary-button"
@@ -101,7 +105,7 @@ export function ImportModal({
                 openTraining();
               }}
             >
-              Open a sample problem
+              {t("Open a sample problem")}
             </button>
           </div>
         </div>
@@ -119,10 +123,16 @@ export function ImportModal({
         {step === 1 ? (
           <>
             <p className="modal-copy">
-              Original files stay on this Mac.{" "}
-              {isPaper
-                ? "After submitting, it's archived page by page, and after review it enters the same scoring flow as online answers."
-                : "After import, OCR text is generated for you to review and split item by item."}
+              {t(
+                "Original files stay on this Mac. {0}",
+                isPaper
+                  ? t(
+                      "After submitting, it's archived page by page, and after review it enters the same scoring flow as online answers."
+                    )
+                  : t(
+                      "After import, OCR text is generated for you to review and split item by item."
+                    )
+              )}
             </p>
             {isDesktop ? (
               <button
@@ -134,12 +144,13 @@ export function ImportModal({
                 <span>
                   <strong>
                     {isImporting
-                      ? "Archiving local files…"
-                      : "Choose documents from this Mac"}
+                      ? t("Archiving local files…")
+                      : t("Choose documents from this Mac")}
                   </strong>
                   <small>
-                    Imports through the native macOS file picker; multiple
-                    selection allowed
+                    {t(
+                      "Imports through the native macOS file picker; multiple selection allowed"
+                    )}
                   </small>
                 </span>
                 <ChevronRight size={17} />
@@ -154,8 +165,8 @@ export function ImportModal({
                   }
                 />
                 <Upload size={24} />
-                <strong>{fileName || "Choose files"}</strong>
-                <span>Supports PDFs, images, scans and text</span>
+                <strong>{fileName || t("Choose files")}</strong>
+                <span>{t("Supports PDFs, images, scans and text")}</span>
               </label>
             )}
             {importError && (
@@ -165,7 +176,7 @@ export function ImportModal({
             )}
             <div className="modal-actions">
               <button className="secondary-button" onClick={onClose}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
           </>
@@ -174,23 +185,27 @@ export function ImportModal({
             <CheckCircle2 size={32} />
             <h3>
               {isPaper
-                ? "Answer sheet review task created"
-                : "Document review task created"}
+                ? t("Answer sheet review task created")
+                : t("Document review task created")}
             </h3>
             <p>
               {isPaper
-                ? "Next, question numbers, handwriting areas and answer ownership are recognized page by page."
-                : "Next, page numbers, split boundaries, OCR text and draft tags are shown."}
+                ? t(
+                    "Next, question numbers, handwriting areas and answer ownership are recognized page by page."
+                  )
+                : t(
+                    "Next, page numbers, split boundaries, OCR text and draft tags are shown."
+                  )}
             </p>
             <div className="progress-steps">
               <span className="done">
-                <Check size={13} /> Original archived
+                <Check size={13} /> {t("Original archived")}
               </span>
-              <span>Awaiting OCR</span>
-              <span>Review split</span>
+              <span>{t("Awaiting OCR")}</span>
+              <span>{t("Review split")}</span>
             </div>
             <button className="primary-button wide-button" onClick={onClose}>
-              Back to the workbench
+              {t("Back to the workbench")}
             </button>
           </div>
         )}

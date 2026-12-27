@@ -2,6 +2,7 @@
  * Euclid Archive: AI service settings organize config into reviewable provider cards.
  * Users maintain providers, models and keys themselves; the interface only receives redacted state, and real requests still need authorization each time.
  */
+import { t, translateMessage } from "@/lib/i18n";
 import {
   CheckCircle2,
   CircleAlert,
@@ -18,7 +19,7 @@ import {
   Wifi,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, isDesktop } from "@/lib/api";
+import { api, isDesktop, toUserMessage } from "@/lib/api";
 import { AiProvidersBrowserDemo } from "./AiProvidersBrowserDemo";
 import "./AiProvidersWorkspace.css";
 import { useNotify } from "@/lib/toast";
@@ -67,11 +68,7 @@ export function AiProvidersWorkspace() {
       setRegistry(await work());
       notify(success);
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "AI service settings weren't saved."
-      );
+      notify(toUserMessage(error, t("AI service settings weren't saved.")));
     } finally {
       setSaving(false);
     }
@@ -90,8 +87,12 @@ export function AiProvidersWorkspace() {
           enabled: draft.enabled,
         }),
       draft.id
-        ? "AI service config updated; the key stays in the system's secure storage."
-        : "AI service saved securely; no training material has been sent yet."
+        ? t(
+            "AI service config updated; the key stays in the system's secure storage."
+          )
+        : t(
+            "AI service saved securely; no training material has been sent yet."
+          )
     );
     setDraft(null);
   };
@@ -111,15 +112,19 @@ export function AiProvidersWorkspace() {
       setTestResults(current => ({ ...current, [provider.id]: result }));
       notify(
         result.ok
-          ? `${provider.providerLabel} connected successfully: ${result.message}`
-          : `${provider.providerLabel} test failed: ${result.message}`
+          ? t(
+              "{0} connected successfully: {1}",
+              provider.providerLabel,
+              translateMessage(result.message)
+            )
+          : t(
+              "{0} test failed: {1}",
+              provider.providerLabel,
+              translateMessage(result.message)
+            )
       );
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Service connection test failed."
-      );
+      notify(toUserMessage(error, t("Service connection test failed.")));
     } finally {
       setTestingId(null);
     }
@@ -127,8 +132,8 @@ export function AiProvidersWorkspace() {
   return (
     <>
       <Toolbar
-        title="AI services"
-        subtitle="Your own providers, models and keys"
+        title={t("AI services")}
+        subtitle={t("Your own providers, models and keys")}
       />
       <div className="view-shell ai-services-view">
         <section className="ai-services-intro">
@@ -136,12 +141,11 @@ export function AiProvidersWorkspace() {
             <ShieldCheck size={22} />
           </div>
           <div>
-            <h4>A secure multi-provider workbench</h4>
+            <h4>{t("A secure multi-provider workbench")}</h4>
             <p>
-              Add any OpenAI-compatible HTTPS service, choose a default
-              provider, and confirm each real grading separately. Keys are never
-              shown, never written to SQLite and never included in local backup
-              packages.
+              {t(
+                "Add any OpenAI-compatible HTTPS service, choose a default provider, and confirm each real grading separately. Keys are never shown, never written to SQLite and never included in local backup packages."
+              )}
             </p>
           </div>
           <span
@@ -153,11 +157,11 @@ export function AiProvidersWorkspace() {
           >
             {registry?.secureStorageAvailable ? (
               <>
-                <LockKeyhole size={14} /> macOS Keychain
+                <LockKeyhole size={14} /> {t("macOS Keychain")}
               </>
             ) : (
               <>
-                <CircleAlert size={14} /> Keychain unavailable
+                <CircleAlert size={14} /> {t("Keychain unavailable")}
               </>
             )}
           </span>
@@ -166,10 +170,11 @@ export function AiProvidersWorkspace() {
           <section className="ai-services-unavailable">
             <CircleAlert size={20} />
             <div>
-              <strong>This device can't save AI service keys</strong>
+              <strong>{t("This device can't save AI service keys")}</strong>
               <p>
-                This feature is enabled only on macOS, when the system Keychain
-                is available. It never falls back to plaintext config.
+                {t(
+                  "This feature is enabled only on macOS, when the system Keychain is available. It never falls back to plaintext config."
+                )}
               </p>
             </div>
           </section>
@@ -177,14 +182,16 @@ export function AiProvidersWorkspace() {
           <>
             <section className="ai-provider-toolbar">
               <div>
-                <h4>{registry?.providers.length ?? 0} saved services</h4>
+                <h4>
+                  {t("{0} saved services", registry?.providers.length ?? 0)}
+                </h4>
               </div>
               <button
                 className="primary-button"
                 disabled={saving}
                 onClick={() => setDraft(emptyDraft())}
               >
-                <Plus size={15} /> Add service
+                <Plus size={15} /> {t("Add service")}
               </button>
             </section>
             <div className="ai-provider-grid">
@@ -205,22 +212,24 @@ export function AiProvidersWorkspace() {
                       </div>
                       {provider.isDefault && (
                         <span className="default-badge">
-                          <Star size={12} /> Default
+                          <Star size={12} /> {t("Default")}
                         </span>
                       )}
                     </div>
                     <dl>
                       <div>
-                        <dt>Endpoint</dt>
+                        <dt>{t("Endpoint")}</dt>
                         <dd>{provider.baseUrl}</dd>
                       </div>
                       <div>
-                        <dt>Status</dt>
-                        <dd>{provider.enabled ? "Enabled" : "Disabled"}</dd>
+                        <dt>{t("Status")}</dt>
+                        <dd>
+                          {provider.enabled ? t("Enabled") : t("Disabled")}
+                        </dd>
                       </div>
                       <div>
-                        <dt>Key</dt>
-                        <dd>Only in the Keychain</dd>
+                        <dt>{t("Key")}</dt>
+                        <dd>{t("Only in the Keychain")}</dd>
                       </div>
                     </dl>
                     <div className="provider-card-actions">
@@ -236,8 +245,8 @@ export function AiProvidersWorkspace() {
                       >
                         <Wifi size={14} />{" "}
                         {testingId === provider.id
-                          ? "Testing…"
-                          : "Test connection"}
+                          ? t("Testing…")
+                          : t("Test connection")}
                       </button>
                       <button
                         type="button"
@@ -254,13 +263,15 @@ export function AiProvidersWorkspace() {
                                 enabled: !provider.enabled,
                               }),
                             provider.enabled
-                              ? "Service disabled; it won't be set as default."
-                              : "Service enabled."
+                              ? t(
+                                  "Service disabled; it won't be set as default."
+                                )
+                              : t("Service enabled.")
                           )
                         }
                       >
                         <Power size={14} />{" "}
-                        {provider.enabled ? "Disable" : "Enable"}
+                        {provider.enabled ? t("Disable") : t("Enable")}
                       </button>
                       <button
                         type="button"
@@ -268,7 +279,7 @@ export function AiProvidersWorkspace() {
                         disabled={saving}
                         onClick={() => edit(provider)}
                       >
-                        <Pencil size={14} /> Edit
+                        <Pencil size={14} /> {t("Edit")}
                       </button>
                       {!provider.isDefault && (
                         <button
@@ -278,11 +289,11 @@ export function AiProvidersWorkspace() {
                           onClick={() =>
                             void mutate(
                               () => api().ai.setDefaultProvider(provider.id),
-                              "Default AI service switched."
+                              t("Default AI service switched.")
                             )
                           }
                         >
-                          <Star size={14} /> Set as default
+                          <Star size={14} /> {t("Set as default")}
                         </button>
                       )}
                       <button
@@ -292,16 +303,19 @@ export function AiProvidersWorkspace() {
                         onClick={() => {
                           if (
                             window.confirm(
-                              `Remove “${provider.providerLabel}” and its key in the system's secure storage?`
+                              t(
+                                "Remove “{0}” and its key in the system's secure storage?",
+                                provider.providerLabel
+                              )
                             )
                           )
                             void mutate(
                               () => api().ai.removeProvider(provider.id),
-                              "AI service and its key removed."
+                              t("AI service and its key removed.")
                             );
                         }}
                       >
-                        <Trash2 size={14} /> Delete
+                        <Trash2 size={14} /> {t("Delete")}
                       </button>
                     </div>
                     {result && (
@@ -318,16 +332,18 @@ export function AiProvidersWorkspace() {
                           </span>
                           <strong>
                             {result.ok
-                              ? `Connected · ${result.latencyMs} ms`
-                              : "Connection failed"}
+                              ? t("Connected · {0} ms", result.latencyMs)
+                              : t("Connection failed")}
                           </strong>
-                          <p>{result.message}</p>
+                          <p>{translateMessage(result.message)}</p>
                         </div>
                         {result.ok && result.models.length > 0 && (
                           <>
                             <small>
-                              <ListChecks size={13} /> Choose a discovered model
-                              to open the edit form
+                              <ListChecks size={13} />{" "}
+                              {t(
+                                "Choose a discovered model to open the edit form"
+                              )}
                             </small>
                             <div className="model-chip-list">
                               {result.models.slice(0, 16).map(model => (
@@ -359,16 +375,17 @@ export function AiProvidersWorkspace() {
               {!registry?.providers.length && (
                 <div className="ai-provider-empty">
                   <KeyRound size={24} />
-                  <h4>No AI services added yet</h4>
+                  <h4>{t("No AI services added yet")}</h4>
                   <p>
-                    After adding an OpenAI-compatible service, you can choose a
-                    model and set it as the default grading service.
+                    {t(
+                      "After adding an OpenAI-compatible service, you can choose a model and set it as the default grading service."
+                    )}
                   </p>
                   <button
                     className="secondary-button"
                     onClick={() => setDraft(emptyDraft())}
                   >
-                    <Plus size={14} /> Add your first service
+                    <Plus size={14} /> {t("Add your first service")}
                   </button>
                 </div>
               )}
@@ -377,27 +394,29 @@ export function AiProvidersWorkspace() {
               <section className="ai-provider-editor">
                 <div className="provider-editor-head">
                   <div>
-                    <h4>{draft.id ? "Edit AI service" : "Add AI service"}</h4>
+                    <h4>
+                      {draft.id ? t("Edit AI service") : t("Add AI service")}
+                    </h4>
                   </div>
                   <button
                     className="text-action"
                     onClick={() => setDraft(null)}
                     disabled={saving}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                 </div>
                 <div className="provider-security-note">
                   <LockKeyhole size={15} />
                   <span>
-                    The key is written only to the macOS Keychain. When editing,
-                    leave it blank to keep the existing key; a new service must
-                    have a key.
+                    {t(
+                      "The key is written only to the macOS Keychain. When editing, leave it blank to keep the existing key; a new service must have a key."
+                    )}
                   </span>
                 </div>
                 <div className="provider-form-grid">
                   <label>
-                    Service name
+                    {t("Service name")}
                     <input
                       value={draft.providerLabel}
                       onChange={event =>
@@ -409,11 +428,13 @@ export function AiProvidersWorkspace() {
                             }
                         )
                       }
-                      placeholder="For example: my OpenAI-compatible service"
+                      placeholder={t(
+                        "For example: my OpenAI-compatible service"
+                      )}
                     />
                   </label>
                   <label>
-                    Model identifier
+                    {t("Model identifier")}
                     <input
                       value={draft.model}
                       onChange={event =>
@@ -422,11 +443,13 @@ export function AiProvidersWorkspace() {
                             current && { ...current, model: event.target.value }
                         )
                       }
-                      placeholder="The model identifier from the provider; can be chosen from the connection test results"
+                      placeholder={t(
+                        "The model identifier from the provider; can be chosen from the connection test results"
+                      )}
                     />
                   </label>
                   <label className="span-two">
-                    HTTPS API base address
+                    {t("HTTPS API base address")}
                     <input
                       value={draft.baseUrl}
                       onChange={event =>
@@ -442,7 +465,7 @@ export function AiProvidersWorkspace() {
                     />
                   </label>
                   <label className="span-two">
-                    {draft.id ? "Update API key (optional)" : "API key"}
+                    {draft.id ? t("Update API key (optional)") : t("API key")}
                     <input
                       type="password"
                       value={draft.apiKey}
@@ -457,8 +480,10 @@ export function AiProvidersWorkspace() {
                       }
                       placeholder={
                         draft.id
-                          ? "Leave blank to keep the existing key"
-                          : "Only this input is used to write to the Keychain"
+                          ? t("Leave blank to keep the existing key")
+                          : t(
+                              "Only this input is used to write to the Keychain"
+                            )
                       }
                       autoComplete="new-password"
                     />
@@ -477,7 +502,9 @@ export function AiProvidersWorkspace() {
                         )
                       }
                     />{" "}
-                    <span>Enable this service for selection when grading</span>
+                    <span>
+                      {t("Enable this service for selection when grading")}
+                    </span>
                   </label>
                 </div>
                 <div className="provider-editor-actions">
@@ -486,7 +513,7 @@ export function AiProvidersWorkspace() {
                     onClick={() => setDraft(null)}
                     disabled={saving}
                   >
-                    Cancel
+                    {t("Cancel")}
                   </button>
                   <button
                     className="primary-button"
@@ -494,7 +521,9 @@ export function AiProvidersWorkspace() {
                     disabled={saving}
                   >
                     <CheckCircle2 size={15} />{" "}
-                    {saving ? "Saving securely…" : "Save service securely"}
+                    {saving
+                      ? t("Saving securely…")
+                      : t("Save service securely")}
                   </button>
                 </div>
               </section>
@@ -502,12 +531,12 @@ export function AiProvidersWorkspace() {
             <section className="per-request-boundary">
               <LockKeyhole size={16} />
               <div>
-                <strong>Per-use authorization still applies</strong>
+                <strong>{t("Per-use authorization still applies")}</strong>
                 <p>
-                  {registry?.message} Saving or setting as default never uploads
-                  questions, answers, handwriting or attachments; real AI
-                  grading first shows what will be sent this time and asks you
-                  to click confirm.
+                  {t(
+                    "{0} Saving or setting as default never uploads questions, answers, handwriting or attachments; real AI grading first shows what will be sent this time and asks you to click confirm.",
+                    translateMessage(registry?.message ?? "")
+                  )}
                 </p>
               </div>
             </section>

@@ -685,3 +685,10 @@ export type MenuCommand =
   | "import-source"
   | "import-paper"
   | "backup";
+
+export type Language = "en" | "zh";
+export type Appearance = "system" | "light" | "dark";
+export interface Preferences {
+  language: Language;
+  appearance: Appearance;
+}

@@ -2,11 +2,13 @@
  * Euclid Archive: the app home page.
  * Home only handles view routing and global refresh; notifications go through the lib/toast global store.
  */
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { BackupModal } from "@/components/home/BackupModal";
 import { Dashboard } from "@/components/home/Dashboard";
 import { ImportModal } from "@/components/home/ImportModal";
 import { LibraryView } from "@/components/home/LibraryView";
+import { GeneralSettings } from "@/components/GeneralSettings";
 import { LocalProfileModal } from "@/components/home/LocalProfileModal";
 import { ReviewWorkbench } from "@/components/home/ReviewWorkbench";
 import { SideNav } from "@/components/home/SideNav";
@@ -38,10 +40,10 @@ export default function Home() {
   const [localUserName, setLocalUserName] = useState(() => {
     try {
       return (
-        window.localStorage.getItem(STORAGE_KEYS.localUserName)?.trim() || "Me"
+        window.localStorage.getItem(STORAGE_KEYS.localUserName)?.trim() ?? ""
       );
     } catch {
-      return "Me";
+      return "";
     }
   });
   const [importJobs, setImportJobs] = useState<MyEuclidImportJob[]>([]);
@@ -64,7 +66,7 @@ export default function Home() {
     try {
       setImportJobs(await api().archive.listImportJobs());
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read import records"));
+      notify(toUserMessage(error, t("Failed to read import records")));
     }
   };
   const refreshReviewDocuments = async () => {
@@ -72,7 +74,9 @@ export default function Home() {
     try {
       setReviewDocuments(await api().review.listDocuments());
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read documents awaiting review"));
+      notify(
+        toUserMessage(error, t("Failed to read documents awaiting review"))
+      );
     }
   };
   const refreshAssessments = async () => {
@@ -90,7 +94,7 @@ export default function Home() {
       setAssessmentRecords(records);
       setAssessmentDashboard(dashboard);
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read score records"));
+      notify(toUserMessage(error, t("Failed to read score records")));
     }
   };
   useEffect(() => {
@@ -124,23 +128,37 @@ export default function Home() {
     try {
       setAutoReviewBusy(true);
       notify(
-        "AI automatic review started: proofreading OCR, splitting and publishing questions, with nothing else needed…",
+        t(
+          "AI automatic review started: proofreading OCR, splitting and publishing questions, with nothing else needed…"
+        ),
         15000
       );
       const summary = await api().ai.autoReviewAll();
       const detail = summary.documents
-        .map(
-          item =>
-            `“${item.originalName}”: published ${item.questionsPublished} questions${item.warnings?.length ? ` (warnings: ${item.warnings.join("; ")})` : ""}`
+        .map(item =>
+          t(
+            "“{0}”: published {1} questions{2}",
+            item.originalName,
+            item.questionsPublished,
+            item.warnings?.length
+              ? t(" (warnings: {0})", item.warnings.join("; "))
+              : ""
+          )
         )
         .join("; ");
       notify(
-        `AI automatic review done: ${detail || "no new questions"}${summary.failures.length ? `; failed → ${summary.failures.join("; ")}` : ""}`,
+        t(
+          "AI automatic review done: {0}{1}",
+          detail || t("no new questions"),
+          summary.failures.length
+            ? t("; failed → {0}", summary.failures.join("; "))
+            : ""
+        ),
         20000
       );
       await Promise.all([refreshImportJobs(), refreshReviewDocuments()]);
     } catch (error) {
-      notify(toUserMessage(error, "AI automatic review failed"));
+      notify(toUserMessage(error, t("AI automatic review failed")));
     } finally {
       setAutoReviewBusy(false);
     }
@@ -159,7 +177,7 @@ export default function Home() {
     setActive("training");
   };
 
-  const openAiSettings = () =>
+  const openSettings = () =>
     isDesktop ? void api().app.openSettings() : setActive("ai");
 
   const renderView = () => {
@@ -187,7 +205,9 @@ export default function Home() {
             backToLibrary={() => setActive("library")}
             onSubmit={() =>
               notify(
-                "Answer submitted; you can keep reviewing it later in Error evidence and Reports"
+                t(
+                  "Answer submitted; you can keep reviewing it later in Error evidence and Reports"
+                )
               )
             }
           />
@@ -198,13 +218,18 @@ export default function Home() {
             sessions={assessmentSessions}
             records={assessmentRecords}
             refresh={refreshAssessments}
-            openAiSettings={openAiSettings}
+            openAiSettings={openSettings}
           />
         );
       case "reports":
         return <ReportsWorkspace dashboard={assessmentDashboard} />;
       case "ai":
-        return <AiProvidersWorkspace />;
+        return (
+          <>
+            <GeneralSettings />
+            <AiProvidersWorkspace />
+          </>
+        );
       default:
         return (
           <Dashboard
@@ -237,7 +262,8 @@ export default function Home() {
     <div className="archive-app">
       <SideNav
         active={active}
-        userName={localUserName}
+        userName={localUserName || t("Me")}
+        onOpenSettings={openSettings}
         reviewCount={
           reviewDocuments.filter(item => item.reviewStatus === "needs_review")
             .length

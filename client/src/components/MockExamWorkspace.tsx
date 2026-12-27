@@ -1,4 +1,5 @@
 /** Euclid Archive: full mock exams use immutable snapshots of published questions, and create a unified answer session for each question. */
+import { getLocale, t, translateMessage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
@@ -8,7 +9,7 @@ import {
   FileCheck2,
   TimerReset,
 } from "lucide-react";
-import { api, isDesktop, runAction } from "@/lib/api";
+import { api, isDesktop, runAction, toUserMessage } from "@/lib/api";
 import { MOCK_EXAM } from "@/lib/constants";
 import { MathText } from "@/components/MathText";
 import { OfficialSolution } from "@/components/OfficialSolution";
@@ -40,7 +41,7 @@ function MockClock({ exam }: { exam: MyEuclidMockExam }) {
   return (
     <span
       className={`toolbar-clock ${remaining === 0 ? "is-expired" : ""}`}
-      title="Time remaining"
+      title={t("Time remaining")}
     >
       <Clock3 size={14} /> {formatRemaining(remaining)}
     </span>
@@ -63,7 +64,7 @@ function MockExamAnswer({
     runAction({
       setBusy,
       notify,
-      fallbackError: "Failed to save the mock exam answer.",
+      fallbackError: t("Failed to save the mock exam answer."),
       work: async () => {
         await api().practice.saveResponse({
           sessionId: item.sessionId,
@@ -76,15 +77,18 @@ function MockExamAnswer({
         await onSaved();
         notify(
           status === "submitted"
-            ? `Answer to question ${item.ordinal} submitted to the mock exam archive.`
-            : `Draft for question ${item.ordinal} saved.`
+            ? t(
+                "Answer to question {0} submitted to the mock exam archive.",
+                item.ordinal
+              )
+            : t("Draft for question {0} saved.", item.ordinal)
         );
       },
     });
   return (
     <section className="mock-answer">
       <label>
-        <span>Your answer</span>
+        <span>{t("Your answer")}</span>
         <textarea
           value={answer}
           onChange={event => setAnswer(event.target.value)}
@@ -96,31 +100,33 @@ function MockExamAnswer({
             if (!staysHere && answer.trim() && answer !== item.latestAnswer)
               void save("draft");
           }}
-          placeholder="Work through this question here; saving a draft doesn't hand in the exam early."
+          placeholder={t(
+            "Work through this question here; saving a draft doesn't hand in the exam early."
+          )}
           disabled={exam.status === "submitted"}
         />
       </label>
       <div>
         <small>
           {item.submittedResponseCount
-            ? "This question has a submitted version"
+            ? t("This question has a submitted version")
             : item.responseCount
-              ? "This question has a draft version"
-              : "No answer saved for this question yet"}
+              ? t("This question has a draft version")
+              : t("No answer saved for this question yet")}
         </small>
         <button
           className="secondary-button"
           disabled={busy || exam.status === "submitted"}
           onClick={() => void save("draft")}
         >
-          Save draft
+          {t("Save draft")}
         </button>
         <button
           className="primary-button"
           disabled={busy || exam.status === "submitted"}
           onClick={() => void save("submitted")}
         >
-          Submit this question
+          {t("Submit this question")}
         </button>
       </div>
     </section>
@@ -142,8 +148,8 @@ export function MockExamWorkspace({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [exam, setExam] = useState<MyEuclidMockExam | null>(null);
   const [activeItem, setActiveItem] = useState(0);
-  const [title, setTitle] = useState(
-    () => `Euclid full mock exam · ${new Date().toLocaleDateString("en-CA")}`
+  const [title, setTitle] = useState(() =>
+    t("Euclid full mock exam · {0}", new Date().toLocaleDateString(getLocale()))
   );
   const [busy, setBusy] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -165,7 +171,10 @@ export function MockExamWorkspace({
   useEffect(() => {
     refresh().catch(error =>
       notify(
-        `Failed to read the mock exam archive: ${error instanceof Error ? error.message : "Unknown error"}`
+        t(
+          "Failed to read the mock exam archive: {0}",
+          toUserMessage(error, t("Unknown error"))
+        )
       )
     );
   }, []);
@@ -183,10 +192,12 @@ export function MockExamWorkspace({
     runAction({
       setBusy: setComposing,
       notify,
-      fallbackError: "AI exam assembly failed.",
+      fallbackError: t("AI exam assembly failed."),
       work: async () => {
         notify(
-          "AI assembling the exam: choosing questions to match the real Euclid paper structure (10 questions, increasing difficulty, multi-module coverage)…"
+          t(
+            "AI assembling the exam: choosing questions to match the real Euclid paper structure (10 questions, increasing difficulty, multi-module coverage)…"
+          )
         );
         const result = await api().ai.composeMockExam({ title });
         setExam(result.exam);
@@ -194,8 +205,15 @@ export function MockExamWorkspace({
         setActiveItem(0);
         notify(
           result.rationale
-            ? `AI exam assembly done (${result.providerLabel}): ${result.rationale}`
-            : `AI exam assembly done (${result.providerLabel}): created a 10-question mock exam balanced by module and difficulty.`
+            ? t(
+                "AI exam assembly done ({0}): {1}",
+                result.providerLabel,
+                result.rationale
+              )
+            : t(
+                "AI exam assembly done ({0}): created a 10-question mock exam balanced by module and difficulty.",
+                result.providerLabel
+              )
         );
       },
     });
@@ -203,7 +221,7 @@ export function MockExamWorkspace({
     runAction({
       setBusy,
       notify,
-      fallbackError: "Failed to create the mock exam.",
+      fallbackError: t("Failed to create the mock exam."),
       work: async () => {
         const next = await api().mockExam.create({
           title,
@@ -214,7 +232,10 @@ export function MockExamWorkspace({
         setExams(current => [next, ...current]);
         setActiveItem(0);
         notify(
-          `Full mock exam created: ${MOCK_EXAM.questionCount} questions, 150 minutes, with the questions written to an immutable snapshot.`
+          t(
+            "Full mock exam created: {0} questions, 150 minutes, with the questions written to an immutable snapshot.",
+            MOCK_EXAM.questionCount
+          )
         );
       },
     });
@@ -222,13 +243,15 @@ export function MockExamWorkspace({
     runAction({
       setBusy,
       notify,
-      fallbackError: "The mock exam couldn't start.",
+      fallbackError: t("The mock exam couldn't start."),
       work: async () => {
         if (!exam) return;
         const next = await api().mockExam.start(exam.id);
         setExam(next);
         notify(
-          "Mock exam started. Timing is recorded only locally, and answers are never uploaded automatically."
+          t(
+            "Mock exam started. Timing is recorded only locally, and answers are never uploaded automatically."
+          )
         );
       },
     });
@@ -245,14 +268,12 @@ export function MockExamWorkspace({
       setExam(next);
       await refresh();
       notify(
-        "Mock exam handed in. You can now score and review it in Error evidence and Reports."
+        t(
+          "Mock exam handed in. You can now score and review it in Error evidence and Reports."
+        )
       );
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to hand in the mock exam."
-      );
+      notify(toUserMessage(error, t("Failed to hand in the mock exam.")));
     } finally {
       setBusy(false);
     }
@@ -260,14 +281,16 @@ export function MockExamWorkspace({
   if (!isDesktop)
     return (
       <>
-        <Toolbar title="Training sessions">{modeSwitch}</Toolbar>
+        <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
         <div className="view-shell review-empty-shell">
           <div className="review-empty">
             <TimerReset size={32} />
-            <h3>The browser preview doesn't create local mock exams.</h3>
+            <h3>{t("The browser preview doesn't create local mock exams.")}</h3>
             <p>
-              Use <code>pnpm dev:desktop</code> to create a real local
-              10-question, 150-minute mock exam from published questions.
+              {t("Use")} <code>pnpm dev:desktop</code>{" "}
+              {t(
+                "to create a real local 10-question, 150-minute mock exam from published questions."
+              )}
             </p>
           </div>
         </div>
@@ -278,10 +301,15 @@ export function MockExamWorkspace({
     return (
       <>
         <Toolbar
-          title={exam.title}
-          subtitle={`${exam.questionCount} questions · ${totalPoints || "—"} points · ${mockExamStatusName(exam.status)}`}
+          title={translateMessage(exam.title)}
+          subtitle={t(
+            "{0} questions · {1} points · {2}",
+            exam.questionCount,
+            totalPoints || "—",
+            mockExamStatusName(exam.status)
+          )}
           onBack={() => setExam(null)}
-          backLabel="Back to mock exam list"
+          backLabel={t("Back to mock exam list")}
         >
           <MockClock exam={exam} />
           {exam.status === "active" && (
@@ -290,7 +318,7 @@ export function MockExamWorkspace({
               onClick={() => void submit()}
               disabled={busy}
             >
-              Hand in…
+              {t("Hand in…")}
             </button>
           )}
         </Toolbar>
@@ -298,23 +326,24 @@ export function MockExamWorkspace({
           <div className="view-shell">
             <div className="review-empty">
               <TimerReset size={32} />
-              <h3>Ready when you are</h3>
+              <h3>{t("Ready when you are")}</h3>
               <p>
-                The questions appear when you start, together with the
-                150-minute clock.
+                {t(
+                  "The questions appear when you start, together with the 150-minute clock."
+                )}
               </p>
               <button
                 className="primary-button"
                 onClick={() => void start()}
                 disabled={busy}
               >
-                Start the exam
+                {t("Start the exam")}
               </button>
             </div>
           </div>
         ) : (
           <div className="view-shell mock-exam-layout">
-            <aside className="mock-question-nav" aria-label="Questions">
+            <aside className="mock-question-nav" aria-label={t("Questions")}>
               {exam.items.map((item, index) => (
                 <button
                   key={item.id}
@@ -322,15 +351,15 @@ export function MockExamWorkspace({
                   onClick={() => setActiveItem(index)}
                 >
                   <span>
-                    Question {item.ordinal}
+                    {t("Question {0}", item.ordinal)}
                     {exam.status === "submitted" && (
-                      <small>{item.primaryTopic || "Untagged"}</small>
+                      <small>{t(item.primaryTopic || "Untagged")}</small>
                     )}
                   </span>
                   {item.submittedResponseCount ? (
-                    <CheckCircle2 size={15} aria-label="Submitted" />
+                    <CheckCircle2 size={15} aria-label={t("Submitted")} />
                   ) : item.responseCount ? (
-                    <CircleDashed size={15} aria-label="Draft saved" />
+                    <CircleDashed size={15} aria-label={t("Draft saved")} />
                   ) : null}
                 </button>
               ))}
@@ -339,19 +368,20 @@ export function MockExamWorkspace({
               <main className="mock-problem">
                 <article className="paper">
                   <div className="paper-label">
-                    <span>{exam.title}</span>
+                    <span>{translateMessage(exam.title)}</span>
                     <span>
                       {[
-                        item.maximumPoints && `${item.maximumPoints} points`,
+                        item.maximumPoints &&
+                          t("{0} points", item.maximumPoints),
                         exam.status === "submitted" &&
                           item.difficulty &&
-                          `Difficulty ${item.difficulty}/5`,
+                          t("Difficulty {0}/5", item.difficulty),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
                     </span>
                   </div>
-                  <h2>{item.title || item.label}</h2>
+                  <h2>{translateMessage(item.title || item.label)}</h2>
                   <MathText text={item.promptText} />
                 </article>
                 <MockExamAnswer
@@ -375,9 +405,11 @@ export function MockExamWorkspace({
         )}
         {confirmSubmit && (
           <ConfirmDialog
-            title="Hand in this exam?"
-            message="You can’t change your answers after this. Every saved version is kept for scoring."
-            confirmLabel="Hand in"
+            title={t("Hand in this exam?")}
+            message={t(
+              "You can’t change your answers after this. Every saved version is kept for scoring."
+            )}
+            confirmLabel={t("Hand in")}
             busy={busy}
             onConfirm={() => void submitConfirmed()}
             onClose={() => setConfirmSubmit(false)}
@@ -388,11 +420,11 @@ export function MockExamWorkspace({
   }
   return (
     <>
-      <Toolbar title="Training sessions">{modeSwitch}</Toolbar>
+      <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
       <div className="view-shell">
         {exams.length > 0 && (
           <section className="view-section">
-            <SectionTitle title="Your mock exams" />
+            <SectionTitle title={t("Your mock exams")} />
             <div className="group">
               {exams.map(item => (
                 <button
@@ -409,10 +441,13 @@ export function MockExamWorkspace({
                     <TimerReset size={17} />
                   )}
                   <span>
-                    <strong>{item.title}</strong>
+                    <strong>{translateMessage(item.title)}</strong>
                     <small>
-                      {item.questionCount} questions ·{" "}
-                      {mockExamStatusName(item.status)}
+                      {t(
+                        "{0} questions · {1}",
+                        item.questionCount,
+                        mockExamStatusName(item.status)
+                      )}
                     </small>
                   </span>
                   <span className="row-meta">
@@ -427,10 +462,14 @@ export function MockExamWorkspace({
         <div className="mock-builder-grid">
           <section>
             <SectionTitle
-              title="New exam from your question bank"
+              title={t("New exam from your question bank")}
               action={
                 <span className="subtle-caption">
-                  {selectedIds.length} of {MOCK_EXAM.questionCount} chosen
+                  {t(
+                    "{0} of {1} chosen",
+                    selectedIds.length,
+                    MOCK_EXAM.questionCount
+                  )}
                 </span>
               }
             />
@@ -448,15 +487,20 @@ export function MockExamWorkspace({
                       }
                     />
                     <div>
-                      <strong>{question.title || question.label}</strong>
+                      <strong>
+                        {translateMessage(question.title || question.label)}
+                      </strong>
                       <small>
                         {question.sourceName} {question.competitionYear} ·{" "}
-                        {question.label} · {question.primaryTopic}
+                        {question.label} · {t(question.primaryTopic)}
                       </small>
                     </div>
                     <span className="row-meta">
-                      Difficulty {question.difficulty ?? "—"} ·{" "}
-                      {question.maximumPoints ?? "—"} points
+                      {t(
+                        "Difficulty {0} · {1} points",
+                        question.difficulty ?? "—",
+                        question.maximumPoints ?? "—"
+                      )}
                     </span>
                   </label>
                 ))}
@@ -464,19 +508,20 @@ export function MockExamWorkspace({
             ) : (
               <div className="review-empty">
                 <FileCheck2 size={24} />
-                <h3>No questions yet</h3>
+                <h3>{t("No questions yet")}</h3>
                 <p>
-                  Add an official paper on the Workbench to take it as an exam
-                  right away.
+                  {t(
+                    "Add an official paper on the Workbench to take it as an exam right away."
+                  )}
                 </p>
               </div>
             )}
           </section>
           <aside>
-            <SectionTitle title="Exam" />
+            <SectionTitle title={t("Exam")} />
             <div className="group mock-create-card">
               <label>
-                Title
+                {t("Title")}
                 <input
                   value={title}
                   onChange={event => setTitle(event.target.value)}
@@ -484,12 +529,12 @@ export function MockExamWorkspace({
               </label>
               <dl>
                 <div>
-                  <dt>Questions</dt>
+                  <dt>{t("Questions")}</dt>
                   <dd>10</dd>
                 </div>
                 <div>
-                  <dt>Time</dt>
-                  <dd>150 minutes</dd>
+                  <dt>{t("Time")}</dt>
+                  <dd>{t("150 minutes")}</dd>
                 </div>
               </dl>
               <button
@@ -499,19 +544,20 @@ export function MockExamWorkspace({
                 }
                 onClick={() => void create()}
               >
-                Create exam
+                {t("Create exam")}
               </button>
               <button
                 className="secondary-button wide-button"
                 disabled={composing}
                 onClick={() => void composeWithAi()}
               >
-                {composing ? "Choosing questions…" : "Let AI choose 10"}
+                {composing ? t("Choosing questions…") : t("Let AI choose 10")}
               </button>
             </div>
             <p className="archive-footnote">
-              Questions are copied into the exam, so later edits to the question
-              bank don’t change it.
+              {t(
+                "Questions are copied into the exam, so later edits to the question bank don’t change it."
+              )}
             </p>
           </aside>
         </div>

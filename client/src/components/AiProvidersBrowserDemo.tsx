@@ -2,6 +2,7 @@
  * Euclid Archive: the browser preview only demonstrates the AI service management interactions.
  * All state stays in the current page's memory; no keys are collected, no network is called, and it doesn't represent the real desktop config.
  */
+import { t } from "@/lib/i18n";
 import {
   CircleAlert,
   Edit3,
@@ -40,7 +41,7 @@ export function AiProvidersBrowserDemo() {
   const [providers, setProviders] = useState<DemoProvider[]>([
     {
       id: "browser-demo",
-      label: "Browser demo service",
+      label: t("Browser demo service"),
       baseUrl: "https://api.example.com/v1",
       model: "example-judge-model",
       enabled: true,
@@ -53,7 +54,9 @@ export function AiProvidersBrowserDemo() {
   const save = () => {
     if (!draft?.label.trim() || !draft.baseUrl.trim() || !draft.model.trim()) {
       notify(
-        "Fill in the service name, HTTPS address and model identifier. Demo mode never asks for or saves keys."
+        t(
+          "Fill in the service name, HTTPS address and model identifier. Demo mode never asks for or saves keys."
+        )
       );
       return;
     }
@@ -61,7 +64,7 @@ export function AiProvidersBrowserDemo() {
       const parsed = new URL(draft.baseUrl);
       if (parsed.protocol !== "https:") throw new Error();
     } catch {
-      notify("Enter a valid HTTPS API base address.");
+      notify(t("Enter a valid HTTPS API base address."));
       return;
     }
     setProviders(current =>
@@ -91,7 +94,9 @@ export function AiProvidersBrowserDemo() {
     );
     setDraft(null);
     notify(
-      "Browser demo state updated; it resets on page refresh and never saves any keys."
+      t(
+        "Browser demo state updated; it resets on page refresh and never saves any keys."
+      )
     );
   };
   const setDefault = (id: string) => {
@@ -99,7 +104,9 @@ export function AiProvidersBrowserDemo() {
       current.map(item => ({ ...item, isDefault: item.id === id }))
     );
     notify(
-      "Demo default service switched; the real default service is saved only in the desktop app."
+      t(
+        "Demo default service switched; the real default service is saved only in the desktop app."
+      )
     );
   };
   const toggle = (id: string) =>
@@ -130,39 +137,38 @@ export function AiProvidersBrowserDemo() {
           (item.id === fallback && !next.some(row => row.isDefault)),
       }));
     });
-    notify("Demo service removed; the real Keychain config is unaffected.");
+    notify(t("Demo service removed; the real Keychain config is unaffected."));
   };
   return (
     <>
       <Toolbar
-        title="AI services"
-        subtitle="Interactive demo · not connected to real services"
+        title={t("AI services")}
+        subtitle={t("Interactive demo · not connected to real services")}
       />
       <div className="view-shell ai-browser-demo">
         <section className="browser-demo-banner">
           <WifiOff size={21} />
           <div>
-            <strong>Browser demo mode</strong>
+            <strong>{t("Browser demo mode")}</strong>
             <p>
-              You can add, edit, enable/disable, set as default or delete demo
-              services. All state lives only in the current page's memory; real
-              API keys, model discovery, connection tests and AI grading are all
-              disabled.
+              {t(
+                "You can add, edit, enable/disable, set as default or delete demo services. All state lives only in the current page's memory; real API keys, model discovery, connection tests and AI grading are all disabled."
+              )}
             </p>
           </div>
           <span>
-            <LockKeyhole size={13} /> Zero keys
+            <LockKeyhole size={13} /> {t("Zero keys")}
           </span>
         </section>
         <section className="browser-demo-actions">
           <div>
-            <h4>{providers.length} demo services</h4>
+            <h4>{t("{0} demo services", providers.length)}</h4>
           </div>
           <button
             className="primary-button"
             onClick={() => setDraft(emptyProvider())}
           >
-            <Plus size={15} /> Add demo service
+            <Plus size={15} /> {t("Add demo service")}
           </button>
         </section>
         <div className="browser-provider-grid">
@@ -181,22 +187,22 @@ export function AiProvidersBrowserDemo() {
                 </div>
                 {provider.isDefault && (
                   <b>
-                    <Star size={12} /> Default
+                    <Star size={12} /> {t("Default")}
                   </b>
                 )}
               </div>
               <dl>
                 <div>
-                  <dt>Endpoint</dt>
+                  <dt>{t("Endpoint")}</dt>
                   <dd>{provider.baseUrl}</dd>
                 </div>
                 <div>
-                  <dt>Status</dt>
-                  <dd>{provider.enabled ? "Enabled" : "Disabled"}</dd>
+                  <dt>{t("Status")}</dt>
+                  <dd>{provider.enabled ? t("Enabled") : t("Disabled")}</dd>
                 </div>
                 <div>
-                  <dt>Key</dt>
-                  <dd>Not saved by the browser</dd>
+                  <dt>{t("Key")}</dt>
+                  <dd>{t("Not saved by the browser")}</dd>
                 </div>
               </dl>
               <div className="browser-provider-controls">
@@ -206,12 +212,13 @@ export function AiProvidersBrowserDemo() {
                     toggle(provider.id);
                     notify(
                       provider.enabled
-                        ? "Demo service disabled."
-                        : "Demo service enabled."
+                        ? t("Demo service disabled.")
+                        : t("Demo service enabled.")
                     );
                   }}
                 >
-                  <Power size={14} /> {provider.enabled ? "Disable" : "Enable"}
+                  <Power size={14} />{" "}
+                  {provider.enabled ? t("Disable") : t("Enable")}
                 </button>
                 <button
                   className="text-action"
@@ -225,7 +232,7 @@ export function AiProvidersBrowserDemo() {
                     })
                   }
                 >
-                  <Edit3 size={14} /> Edit
+                  <Edit3 size={14} /> {t("Edit")}
                 </button>
                 {!provider.isDefault && (
                   <button
@@ -233,21 +240,22 @@ export function AiProvidersBrowserDemo() {
                     disabled={!provider.enabled}
                     onClick={() => setDefault(provider.id)}
                   >
-                    <Star size={14} /> Set as default
+                    <Star size={14} /> {t("Set as default")}
                   </button>
                 )}
                 <button
                   className="text-action destructive"
                   onClick={() => remove(provider.id)}
                 >
-                  <Trash2 size={14} /> Delete
+                  <Trash2 size={14} /> {t("Delete")}
                 </button>
               </div>
               <div className="browser-provider-unavailable">
                 <CircleAlert size={13} />
                 <span>
-                  Connection tests and model discovery are only available in the
-                  desktop app.
+                  {t(
+                    "Connection tests and model discovery are only available in the desktop app."
+                  )}
                 </span>
               </div>
             </article>
@@ -255,16 +263,17 @@ export function AiProvidersBrowserDemo() {
           {!providers.length && (
             <div className="browser-demo-empty">
               <KeyRound size={24} />
-              <h4>No demo services</h4>
+              <h4>{t("No demo services")}</h4>
               <p>
-                Add a temporary service to try the management interactions.
-                Nothing here is kept after refreshing the page.
+                {t(
+                  "Add a temporary service to try the management interactions. Nothing here is kept after refreshing the page."
+                )}
               </p>
               <button
                 className="secondary-button"
                 onClick={() => setDraft(emptyProvider())}
               >
-                <Plus size={14} /> Add service
+                <Plus size={14} /> {t("Add service")}
               </button>
             </div>
           )}
@@ -273,22 +282,25 @@ export function AiProvidersBrowserDemo() {
           <section className="browser-provider-editor">
             <div className="browser-editor-head">
               <div>
-                <h4>{draft.id ? "Edit demo service" : "Add demo service"}</h4>
+                <h4>
+                  {draft.id ? t("Edit demo service") : t("Add demo service")}
+                </h4>
               </div>
               <button className="text-action" onClick={() => setDraft(null)}>
-                Cancel
+                {t("Cancel")}
               </button>
             </div>
             <div className="browser-editor-note">
               <ShieldCheck size={15} />
               <span>
-                This is an in-memory browser demo. Don't enter a real API key;
-                this page never saves or sends keys.
+                {t(
+                  "This is an in-memory browser demo. Don't enter a real API key; this page never saves or sends keys."
+                )}
               </span>
             </div>
             <div className="browser-form-grid">
               <label>
-                Service name
+                {t("Service name")}
                 <input
                   value={draft.label}
                   onChange={event =>
@@ -297,11 +309,11 @@ export function AiProvidersBrowserDemo() {
                         current && { ...current, label: event.target.value }
                     )
                   }
-                  placeholder="For example: my demo grading service"
+                  placeholder={t("For example: my demo grading service")}
                 />
               </label>
               <label>
-                Model identifier
+                {t("Model identifier")}
                 <input
                   value={draft.model}
                   onChange={event =>
@@ -310,11 +322,11 @@ export function AiProvidersBrowserDemo() {
                         current && { ...current, model: event.target.value }
                     )
                   }
-                  placeholder="For example: judge-model"
+                  placeholder={t("For example: judge-model")}
                 />
               </label>
               <label className="span-two">
-                HTTPS API base address
+                {t("HTTPS API base address")}
                 <input
                   value={draft.baseUrl}
                   onChange={event =>
@@ -327,7 +339,7 @@ export function AiProvidersBrowserDemo() {
                 />
               </label>
               <label className="browser-key-disabled span-two">
-                API key
+                {t("API key")}
                 <input
                   disabled
                   value="Browser demo mode doesn't accept or save keys"
@@ -344,7 +356,7 @@ export function AiProvidersBrowserDemo() {
                     )
                   }
                 />{" "}
-                <span>Enable this demo service</span>
+                <span>{t("Enable this demo service")}</span>
               </label>
             </div>
             <div className="browser-editor-actions">
@@ -352,10 +364,10 @@ export function AiProvidersBrowserDemo() {
                 className="secondary-button"
                 onClick={() => setDraft(null)}
               >
-                Cancel
+                {t("Cancel")}
               </button>
               <button className="primary-button" onClick={save}>
-                <ShieldCheck size={15} /> Update demo state
+                <ShieldCheck size={15} /> {t("Update demo state")}
               </button>
             </div>
           </section>
@@ -363,12 +375,12 @@ export function AiProvidersBrowserDemo() {
         <section className="browser-real-note">
           <LockKeyhole size={16} />
           <div>
-            <strong>The real config is still in the desktop app</strong>
+            <strong>{t("The real config is still in the desktop app")}</strong>
             <p>
-              Only after starting <code>pnpm dev:desktop</code> does the AI
-              services page access the macOS Keychain, test connections and
-              discover models, asking for your explicit authorization before
-              every grading.
+              {t("Only after starting")} <code>pnpm dev:desktop</code>{" "}
+              {t(
+                "does the AI services page access the macOS Keychain, test connections and discover models, asking for your explicit authorization before every grading."
+              )}
             </p>
           </div>
         </section>

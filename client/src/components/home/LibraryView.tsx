@@ -1,4 +1,5 @@
 /** Question bank archive view: the desktop app shows the real question bank and import ledger; the browser preview falls back to a demo table. */
+import { t, translateMessage } from "@/lib/i18n";
 import {
   Camera,
   ChevronRight,
@@ -40,16 +41,16 @@ export function LibraryView({
       <button
         className="icon-button"
         onClick={() => openImport("source")}
-        title="Import documents"
-        aria-label="Import documents"
+        title={t("Import documents")}
+        aria-label={t("Import documents")}
       >
         <FilePlus2 size={17} />
       </button>
       <button
         className="icon-button"
         onClick={() => openImport("paper")}
-        title="Upload answers"
-        aria-label="Upload answers"
+        title={t("Upload answers")}
+        aria-label={t("Upload answers")}
       >
         <Camera size={17} />
       </button>
@@ -68,28 +69,28 @@ export function LibraryView({
   return (
     <>
       <Toolbar
-        title="Question bank"
-        subtitle={`${filtered.length} sample entries`}
+        title={t("Question bank")}
+        subtitle={t("{0} sample entries", filtered.length)}
       >
         <label className="search-box">
           <Search size={14} />
           <input
             value={query}
             onChange={event => setQuery(event.target.value)}
-            placeholder="Search"
-            aria-label="Search question number, source or topic"
+            placeholder={t("Search")}
+            aria-label={t("Search question number, source or topic")}
           />
         </label>
         <label className="filter-select">
           <select
             value={filter}
             onChange={event => setFilter(event.target.value)}
-            aria-label="Topic"
+            aria-label={t("Topic")}
           >
-            <option>All modules</option>
-            <option>Sequences</option>
-            <option>Counting</option>
-            <option>Geometry</option>
+            <option value="All modules">{t("All modules")}</option>
+            <option value="Sequences">{t("Sequences")}</option>
+            <option value="Counting">{t("Counting")}</option>
+            <option value="Geometry">{t("Geometry")}</option>
           </select>
         </label>
         {importActions}
@@ -97,41 +98,42 @@ export function LibraryView({
       <div className="view-shell">
         <div className="group">
           <div className="table-head">
-            <span>Question</span>
-            <span>Tags</span>
-            <span>Difficulty</span>
+            <span>{t("Question")}</span>
+            <span>{t("Tags")}</span>
+            <span>{t("Difficulty")}</span>
             <span />
           </div>
           {filtered.map(task => (
             <article className="library-row" key={task.id}>
               <div>
-                <h4>{task.title}</h4>
+                <h4>{t(task.title)}</h4>
                 <small>
-                  {task.source} · {task.number}
+                  {t(task.source)} · {translateMessage(task.number)}
                 </small>
               </div>
               <div>
                 {task.tags.map(tag => (
                   <span className="tag" key={tag}>
-                    {tag}
+                    {t(tag)}
                   </span>
                 ))}
               </div>
-              <span className="difficulty-dot">{task.difficulty}</span>
+              <span className="difficulty-dot">{t(task.difficulty)}</span>
               <div className="library-actions">
                 <button
                   className="row-action"
                   onClick={() => openTraining(task.id)}
                 >
-                  Train <ChevronRight size={14} />
+                  {t("Train")} <ChevronRight size={14} />
                 </button>
               </div>
             </article>
           ))}
         </div>
         <p className="archive-footnote">
-          Sample questions only show the training interface. Imported questions
-          link back to their original file and page.
+          {t(
+            "Sample questions only show the training interface. Imported questions link back to their original file and page."
+          )}
         </p>
       </div>
     </>
@@ -149,10 +151,10 @@ function ImportLedger({
   return (
     <section className="import-ledger">
       <SectionTitle
-        title="Archived documents"
+        title={t("Archived documents")}
         action={
           <button className="text-action" onClick={openReview}>
-            Open the review workbench
+            {t("Open the review workbench")}
           </button>
         }
       />
@@ -164,13 +166,13 @@ function ImportLedger({
               <strong>{job.originalName}</strong>
               <small>
                 {job.kind === "paper_response"
-                  ? "Paper answer"
-                  : "Question document"}{" "}
+                  ? t("Paper answer")
+                  : t("Question document")}{" "}
                 · {formatDateTime(job.createdAt)}
               </small>
             </div>
             {job.status === "needs_review" && (
-              <span className="row-meta">Awaiting review</span>
+              <span className="row-meta">{t("Awaiting review")}</span>
             )}
           </article>
         ))}

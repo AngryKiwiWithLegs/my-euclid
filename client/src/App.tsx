@@ -5,6 +5,7 @@ import { useHashLocation } from "wouter/use-hash-location";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ToastHost } from "./components/ToastHost";
 import { SettingsWindow } from "./components/SettingsWindow";
+import { useLanguage } from "./lib/i18n";
 import Home from "./pages/Home";
 
 function AppRoutes() {
@@ -18,6 +19,7 @@ function AppRoutes() {
 }
 
 export default function App() {
+  useLanguage();
   const isDesktop = typeof window !== "undefined" && Boolean(window.myEuclid);
   const isSettings =
     new URLSearchParams(window.location.search).get("window") === "settings";

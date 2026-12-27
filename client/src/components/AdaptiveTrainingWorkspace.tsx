@@ -1,4 +1,5 @@
 /** Euclid Archive: adaptive training uses only confirmed scores; with no evidence it clearly shows a neutral prior instead of faking an ability conclusion. */
+import { t, translateMessage } from "@/lib/i18n";
 import {
   ArrowRight,
   BrainCircuit,
@@ -9,7 +10,7 @@ import {
   Target,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { api, isDesktop } from "@/lib/api";
+import { api, isDesktop, toUserMessage } from "@/lib/api";
 import "./AdaptiveTrainingWorkspace.css";
 import { useNotify } from "@/lib/toast";
 import { Toolbar } from "./Toolbar";
@@ -54,9 +55,10 @@ export function AdaptiveTrainingWorkspace({
       setQuestions(nextQuestions);
     } catch (error) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "Unable to read the local adaptive training archive."
+        toUserMessage(
+          error,
+          t("Unable to read the local adaptive training archive.")
+        )
       );
     }
   };
@@ -82,13 +84,9 @@ export function AdaptiveTrainingWorkspace({
       setNodeName("");
       setNodeDescription("");
       await refresh();
-      notify("Knowledge node written to the local dependency graph.");
+      notify(t("Knowledge node written to the local dependency graph."));
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to save the knowledge node."
-      );
+      notify(toUserMessage(error, t("Failed to save the knowledge node.")));
     } finally {
       setBusy(false);
     }
@@ -104,13 +102,13 @@ export function AdaptiveTrainingWorkspace({
       });
       await refresh();
       notify(
-        "Knowledge dependency saved: prerequisite nodes will appear first in recommendations."
+        t(
+          "Knowledge dependency saved: prerequisite nodes will appear first in recommendations."
+        )
       );
     } catch (error) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to save the knowledge dependency."
+        toUserMessage(error, t("Failed to save the knowledge dependency."))
       );
     } finally {
       setBusy(false);
@@ -129,13 +127,9 @@ export function AdaptiveTrainingWorkspace({
         nodeIds,
       });
       await refresh();
-      notify("Question IRT parameters and knowledge mapping saved.");
+      notify(t("Question IRT parameters and knowledge mapping saved."));
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to save IRT parameters."
-      );
+      notify(toUserMessage(error, t("Failed to save IRT parameters.")));
     } finally {
       setBusy(false);
     }
@@ -143,15 +137,17 @@ export function AdaptiveTrainingWorkspace({
   if (!isDesktop)
     return (
       <>
-        <Toolbar title="Training sessions">{modeSwitch}</Toolbar>
+        <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
         <div className="view-shell">
           <div className="review-empty">
             <BrainCircuit size={32} />
-            <h3>The browser preview doesn't compute personal ability.</h3>
+            <h3>
+              {t("The browser preview doesn't compute personal ability.")}
+            </h3>
             <p>
-              The knowledge graph, IRT parameters and ability snapshots are
-              computed only in the desktop app's local SQLite ; the browser
-              never reads training evidence.
+              {t(
+                "The knowledge graph, IRT parameters and ability snapshots are computed only in the desktop app's local SQLite; the browser never reads training evidence."
+              )}
             </p>
           </div>
         </div>
@@ -159,17 +155,21 @@ export function AdaptiveTrainingWorkspace({
     );
   return (
     <>
-      <Toolbar title="Training sessions">{modeSwitch}</Toolbar>
+      <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
       <div className="view-shell adaptive-view">
         <div className="adaptive-notice">
           <Target size={18} />
-          <p>{profile?.notice ?? "Reading local ability evidence…"}</p>
+          <p>
+            {translateMessage(
+              profile?.notice ?? "Reading local ability evidence…"
+            )}
+          </p>
         </div>
         <div className="adaptive-grid">
           <section className="adaptive-card graph-card">
             <div className="adaptive-card-head">
               <div>
-                <h4>Knowledge dependency graph</h4>
+                <h4>{t("Knowledge dependency graph")}</h4>
               </div>
               <GitBranch size={18} />
             </div>
@@ -182,23 +182,28 @@ export function AdaptiveTrainingWorkspace({
                       <div>
                         <strong>{node.name}</strong>
                         <small>
-                          {node.description || "No node description"}
+                          {node.description || t("No node description")}
                         </small>
                       </div>
                       <span
                         className={ability?.evidenceCount ? "is-evidenced" : ""}
                       >
                         {ability?.evidenceCount
-                          ? `θ ${ability.theta.toFixed(2)} · ${ability.evidenceCount} pieces of evidence`
-                          : "Neutral prior"}
+                          ? t(
+                              "θ {0} · {1} pieces of evidence",
+                              ability.theta.toFixed(2),
+                              ability.evidenceCount
+                            )
+                          : t("Neutral prior")}
                       </span>
                     </article>
                   );
                 })
               ) : (
                 <p className="adaptive-empty">
-                  Start by creating knowledge nodes, such as “recurrence
-                  relations”, “invariants” and “mathematical induction”.
+                  {t(
+                    "Start by creating knowledge nodes, such as “recurrence relations”, “invariants” and “mathematical induction”."
+                  )}
                 </p>
               )}
             </div>
@@ -209,21 +214,21 @@ export function AdaptiveTrainingWorkspace({
                     <span>
                       {profile.nodes.find(
                         node => node.id === edge.prerequisiteNodeId
-                      )?.name ?? "Unknown node"}
+                      )?.name ?? t("Unknown node")}
                     </span>
                     <ArrowRight size={14} />
                     <strong>
                       {profile.nodes.find(
                         node => node.id === edge.dependentNodeId
-                      )?.name ?? "Unknown node"}
+                      )?.name ?? t("Unknown node")}
                     </strong>
                   </div>
                 ))
               ) : (
                 <small>
-                  No dependencies configured yet. Dependencies are used to
-                  recommend upstream remedial questions before a weakness
-                  appears.
+                  {t(
+                    "No dependencies configured yet. Dependencies are used to recommend upstream remedial questions before a weakness appears."
+                  )}
                 </small>
               )}
             </div>
@@ -231,19 +236,19 @@ export function AdaptiveTrainingWorkspace({
               <input
                 value={nodeName}
                 onChange={event => setNodeName(event.target.value)}
-                placeholder="New knowledge node name"
+                placeholder={t("New knowledge node name")}
               />
               <input
                 value={nodeDescription}
                 onChange={event => setNodeDescription(event.target.value)}
-                placeholder="Node description (optional)"
+                placeholder={t("Node description (optional)")}
               />
               <button
                 className="secondary-button"
                 disabled={busy || !nodeName.trim()}
                 onClick={() => void addNode()}
               >
-                <CirclePlus size={14} /> Add node
+                <CirclePlus size={14} /> {t("Add node")}
               </button>
             </div>
             {(profile?.nodes.length ?? 0) >= 2 && (
@@ -274,7 +279,7 @@ export function AdaptiveTrainingWorkspace({
                   disabled={busy || edgeFrom === edgeTo}
                   onClick={() => void addEdge()}
                 >
-                  Create dependency
+                  {t("Create dependency")}
                 </button>
               </div>
             )}
@@ -282,32 +287,33 @@ export function AdaptiveTrainingWorkspace({
           <section className="adaptive-card parameter-card">
             <div className="adaptive-card-head">
               <div>
-                <h4>Question item parameters</h4>
+                <h4>{t("Question item parameters")}</h4>
               </div>
               <SlidersHorizontal size={18} />
             </div>
             <p className="adaptive-copy">
-              Link published questions to knowledge nodes. When not set by hand,
-              the system only generates heuristic initial values from the
-              question bank difficulty, clearly marked in the interface.
+              {t(
+                "Link published questions to knowledge nodes. When not set by hand, the system only generates heuristic initial values from the question bank difficulty, clearly marked in the interface."
+              )}
             </p>
             <label>
-              Question
+              {t("Question")}
               <select
                 value={questionId}
                 onChange={event => setQuestionId(event.target.value)}
               >
-                <option value="">Choose a published question</option>
+                <option value="">{t("Choose a published question")}</option>
                 {questions.map(question => (
                   <option key={question.id} value={question.id}>
-                    {question.sourceName} · {question.label} · {question.title}
+                    {question.sourceName} · {question.label} ·{" "}
+                    {translateMessage(question.title)}
                   </option>
                 ))}
               </select>
             </label>
             <div className="parameter-inputs">
               <label>
-                Difficulty b
+                {t("Difficulty b")}
                 <input
                   type="number"
                   min="-4"
@@ -318,7 +324,7 @@ export function AdaptiveTrainingWorkspace({
                 />
               </label>
               <label>
-                Discrimination a
+                {t("Discrimination a")}
                 <input
                   type="number"
                   min="0.1"
@@ -331,7 +337,7 @@ export function AdaptiveTrainingWorkspace({
                 />
               </label>
               <label>
-                Guessing c
+                {t("Guessing c")}
                 <input
                   type="number"
                   min="0"
@@ -343,7 +349,7 @@ export function AdaptiveTrainingWorkspace({
               </label>
             </div>
             <div className="mapping-list">
-              <strong>Knowledge mapping (at least one)</strong>
+              <strong>{t("Knowledge mapping (at least one)")}</strong>
               {profile?.nodes.map(node => (
                 <label key={node.id}>
                   <input
@@ -366,14 +372,14 @@ export function AdaptiveTrainingWorkspace({
               disabled={busy || !questionId || !nodeIds.length}
               onClick={() => void saveParameter()}
             >
-              Save IRT parameters and mapping
+              {t("Save IRT parameters and mapping")}
             </button>
           </section>
         </div>
         <section className="adaptive-card recommendation-card">
           <div className="adaptive-card-head">
             <div>
-              <h4>Targeted drill suggestions</h4>
+              <h4>{t("Targeted drill suggestions")}</h4>
             </div>
             <BrainCircuit size={18} />
           </div>
@@ -384,24 +390,26 @@ export function AdaptiveTrainingWorkspace({
                   <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
                     <p>
-                      {reasonText[item.reason]} · {item.targetNodeName}
+                      {t(reasonText[item.reason])} · {item.targetNodeName}
                     </p>
                     <h5>
                       {item.question.sourceName} · {item.question.label} ·{" "}
-                      {item.question.title}
+                      {translateMessage(item.question.title)}
                     </h5>
                     <small>
-                      Predicted accuracy{" "}
-                      {Math.round(item.predictedProbability * 100)}% ·{" "}
-                      {item.question.primaryTopic} · Difficulty{" "}
-                      {item.question.difficulty ?? "—"}/5
+                      {t(
+                        "Predicted accuracy {0}% · {1} · Difficulty {2}/5",
+                        Math.round(item.predictedProbability * 100),
+                        t(item.question.primaryTopic),
+                        item.question.difficulty ?? "—"
+                      )}
                     </small>
                   </div>
                   <button
                     className="row-action"
                     onClick={() => openQuestion(item.question.id)}
                   >
-                    Train <ChevronRight size={15} />
+                    {t("Train")} <ChevronRight size={15} />
                   </button>
                 </article>
               ))}
@@ -410,10 +418,9 @@ export function AdaptiveTrainingWorkspace({
             <div className="adaptive-empty">
               <Target size={24} />
               <p>
-                Once knowledge nodes, question mappings and at least one
-                confirmed score exist, explainable recommendations appear here
-                in the order “shore up prerequisites — consolidate current —
-                stretch to harder”.
+                {t(
+                  "Once knowledge nodes, question mappings and at least one confirmed score exist, explainable recommendations appear here in the order “shore up prerequisites — consolidate current — stretch to harder”."
+                )}
               </p>
             </div>
           )}

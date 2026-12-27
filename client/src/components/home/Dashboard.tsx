@@ -1,4 +1,5 @@
 /** Home dashboard: import entry point and training queue (the desktop app shows real questions from the bank ordered by priority; the browser preview falls back to sample data). */
+import { t, translateMessage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { Camera, ChevronRight, FilePlus2, PenLine } from "lucide-react";
 import { api, isDesktop } from "@/lib/api";
@@ -79,7 +80,7 @@ export function Dashboard({
     ? queue!
     : demoTasks.map(task => ({
         id: task.id,
-        source: `${task.source} · ${task.number}`,
+        source: `${t(task.source)} · ${translateMessage(task.number)}`,
         title: task.title,
         tags: task.tags,
         difficulty: task.difficulty,
@@ -87,20 +88,20 @@ export function Dashboard({
       }));
   return (
     <>
-      <Toolbar title="Workbench">
+      <Toolbar title={t("Workbench")}>
         <button
           className="icon-button"
           onClick={() => openImport("source")}
-          title="Import documents"
-          aria-label="Import documents"
+          title={t("Import documents")}
+          aria-label={t("Import documents")}
         >
           <FilePlus2 size={17} />
         </button>
         <button
           className="icon-button"
           onClick={() => openImport("paper")}
-          title="Upload paper answers"
-          aria-label="Upload paper answers"
+          title={t("Upload paper answers")}
+          aria-label={t("Upload paper answers")}
         >
           <Camera size={17} />
         </button>
@@ -108,22 +109,22 @@ export function Dashboard({
       <div className="view-shell">
         <section
           className="group metric-strip view-section"
-          aria-label="Training overview"
+          aria-label={t("Training overview")}
         >
           <Metric
             number={String(importedCount)}
-            label="Archived documents"
-            note="Papers and documents saved on this Mac"
+            label={t("Archived documents")}
+            note={t("Papers and documents saved on this Mac")}
           />
           <Metric
             number={String(answeredCount)}
-            label="Questions answered"
-            note="With at least one submitted answer"
+            label={t("Questions answered")}
+            note={t("With at least one submitted answer")}
           />
           <Metric
             number={String(dashboard?.confirmedCount ?? 0)}
-            label="Scores confirmed"
-            note="Only confirmed scores enter reports"
+            label={t("Scores confirmed")}
+            note={t("Only confirmed scores enter reports")}
           />
           <Metric
             number={
@@ -131,35 +132,35 @@ export function Dashboard({
                 ? "—"
                 : `${Math.round(dashboard.weightedScoreRate * 100)}%`
             }
-            label="Average score"
-            note="Weighted by the marks of each question"
+            label={t("Average score")}
+            note={t("Weighted by the marks of each question")}
           />
         </section>
         <OfficialPapers openMockExam={openMockExam} onImported={onImported} />
         <section className="view-section">
-          <SectionTitle title="Add your own" />
+          <SectionTitle title={t("Add your own")} />
           <div className="group">
             <button className="list-row" onClick={() => openImport("source")}>
               <FilePlus2 size={17} />
               <span>
-                <strong>Import documents</strong>
-                <small>PDF, images or text from any other source</small>
+                <strong>{t("Import documents")}</strong>
+                <small>{t("PDF, images or text from any other source")}</small>
               </span>
               <ChevronRight size={15} />
             </button>
             <button className="list-row" onClick={() => openImport("paper")}>
               <Camera size={17} />
               <span>
-                <strong>Upload paper answers</strong>
-                <small>Scans, photos or full papers</small>
+                <strong>{t("Upload paper answers")}</strong>
+                <small>{t("Scans, photos or full papers")}</small>
               </span>
               <ChevronRight size={15} />
             </button>
             <button className="list-row" onClick={() => openImport("answer")}>
               <PenLine size={17} />
               <span>
-                <strong>New online answer</strong>
-                <small>Typed LaTeX, handwriting or a drawing</small>
+                <strong>{t("New online answer")}</strong>
+                <small>{t("Typed LaTeX, handwriting or a drawing")}</small>
               </span>
               <ChevronRight size={15} />
             </button>
@@ -167,12 +168,12 @@ export function Dashboard({
         </section>
         <section className="view-section">
           <SectionTitle
-            title="Training queue"
+            title={t("Training queue")}
             action={
               <span className="subtle-caption">
                 {isRealQueue
-                  ? "Top 5 by training priority"
-                  : "Sample questions, not counted in your data"}
+                  ? t("Top 5 by training priority")
+                  : t("Sample questions, not counted in your data")}
               </span>
             }
           />
@@ -180,24 +181,24 @@ export function Dashboard({
             {rows.map(task => (
               <article key={task.id} className="list-row">
                 <div>
-                  <strong>{task.title}</strong>
+                  <strong>{translateMessage(task.title)}</strong>
                   <small>{task.source}</small>
                 </div>
                 <div>
                   {task.tags.map(tag => (
                     <span className="tag" key={tag}>
-                      {tag}
+                      {t(tag)}
                     </span>
                   ))}
                 </div>
                 <span className="row-meta">
-                  {task.difficulty} · {task.points}
+                  {t(task.difficulty)} · {translateMessage(task.points)}
                 </span>
                 <button
                   className="secondary-button"
                   onClick={() => openTraining(task.id)}
                 >
-                  Start training
+                  {t("Start training")}
                 </button>
               </article>
             ))}

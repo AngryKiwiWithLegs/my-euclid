@@ -1,4 +1,5 @@
 /** Official Euclid papers: pick a year, and its ten questions, diagrams and solutions go straight into the local bank. */
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import { SectionTitle } from "@/components/home/shared";
 import { api, isDesktop, runAction, toUserMessage } from "@/lib/api";
@@ -24,7 +25,7 @@ export function OfficialPapers({
       .officialPapers.list()
       .then(setPapers)
       .catch(error =>
-        notify(toUserMessage(error, "Failed to read the official papers"))
+        notify(toUserMessage(error, t("Failed to read the official papers")))
       );
   }, [notify]);
   if (!isDesktop) return null;
@@ -33,12 +34,17 @@ export function OfficialPapers({
     runAction({
       setBusy: busy => setBusyYear(busy ? year : null),
       notify,
-      fallbackError: "Failed to add the official paper",
+      fallbackError: t("Failed to add the official paper"),
       work: async () => {
         try {
           const paper = await api().officialPapers.download(year);
           notify(
-            `${year} Euclid added: ${paper.questionIds.length} questions${paper.hasSolutions ? " with official solutions" : ""}.`
+            t(
+              "{0} Euclid added: {1} questions{2}.",
+              year,
+              paper.questionIds.length,
+              paper.hasSolutions ? t(" with official solutions") : ""
+            )
           );
         } finally {
           // The questions may be in the bank even when the solutions failed to download
@@ -51,7 +57,7 @@ export function OfficialPapers({
     runAction({
       setBusy: busy => setBusyYear(busy ? paper.year : null),
       notify,
-      fallbackError: "Failed to create the mock exam.",
+      fallbackError: t("Failed to create the mock exam."),
       work: async () => {
         const exam = await api().mockExam.create({
           title: `${paper.year} Euclid Contest`,
@@ -65,7 +71,7 @@ export function OfficialPapers({
 
   return (
     <section className="view-section">
-      <SectionTitle title="Past Euclid contests" />
+      <SectionTitle title={t("Past Euclid contests")} />
       <div className="official-papers-grid">
         {papers.map(paper => {
           const imported = paper.questionIds.length > 0;
@@ -77,10 +83,10 @@ export function OfficialPapers({
                 <strong>{paper.year}</strong>
                 <small>
                   {imported
-                    ? "In the bank"
+                    ? t("In the bank")
                     : paper.solutionsPublished
-                      ? "With solutions"
-                      : "Questions only"}
+                      ? t("With solutions")
+                      : t("Questions only")}
                 </small>
               </div>
               {imported && !missingSolutions ? (
@@ -89,7 +95,7 @@ export function OfficialPapers({
                   disabled={busyYear !== null}
                   onClick={() => void takeExam(paper)}
                 >
-                  Take the exam
+                  {t("Take the exam")}
                 </button>
               ) : (
                 <button
@@ -98,10 +104,10 @@ export function OfficialPapers({
                   onClick={() => void download(paper.year)}
                 >
                   {busyYear === paper.year
-                    ? "Adding…"
+                    ? t("Adding…")
                     : missingSolutions
-                      ? "Get solutions"
-                      : "Add paper"}
+                      ? t("Get solutions")
+                      : t("Add paper")}
                 </button>
               )}
             </article>
@@ -109,20 +115,22 @@ export function OfficialPapers({
         })}
       </div>
       <p className="official-papers-source">
-        © University of Waterloo, Centre for Education in Mathematics and
-        Computing (CEMC), under{" "}
+        {t(
+          "© University of Waterloo, Centre for Education in Mathematics and Computing (CEMC), under"
+        )}{" "}
         <button className="link-button" onClick={() => openLink(LICENSE_URL)}>
           CC BY-NC 4.0
         </button>
-        . Papers are downloaded from the CEMC website only when you add them.
-        Other years are available as PDF from{" "}
+        {t(
+          ". Papers are downloaded from the CEMC website only when you add them. Other years are available as PDF from"
+        )}{" "}
         <button
           className="link-button"
           onClick={() => openLink(PAST_CONTESTS_URL)}
         >
-          the CEMC past contests page
+          {t("the CEMC past contests page")}
         </button>
-        ; download one and use Import documents.
+        {t("; download one and use Import documents.")}
       </p>
     </section>
   );
