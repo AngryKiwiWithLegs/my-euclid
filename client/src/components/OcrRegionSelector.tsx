@@ -2,6 +2,7 @@
  * Euclid Archive: page-level visual review component.
  * Keeps the original visible and selection borders restrained, and lets OCR text be adopted only by explicit human action.
  */
+import { t, translateMessage } from "@/lib/i18n";
 import {
   MousePointer2,
   RotateCcw,
@@ -71,16 +72,19 @@ export function OcrRegionSelector({
   };
   if (!preview)
     return (
-      <div className="page-preview-loading">Generating local page image…</div>
+      <div className="page-preview-loading">
+        {t("Generating local page image…")}
+      </div>
     );
   if (!preview.available || !preview.dataUrl)
     return (
       <div className="page-preview-unavailable">
         <TextCursorInput size={20} />
         <span>
-          <strong>This page can't be previewed visually</strong>
+          <strong>{t("This page can't be previewed visually")}</strong>
           <small>
-            {preview.reason ?? "The page image isn't available yet."}
+            {(preview.reason && translateMessage(preview.reason)) ??
+              t("The page image isn't available yet.")}
           </small>
         </span>
       </div>
@@ -89,15 +93,15 @@ export function OcrRegionSelector({
     <div className="ocr-region-selector">
       <div className="ocr-region-toolbar">
         <span>
-          <MousePointer2 size={14} /> Drag on the page to select the area to
-          recognize again
+          <MousePointer2 size={14} />{" "}
+          {t("Drag on the page to select the area to recognize again")}
         </span>
         <button
           type="button"
           onClick={() => setSelection(null)}
           disabled={!selection || isBusy}
         >
-          <RotateCcw size={13} /> Reset selection
+          <RotateCcw size={13} /> {t("Reset selection")}
         </button>
       </div>
       <div
@@ -115,7 +119,7 @@ export function OcrRegionSelector({
       >
         <img
           src={preview.dataUrl}
-          alt={`Local preview of page ${preview.pageNumber}`}
+          alt={t("Local preview of page {0}", preview.pageNumber)}
           draggable={false}
         />
         {regions.map((region, index) => (
@@ -128,7 +132,7 @@ export function OcrRegionSelector({
               width: `${region.rect.width * 100}%`,
               height: `${region.rect.height * 100}%`,
             }}
-            aria-label={`Recognized area ${index + 1}`}
+            aria-label={t("Recognized area {0}", index + 1)}
           >
             <i>{index + 1}</i>
           </span>
@@ -148,8 +152,12 @@ export function OcrRegionSelector({
       <div className="ocr-region-actions">
         <small>
           {selection
-            ? `Selected ${(selection.width * 100).toFixed(0)}% × ${(selection.height * 100).toFixed(0)}% of the original page`
-            : "No area selected yet"}
+            ? t(
+                "Selected {0}% × {1}% of the original page",
+                (selection.width * 100).toFixed(0),
+                (selection.height * 100).toFixed(0)
+              )
+            : t("No area selected yet")}
         </small>
         <button
           type="button"
@@ -158,26 +166,28 @@ export function OcrRegionSelector({
           onClick={() => selection && void onRecognize(selection)}
         >
           <ScanLine size={14} />{" "}
-          {isBusy ? "Recognizing locally…" : "Recognize selected area"}
+          {isBusy ? t("Recognizing locally…") : t("Recognize selected area")}
         </button>
       </div>
       {regions.length > 0 && (
         <div className="ocr-region-history">
-          <p className="eyebrow">REGION OCR HISTORY · {regions.length}</p>
+          <p className="section-label">
+            {t("Recognized areas · {0}", regions.length)}
+          </p>{" "}
           {regions.slice(0, 4).map((region, index) => (
             <article key={region.id}>
               <span>{String(index + 1).padStart(2, "0")}</span>
               <p>
                 {region.ocrStatus === "failed"
-                  ? "This local recognition didn't finish."
-                  : region.ocrText || "No editable text extracted."}
+                  ? t("This local recognition didn't finish.")
+                  : region.ocrText || t("No editable text extracted.")}
               </p>
               <button
                 type="button"
                 onClick={() => onUseText(region.ocrText)}
                 disabled={!region.ocrText}
               >
-                <TextCursorInput size={13} /> Use text
+                <TextCursorInput size={13} /> {t("Use text")}
               </button>
             </article>
           ))}

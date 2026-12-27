@@ -1,22 +1,23 @@
 /** Euclid Archive: full mock exams use immutable snapshots of published questions, and create a unified answer session for each question. */
+import { getLocale, t, translateMessage } from "@/lib/i18n";
 import { useEffect, useState } from "react";
 import {
   CheckCircle2,
+  ChevronRight,
+  CircleDashed,
   Clock3,
   FileCheck2,
-  Play,
-  Plus,
-  Send,
-  Sparkles,
   TimerReset,
 } from "lucide-react";
-import { api, isDesktop, runAction } from "@/lib/api";
+import { api, isDesktop, runAction, toUserMessage } from "@/lib/api";
 import { MOCK_EXAM } from "@/lib/constants";
 import { MathText } from "@/components/MathText";
 import { OfficialSolution } from "@/components/OfficialSolution";
-import { mockExamStatusName } from "@/lib/ui";
+import { SectionTitle } from "@/components/home/shared";
+import { formatDateTime, mockExamStatusName } from "@/lib/ui";
 import "./MockExamWorkspace.css";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { Toolbar } from "@/components/Toolbar";
 import { useNotify } from "@/lib/toast";
 
 const formatRemaining = (seconds: number) =>
@@ -38,11 +39,12 @@ function MockClock({ exam }: { exam: MyEuclidMockExam }) {
           Math.floor((now - new Date(exam.startedAt).getTime()) / 1000)
       );
   return (
-    <div className={`mock-clock ${remaining === 0 ? "is-expired" : ""}`}>
-      <Clock3 size={18} />
-      <strong>{formatRemaining(remaining)}</strong>
-      <span>Time remaining</span>
-    </div>
+    <span
+      className={`toolbar-clock ${remaining === 0 ? "is-expired" : ""}`}
+      title={t("Time remaining")}
+    >
+      <Clock3 size={14} /> {formatRemaining(remaining)}
+    </span>
   );
 }
 
@@ -62,7 +64,7 @@ function MockExamAnswer({
     runAction({
       setBusy,
       notify,
-      fallbackError: "Failed to save the mock exam answer.",
+      fallbackError: t("Failed to save the mock exam answer."),
       work: async () => {
         await api().practice.saveResponse({
           sessionId: item.sessionId,
@@ -75,15 +77,18 @@ function MockExamAnswer({
         await onSaved();
         notify(
           status === "submitted"
-            ? `Answer to question ${item.ordinal} submitted to the mock exam archive.`
-            : `Draft for question ${item.ordinal} saved.`
+            ? t(
+                "Answer to question {0} submitted to the mock exam archive.",
+                item.ordinal
+              )
+            : t("Draft for question {0} saved.", item.ordinal)
         );
       },
     });
   return (
     <section className="mock-answer">
       <label>
-        <span>Answer to question {item.ordinal}</span>
+        <span>{t("Your answer")}</span>
         <textarea
           value={answer}
           onChange={event => setAnswer(event.target.value)}
@@ -95,31 +100,33 @@ function MockExamAnswer({
             if (!staysHere && answer.trim() && answer !== item.latestAnswer)
               void save("draft");
           }}
-          placeholder="Work through this question here; saving a draft doesn't hand in the exam early."
+          placeholder={t(
+            "Work through this question here; saving a draft doesn't hand in the exam early."
+          )}
           disabled={exam.status === "submitted"}
         />
       </label>
       <div>
         <small>
           {item.submittedResponseCount
-            ? "This question has a submitted version"
+            ? t("This question has a submitted version")
             : item.responseCount
-              ? "This question has a draft version"
-              : "No answer saved for this question yet"}
+              ? t("This question has a draft version")
+              : t("No answer saved for this question yet")}
         </small>
         <button
           className="secondary-button"
           disabled={busy || exam.status === "submitted"}
           onClick={() => void save("draft")}
         >
-          Save draft
+          {t("Save draft")}
         </button>
         <button
           className="primary-button"
           disabled={busy || exam.status === "submitted"}
           onClick={() => void save("submitted")}
         >
-          Submit this question
+          {t("Submit this question")}
         </button>
       </div>
     </section>
@@ -128,10 +135,10 @@ function MockExamAnswer({
 
 export function MockExamWorkspace({
   initialExamId,
-  backToSingle,
+  modeSwitch,
 }: {
   initialExamId?: string;
-  backToSingle: () => void;
+  modeSwitch: React.ReactNode;
 }) {
   const notify = useNotify();
   const [questions, setQuestions] = useState<MyEuclidQuestionBankQuestion[]>(
@@ -141,8 +148,8 @@ export function MockExamWorkspace({
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [exam, setExam] = useState<MyEuclidMockExam | null>(null);
   const [activeItem, setActiveItem] = useState(0);
-  const [title, setTitle] = useState(
-    () => `Euclid full mock exam · ${new Date().toLocaleDateString("en-CA")}`
+  const [title, setTitle] = useState(() =>
+    t("Euclid full mock exam · {0}", new Date().toLocaleDateString(getLocale()))
   );
   const [busy, setBusy] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -164,7 +171,10 @@ export function MockExamWorkspace({
   useEffect(() => {
     refresh().catch(error =>
       notify(
-        `Failed to read the mock exam archive: ${error instanceof Error ? error.message : "Unknown error"}`
+        t(
+          "Failed to read the mock exam archive: {0}",
+          toUserMessage(error, t("Unknown error"))
+        )
       )
     );
   }, []);
@@ -182,10 +192,12 @@ export function MockExamWorkspace({
     runAction({
       setBusy: setComposing,
       notify,
-      fallbackError: "AI exam assembly failed.",
+      fallbackError: t("AI exam assembly failed."),
       work: async () => {
         notify(
-          "AI assembling the exam: choosing questions to match the real Euclid paper structure (10 questions, increasing difficulty, multi-module coverage)…"
+          t(
+            "AI assembling the exam: choosing questions to match the real Euclid paper structure (10 questions, increasing difficulty, multi-module coverage)…"
+          )
         );
         const result = await api().ai.composeMockExam({ title });
         setExam(result.exam);
@@ -193,8 +205,15 @@ export function MockExamWorkspace({
         setActiveItem(0);
         notify(
           result.rationale
-            ? `AI exam assembly done (${result.providerLabel}): ${result.rationale}`
-            : `AI exam assembly done (${result.providerLabel}): created a 10-question mock exam balanced by module and difficulty.`
+            ? t(
+                "AI exam assembly done ({0}): {1}",
+                result.providerLabel,
+                result.rationale
+              )
+            : t(
+                "AI exam assembly done ({0}): created a 10-question mock exam balanced by module and difficulty.",
+                result.providerLabel
+              )
         );
       },
     });
@@ -202,7 +221,7 @@ export function MockExamWorkspace({
     runAction({
       setBusy,
       notify,
-      fallbackError: "Failed to create the mock exam.",
+      fallbackError: t("Failed to create the mock exam."),
       work: async () => {
         const next = await api().mockExam.create({
           title,
@@ -213,7 +232,10 @@ export function MockExamWorkspace({
         setExams(current => [next, ...current]);
         setActiveItem(0);
         notify(
-          `Full mock exam created: ${MOCK_EXAM.questionCount} questions, 150 minutes, with the questions written to an immutable snapshot.`
+          t(
+            "Full mock exam created: {0} questions, 150 minutes, with the questions written to an immutable snapshot.",
+            MOCK_EXAM.questionCount
+          )
         );
       },
     });
@@ -221,13 +243,15 @@ export function MockExamWorkspace({
     runAction({
       setBusy,
       notify,
-      fallbackError: "The mock exam couldn't start.",
+      fallbackError: t("The mock exam couldn't start."),
       work: async () => {
         if (!exam) return;
         const next = await api().mockExam.start(exam.id);
         setExam(next);
         notify(
-          "Mock exam started. Timing is recorded only locally, and answers are never uploaded automatically."
+          t(
+            "Mock exam started. Timing is recorded only locally, and answers are never uploaded automatically."
+          )
         );
       },
     });
@@ -244,314 +268,300 @@ export function MockExamWorkspace({
       setExam(next);
       await refresh();
       notify(
-        "Mock exam handed in. You can now score and review it in Error evidence and Reports."
+        t(
+          "Mock exam handed in. You can now score and review it in Error evidence and Reports."
+        )
       );
     } catch (error) {
-      notify(
-        error instanceof Error
-          ? error.message
-          : "Failed to hand in the mock exam."
-      );
+      notify(toUserMessage(error, t("Failed to hand in the mock exam.")));
     } finally {
       setBusy(false);
     }
   };
   if (!isDesktop)
     return (
-      <div className="view-shell">
-        <div className="review-empty">
-          <TimerReset size={32} />
-          <h3>The browser preview doesn't create local mock exams.</h3>
-          <p>
-            Use <code>pnpm dev:desktop</code> to create a real local
-            10-question, 150-minute mock exam from published questions.
-          </p>
+      <>
+        <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
+        <div className="view-shell review-empty-shell">
+          <div className="review-empty">
+            <TimerReset size={32} />
+            <h3>{t("The browser preview doesn't create local mock exams.")}</h3>
+            <p>
+              {t("Use")} <code>pnpm dev:desktop</code>{" "}
+              {t(
+                "to create a real local 10-question, 150-minute mock exam from published questions."
+              )}
+            </p>
+          </div>
         </div>
-      </div>
+      </>
     );
   if (exam) {
     const item = exam.items[activeItem] ?? exam.items[0];
     return (
-      <div className="view-shell mock-exam-view">
-        <div className="mock-exam-head">
-          <button className="text-action" onClick={() => setExam(null)}>
-            Back to mock exam list
-          </button>
-          <div>
-            <p className="eyebrow">FULL EUCLID SIMULATION</p>
-            <h3>{exam.title}</h3>
-            <small>
-              {exam.questionCount} questions · {totalPoints || "—"} points total
-              · {mockExamStatusName(exam.status)}
-            </small>
-          </div>
-          <MockClock exam={exam} />
-          {exam.status === "draft" && (
-            <button
-              className="primary-button"
-              onClick={() => void start()}
-              disabled={busy}
-            >
-              <Play size={15} /> Start the 150-minute mock exam
-            </button>
+      <>
+        <Toolbar
+          title={translateMessage(exam.title)}
+          subtitle={t(
+            "{0} questions · {1} points · {2}",
+            exam.questionCount,
+            totalPoints || "—",
+            mockExamStatusName(exam.status)
           )}
+          onBack={() => setExam(null)}
+          backLabel={t("Back to mock exam list")}
+        >
+          <MockClock exam={exam} />
           {exam.status === "active" && (
             <button
               className="primary-button"
               onClick={() => void submit()}
               disabled={busy}
             >
-              <Send size={15} /> Hand in and go to scoring
+              {t("Hand in…")}
             </button>
           )}
-        </div>
-        <div className="mock-exam-layout">
-          <aside className="mock-question-nav">
-            {exam.items.map((item, index) => (
-              <button
-                key={item.id}
-                className={activeItem === index ? "is-selected" : ""}
-                disabled={exam.status === "draft"}
-                onClick={() => setActiveItem(index)}
-              >
-                <strong>{String(item.ordinal).padStart(2, "0")}</strong>
-                <span>
-                  {item.submittedResponseCount ? (
-                    <CheckCircle2 size={14} />
-                  ) : item.responseCount ? (
-                    <FileCheck2 size={14} />
-                  ) : (
-                    "—"
-                  )}
-                </span>
-                {exam.status === "submitted" && (
-                  <small>{item.primaryTopic || "Untagged"}</small>
+        </Toolbar>
+        {exam.status === "draft" ? (
+          <div className="view-shell">
+            <div className="review-empty">
+              <TimerReset size={32} />
+              <h3>{t("Ready when you are")}</h3>
+              <p>
+                {t(
+                  "The questions appear when you start, together with the 150-minute clock."
                 )}
-              </button>
-            ))}
-          </aside>
-          {exam.status === "draft" && (
-            <main className="mock-problem">
-              <h2>Ready when you are</h2>
-              <p className="mock-prompt">
-                The questions appear when you start, together with the clock.
               </p>
-            </main>
-          )}
-          {exam.status !== "draft" && item && (
-            <main className="mock-problem">
-              <div className="mock-problem-meta">
-                <span>{item.label}</span>
-                {exam.status === "submitted" && (
-                  <>
-                    <span>{item.primaryTopic}</span>
+              <button
+                className="primary-button"
+                onClick={() => void start()}
+                disabled={busy}
+              >
+                {t("Start the exam")}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="view-shell mock-exam-layout">
+            <aside className="mock-question-nav" aria-label={t("Questions")}>
+              {exam.items.map((item, index) => (
+                <button
+                  key={item.id}
+                  className={activeItem === index ? "is-selected" : ""}
+                  onClick={() => setActiveItem(index)}
+                >
+                  <span>
+                    {t("Question {0}", item.ordinal)}
+                    {exam.status === "submitted" && (
+                      <small>{t(item.primaryTopic || "Untagged")}</small>
+                    )}
+                  </span>
+                  {item.submittedResponseCount ? (
+                    <CheckCircle2 size={15} aria-label={t("Submitted")} />
+                  ) : item.responseCount ? (
+                    <CircleDashed size={15} aria-label={t("Draft saved")} />
+                  ) : null}
+                </button>
+              ))}
+            </aside>
+            {item && (
+              <main className="mock-problem">
+                <article className="paper">
+                  <div className="paper-label">
+                    <span>{translateMessage(exam.title)}</span>
                     <span>
-                      {item.difficulty
-                        ? `Difficulty ${item.difficulty}/5`
-                        : "Difficulty not set"}
+                      {[
+                        item.maximumPoints &&
+                          t("{0} points", item.maximumPoints),
+                        exam.status === "submitted" &&
+                          item.difficulty &&
+                          t("Difficulty {0}/5", item.difficulty),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
-                  </>
-                )}
-                {item.maximumPoints && <span>{item.maximumPoints} points</span>}
-              </div>
-              <h2>{item.title || item.label}</h2>
-              <MathText text={item.promptText} className="mock-prompt" />
-              <MockExamAnswer
-                key={item.id}
-                exam={exam}
-                item={item}
-                onSaved={refresh}
-              />
-              {exam.status === "submitted" && (
-                <OfficialSolution
-                  text={
-                    questions.find(question => question.id === item.questionId)
-                      ?.referenceSolution ?? ""
-                  }
+                  </div>
+                  <h2>{translateMessage(item.title || item.label)}</h2>
+                  <MathText text={item.promptText} />
+                </article>
+                <MockExamAnswer
+                  key={item.id}
+                  exam={exam}
+                  item={item}
+                  onSaved={refresh}
                 />
-              )}
-            </main>
-          )}
-        </div>
+                {exam.status === "submitted" && (
+                  <OfficialSolution
+                    text={
+                      questions.find(
+                        question => question.id === item.questionId
+                      )?.referenceSolution ?? ""
+                    }
+                  />
+                )}
+              </main>
+            )}
+          </div>
+        )}
         {confirmSubmit && (
           <ConfirmDialog
-            title="Confirm hand-in"
-            message="After handing in, the mock exam is locked as submitted, but existing answer versions are kept."
-            confirmLabel="Hand in and go to scoring"
+            title={t("Hand in this exam?")}
+            message={t(
+              "You can’t change your answers after this. Every saved version is kept for scoring."
+            )}
+            confirmLabel={t("Hand in")}
             busy={busy}
             onConfirm={() => void submitConfirmed()}
             onClose={() => setConfirmSubmit(false)}
           />
         )}
-      </div>
+      </>
     );
   }
   return (
-    <div className="view-shell mock-exam-builder">
-      <div className="section-heading">
-        <div>
-          <p className="eyebrow">EUCLID 150-MINUTE SIMULATION</p>
-          <h3>Full mock exam</h3>
-        </div>
-        <button className="text-action" onClick={backToSingle}>
-          Back to single-question training
-        </button>
-      </div>
-      <section className="mock-intro">
-        <TimerReset size={21} />
-        <div>
-          <strong>10 questions · 150 minutes · immutable exam snapshot</strong>
-          <p>
-            Choose exactly 10 questions from the published real question bank.
-            Once created, problem statements, tags and full marks are written to
-            a local snapshot, and later edits to the question bank won't change
-            a mock exam already created.
-          </p>
-        </div>
-      </section>
-      <div className="mock-builder-grid">
-        <section>
-          <div className="mock-builder-head">
-            <div>
-              <p className="eyebrow">QUESTION SELECTION</p>
-              <h4>Choose questions</h4>
-            </div>
-            <strong>
-              {selectedIds.length} / {MOCK_EXAM.questionCount}
-            </strong>
-          </div>
-          {questions.length ? (
-            <div className="mock-question-picker">
-              {questions.map(question => (
-                <label
-                  key={question.id}
-                  className={
-                    selectedIds.includes(question.id) ? "is-selected" : ""
-                  }
+    <>
+      <Toolbar title={t("Training sessions")}>{modeSwitch}</Toolbar>
+      <div className="view-shell">
+        {exams.length > 0 && (
+          <section className="view-section">
+            <SectionTitle title={t("Your mock exams")} />
+            <div className="group">
+              {exams.map(item => (
+                <button
+                  className="list-row"
+                  key={item.id}
+                  onClick={() => {
+                    setExam(item);
+                    setActiveItem(0);
+                  }}
                 >
-                  <input
-                    type="checkbox"
-                    checked={selectedIds.includes(question.id)}
-                    onChange={() => toggle(question.id)}
-                    disabled={
-                      !selectedIds.includes(question.id) &&
-                      selectedIds.length >= MOCK_EXAM.questionCount
-                    }
-                  />
-                  <div>
-                    <strong>
-                      {question.sourceName} {question.competitionYear} ·{" "}
-                      {question.label}
-                    </strong>
-                    <span>{question.title}</span>
+                  {item.status === "submitted" ? (
+                    <CheckCircle2 size={17} />
+                  ) : (
+                    <TimerReset size={17} />
+                  )}
+                  <span>
+                    <strong>{translateMessage(item.title)}</strong>
                     <small>
-                      {question.primaryTopic} · Difficulty{" "}
-                      {question.difficulty ?? "—"} ·{" "}
-                      {question.maximumPoints ?? "—"} points
+                      {t(
+                        "{0} questions · {1}",
+                        item.questionCount,
+                        mockExamStatusName(item.status)
+                      )}
                     </small>
-                  </div>
-                </label>
+                  </span>
+                  <span className="row-meta">
+                    {formatDateTime(item.submittedAt ?? item.createdAt)}
+                  </span>
+                  <ChevronRight size={15} />
+                </button>
               ))}
             </div>
-          ) : (
-            <div className="review-empty">
-              <FileCheck2 size={24} />
-              <h3>Publish official questions first.</h3>
-              <p>
-                Questions can only be included in a real mock exam after you
-                confirm the split and complete the tags in the review workbench.
-              </p>
-            </div>
-          )}
-        </section>
-        <aside className="mock-create-card">
-          <p className="eyebrow">EXAM ARCHIVE</p>
-          <h4>Create a mock exam paper</h4>
-          <label>
-            Exam title
-            <input
-              value={title}
-              onChange={event => setTitle(event.target.value)}
+          </section>
+        )}
+        <div className="mock-builder-grid">
+          <section>
+            <SectionTitle
+              title={t("New exam from your question bank")}
+              action={
+                <span className="subtle-caption">
+                  {t(
+                    "{0} of {1} chosen",
+                    selectedIds.length,
+                    MOCK_EXAM.questionCount
+                  )}
+                </span>
+              }
             />
-          </label>
-          <dl>
-            <div>
-              <dt>Questions</dt>
-              <dd>10 questions</dd>
-            </div>
-            <div>
-              <dt>Duration</dt>
-              <dd>150 minutes</dd>
-            </div>
-            <div>
-              <dt>Answers</dt>
-              <dd>Local unified answer session</dd>
-            </div>
-          </dl>
-          <button
-            className="primary-button wide-button"
-            disabled={busy || selectedIds.length !== MOCK_EXAM.questionCount}
-            onClick={() => void create()}
-          >
-            <Plus size={15} /> Create full mock exam
-          </button>
-          <button
-            className="secondary-button wide-button ai-compose-button"
-            disabled={composing}
-            onClick={() => void composeWithAi()}
-          >
-            <Sparkles size={15} />{" "}
-            {composing
-              ? "AI assembling the exam…"
-              : "AI smart assembly (auto-pick 10 questions)"}
-          </button>
-          <small>
-            Manual assembly requires choosing exactly 10 questions; AI assembly
-            picks from the question bank automatically, balancing modules and
-            difficulty. If the bank has fewer than 10 questions, first run AI
-            automatic review or generate variant questions.
-          </small>
-        </aside>
-      </div>
-      {exams.length > 0 && (
-        <section className="mock-history">
-          <div className="mock-builder-head">
-            <div>
-              <p className="eyebrow">LOCAL EXAM ARCHIVE</p>
-              <h4>Mock exams created</h4>
-            </div>
-          </div>
-          {exams.map(item => (
-            <button
-              key={item.id}
-              onClick={() => {
-                setExam(item);
-                setActiveItem(0);
-              }}
-            >
-              <span>
-                {item.status === "submitted" ? (
-                  <CheckCircle2 size={16} />
-                ) : (
-                  <TimerReset size={16} />
-                )}
-              </span>
-              <div>
-                <strong>{item.title}</strong>
-                <small>
-                  {item.questionCount} questions ·{" "}
-                  {mockExamStatusName(item.status)}
-                </small>
+            {questions.length ? (
+              <div className="group mock-question-picker">
+                {questions.map(question => (
+                  <label key={question.id} className="list-row">
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.includes(question.id)}
+                      onChange={() => toggle(question.id)}
+                      disabled={
+                        !selectedIds.includes(question.id) &&
+                        selectedIds.length >= MOCK_EXAM.questionCount
+                      }
+                    />
+                    <div>
+                      <strong>
+                        {translateMessage(question.title || question.label)}
+                      </strong>
+                      <small>
+                        {question.sourceName} {question.competitionYear} ·{" "}
+                        {question.label} · {t(question.primaryTopic)}
+                      </small>
+                    </div>
+                    <span className="row-meta">
+                      {t(
+                        "Difficulty {0} · {1} points",
+                        question.difficulty ?? "—",
+                        question.maximumPoints ?? "—"
+                      )}
+                    </span>
+                  </label>
+                ))}
               </div>
-              <em>
-                {item.submittedAt
-                  ? new Date(item.submittedAt).toLocaleString("en-CA")
-                  : new Date(item.createdAt).toLocaleString("en-CA")}
-              </em>
-            </button>
-          ))}
-        </section>
-      )}
-    </div>
+            ) : (
+              <div className="review-empty">
+                <FileCheck2 size={24} />
+                <h3>{t("No questions yet")}</h3>
+                <p>
+                  {t(
+                    "Add an official paper on the Workbench to take it as an exam right away."
+                  )}
+                </p>
+              </div>
+            )}
+          </section>
+          <aside>
+            <SectionTitle title={t("Exam")} />
+            <div className="group mock-create-card">
+              <label>
+                {t("Title")}
+                <input
+                  value={title}
+                  onChange={event => setTitle(event.target.value)}
+                />
+              </label>
+              <dl>
+                <div>
+                  <dt>{t("Questions")}</dt>
+                  <dd>10</dd>
+                </div>
+                <div>
+                  <dt>{t("Time")}</dt>
+                  <dd>{t("150 minutes")}</dd>
+                </div>
+              </dl>
+              <button
+                className="primary-button wide-button"
+                disabled={
+                  busy || selectedIds.length !== MOCK_EXAM.questionCount
+                }
+                onClick={() => void create()}
+              >
+                {t("Create exam")}
+              </button>
+              <button
+                className="secondary-button wide-button"
+                disabled={composing}
+                onClick={() => void composeWithAi()}
+              >
+                {composing ? t("Choosing questions…") : t("Let AI choose 10")}
+              </button>
+            </div>
+            <p className="archive-footnote">
+              {t(
+                "Questions are copied into the exam, so later edits to the question bank don’t change it."
+              )}
+            </p>
+          </aside>
+        </div>
+      </div>
+    </>
   );
 }

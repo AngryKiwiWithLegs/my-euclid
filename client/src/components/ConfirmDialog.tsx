@@ -1,5 +1,6 @@
 /** Generic confirm dialog: replaces the native window.confirm, keeping the same paper style and accessibility behavior as the custom modals. */
-import { AlertTriangle, X } from "lucide-react";
+import { t } from "@/lib/i18n";
+import { AlertTriangle } from "lucide-react";
 import { useDialogA11y } from "@/hooks/useDialogA11y";
 
 interface ConfirmDialogProps {
@@ -15,7 +16,7 @@ interface ConfirmDialogProps {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = "Confirm",
+  confirmLabel = t("Confirm"),
   destructive = false,
   busy = false,
   onConfirm,
@@ -30,10 +31,6 @@ export function ConfirmDialog({
       ref={dialogRef}
     >
       <div className="modal-card confirm-modal">
-        <button className="modal-close" onClick={onClose} aria-label="Close">
-          <X size={19} />
-        </button>
-        <p className="eyebrow">CONFIRM ACTION</p>
         <h2>{title}</h2>
         <div className="confirm-message">
           {destructive && <AlertTriangle size={18} />}
@@ -45,7 +42,7 @@ export function ConfirmDialog({
             onClick={onClose}
             disabled={busy}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button
             className={

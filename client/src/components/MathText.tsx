@@ -1,4 +1,5 @@
 /** Shows question text: formulas through lib/math, and [[figure:id|caption]] markers as the archived diagrams. */
+import { t } from "@/lib/i18n";
 import { useEffect, useMemo, useState } from "react";
 import { api, isDesktop } from "@/lib/api";
 import { renderMathHtml } from "@/lib/math";
@@ -26,9 +27,9 @@ function Figure({ id, alt }: { id: string; alt: string }) {
     };
   }, [id]);
   if (missing)
-    return <em>[{alt || "Diagram missing from the local archive"}]</em>;
+    return <em>[{alt || t("Diagram missing from the local archive")}]</em>;
   return source ? (
-    <img className="problem-figure" src={source} alt={alt || "Diagram"} />
+    <img className="problem-figure" src={source} alt={alt || t("Diagram")} />
   ) : null;
 }
 

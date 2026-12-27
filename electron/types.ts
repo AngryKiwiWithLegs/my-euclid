@@ -673,3 +673,22 @@ export interface VariantGenerateInput {
 export interface MockExamComposeInput {
   title?: string;
 }
+
+/** What the menu bar can ask the main window to do. */
+export type MenuCommand =
+  | "dashboard"
+  | "training"
+  | "library"
+  | "evidence"
+  | "reports"
+  | "review"
+  | "import-source"
+  | "import-paper"
+  | "backup";
+
+export type Language = "en" | "zh";
+export type Appearance = "system" | "light" | "dark";
+export interface Preferences {
+  language: Language;
+  appearance: Appearance;
+}

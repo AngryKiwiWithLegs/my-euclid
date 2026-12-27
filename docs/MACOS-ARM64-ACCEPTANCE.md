@@ -20,7 +20,7 @@ The script checks the `arm64` architecture, installs locked dependencies, rebuil
 
 Run `pnpm dev:desktop` in the same project directory. After the app opens, use a non-sensitive test document to do the following: import one page of material, check OCR/selection, create handwritten and paper attachment answers, save and restore a test backup. The focus here is verifying the real GUI, the SQLite native module, file permissions and the restore flow.
 
-Then manually add your own OpenAI-compatible provider in “AI services”. Confirm the key isn't echoed after entry; test model discovery; choose a published question, first review the interactive explanation's send scope, then confirm generating three methods and send one follow-up; finally keep an AI draft and a human-confirmed score for the same answer, check the per-item difference panel and confirm only the human-confirmed record enters the report. Don't give your key, model access tokens or keys in screenshots to anyone.
+Then manually add your own OpenAI-compatible provider in **My Euclid → Settings…**. Confirm the key isn't echoed after entry; test model discovery; choose a published question, first review the interactive explanation's send scope, then confirm generating three methods and send one follow-up; finally keep an AI draft and a human-confirmed score for the same answer, check the per-item difference panel and confirm only the human-confirmed record enters the report. Don't give your key, model access tokens or keys in screenshots to anyone.
 
 | Checkpoint | Pass criteria | How to record |
 | --- | --- | --- |

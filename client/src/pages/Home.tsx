@@ -2,12 +2,13 @@
  * Euclid Archive: the app home page.
  * Home only handles view routing and global refresh; notifications go through the lib/toast global store.
  */
+import { t } from "@/lib/i18n";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { BackupModal } from "@/components/home/BackupModal";
 import { Dashboard } from "@/components/home/Dashboard";
 import { ImportModal } from "@/components/home/ImportModal";
 import { LibraryView } from "@/components/home/LibraryView";
+import { GeneralSettings } from "@/components/GeneralSettings";
 import { LocalProfileModal } from "@/components/home/LocalProfileModal";
 import { ReviewWorkbench } from "@/components/home/ReviewWorkbench";
 import { SideNav } from "@/components/home/SideNav";
@@ -25,24 +26,13 @@ import {
   readLocalFlag,
 } from "@/lib/constants";
 import { useNotify } from "@/lib/toast";
-import type { ImportKind, View } from "@/lib/views";
-
-const viewByParam: Record<string, View> = {
-  library: "library",
-  review: "review",
-  training: "training",
-  evidence: "evidence",
-  reports: "reports",
-  ai: "ai",
-};
+import { isView, type ImportKind, type View } from "@/lib/views";
 
 export default function Home() {
-  const [active, setActive] = useState<View>(
-    () =>
-      viewByParam[
-        new URLSearchParams(window.location.search).get("view") ?? ""
-      ] ?? "dashboard"
-  );
+  const [active, setActive] = useState<View>(() => {
+    const view = new URLSearchParams(window.location.search).get("view");
+    return isView(view) ? view : "dashboard";
+  });
   const [importKind, setImportKind] = useState<ImportKind>(null);
   const [trainingId, setTrainingId] = useState(DEMO_QUESTION_ID);
   const [backupOpen, setBackupOpen] = useState(false);
@@ -50,10 +40,10 @@ export default function Home() {
   const [localUserName, setLocalUserName] = useState(() => {
     try {
       return (
-        window.localStorage.getItem(STORAGE_KEYS.localUserName)?.trim() || "Me"
+        window.localStorage.getItem(STORAGE_KEYS.localUserName)?.trim() ?? ""
       );
     } catch {
-      return "Me";
+      return "";
     }
   });
   const [importJobs, setImportJobs] = useState<MyEuclidImportJob[]>([]);
@@ -76,7 +66,7 @@ export default function Home() {
     try {
       setImportJobs(await api().archive.listImportJobs());
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read import records"));
+      notify(toUserMessage(error, t("Failed to read import records")));
     }
   };
   const refreshReviewDocuments = async () => {
@@ -84,7 +74,9 @@ export default function Home() {
     try {
       setReviewDocuments(await api().review.listDocuments());
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read documents awaiting review"));
+      notify(
+        toUserMessage(error, t("Failed to read documents awaiting review"))
+      );
     }
   };
   const refreshAssessments = async () => {
@@ -102,7 +94,7 @@ export default function Home() {
       setAssessmentRecords(records);
       setAssessmentDashboard(dashboard);
     } catch (error) {
-      notify(toUserMessage(error, "Failed to read score records"));
+      notify(toUserMessage(error, t("Failed to read score records")));
     }
   };
   useEffect(() => {
@@ -116,6 +108,16 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active]);
 
+  useEffect(() => {
+    if (!isDesktop) return;
+    return api().app.onMenuCommand(command => {
+      if (command === "import-source") setImportKind("source");
+      else if (command === "import-paper") setImportKind("paper");
+      else if (command === "backup") setBackupOpen(true);
+      else if (isView(command)) setActive(command);
+    });
+  }, []);
+
   const runAutoReviewSilently = async () => {
     if (
       !isDesktop ||
@@ -126,23 +128,37 @@ export default function Home() {
     try {
       setAutoReviewBusy(true);
       notify(
-        "AI automatic review started: proofreading OCR, splitting and publishing questions, with nothing else needed…",
+        t(
+          "AI automatic review started: proofreading OCR, splitting and publishing questions, with nothing else needed…"
+        ),
         15000
       );
       const summary = await api().ai.autoReviewAll();
       const detail = summary.documents
-        .map(
-          item =>
-            `“${item.originalName}”: published ${item.questionsPublished} questions${item.warnings?.length ? ` (warnings: ${item.warnings.join("; ")})` : ""}`
+        .map(item =>
+          t(
+            "“{0}”: published {1} questions{2}",
+            item.originalName,
+            item.questionsPublished,
+            item.warnings?.length
+              ? t(" (warnings: {0})", item.warnings.join("; "))
+              : ""
+          )
         )
         .join("; ");
       notify(
-        `AI automatic review done: ${detail || "no new questions"}${summary.failures.length ? `; failed → ${summary.failures.join("; ")}` : ""}`,
+        t(
+          "AI automatic review done: {0}{1}",
+          detail || t("no new questions"),
+          summary.failures.length
+            ? t("; failed → {0}", summary.failures.join("; "))
+            : ""
+        ),
         20000
       );
       await Promise.all([refreshImportJobs(), refreshReviewDocuments()]);
     } catch (error) {
-      notify(toUserMessage(error, "AI automatic review failed"));
+      notify(toUserMessage(error, t("AI automatic review failed")));
     } finally {
       setAutoReviewBusy(false);
     }
@@ -160,6 +176,9 @@ export default function Home() {
     setTrainingId(id);
     setActive("training");
   };
+
+  const openSettings = () =>
+    isDesktop ? void api().app.openSettings() : setActive("ai");
 
   const renderView = () => {
     switch (active) {
@@ -186,7 +205,9 @@ export default function Home() {
             backToLibrary={() => setActive("library")}
             onSubmit={() =>
               notify(
-                "Answer submitted; you can keep reviewing it later in Error evidence and Reports"
+                t(
+                  "Answer submitted; you can keep reviewing it later in Error evidence and Reports"
+                )
               )
             }
           />
@@ -197,13 +218,18 @@ export default function Home() {
             sessions={assessmentSessions}
             records={assessmentRecords}
             refresh={refreshAssessments}
-            openAiSettings={() => setActive("ai")}
+            openAiSettings={openSettings}
           />
         );
       case "reports":
         return <ReportsWorkspace dashboard={assessmentDashboard} />;
       case "ai":
-        return <AiProvidersWorkspace />;
+        return (
+          <>
+            <GeneralSettings />
+            <AiProvidersWorkspace />
+          </>
+        );
       default:
         return (
           <Dashboard
@@ -234,30 +260,18 @@ export default function Home() {
 
   return (
     <div className="archive-app">
-      <SideNav active={active} onChange={setActive} />
-      <main className="workbench">
-        <header className="topbar">
-          <div className="crumb">
-            <span>Archive workbench</span>
-            <i /> <span>{navLabel(active)}</span>
-          </div>
-          <div className="top-actions">
-            <button
-              className="quiet-button"
-              onClick={() => setBackupOpen(true)}
-            >
-              Local backup <ArrowUpRight size={15} />
-            </button>
-            <button
-              className="profile-chip"
-              onClick={() => setProfileOpen(true)}
-              aria-label="Edit local user"
-            >
-              <span>{localUserName.slice(0, 1)}</span>
-              <ChevronDown size={14} />
-            </button>
-          </div>
-        </header>
+      <SideNav
+        active={active}
+        userName={localUserName || t("Me")}
+        onOpenSettings={openSettings}
+        reviewCount={
+          reviewDocuments.filter(item => item.reviewStatus === "needs_review")
+            .length
+        }
+        onChange={setActive}
+        onEditProfile={() => setProfileOpen(true)}
+      />
+      <main className="workbench" key={active}>
         {renderView()}
       </main>
       {importKind && (
@@ -278,17 +292,4 @@ export default function Home() {
       )}
     </div>
   );
-}
-
-const viewLabels: Record<View, string> = {
-  dashboard: "Workbench",
-  library: "Question bank",
-  review: "Review workbench",
-  training: "Training sessions",
-  evidence: "Error evidence",
-  reports: "Reports & trajectory",
-  ai: "AI services",
-};
-function navLabel(view: View): string {
-  return viewLabels[view];
 }

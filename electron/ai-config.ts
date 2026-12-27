@@ -332,6 +332,6 @@ export async function getAiProviderForUse(
     ? vault.providers.find(item => item.id === selectedId)
     : undefined;
   if (!provider || !provider.enabled)
-    throw new Error("First choose an enabled default provider in AI Services.");
+    throw new Error("First choose an enabled default provider in Settings.");
   return provider;
 }

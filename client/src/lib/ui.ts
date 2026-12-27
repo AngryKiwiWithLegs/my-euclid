@@ -1,5 +1,7 @@
 /** Interface copy mapping: decouples English statuses/enums from display copy, and centralizes date formatting. */
 
+import { getLocale, t } from "./i18n";
+
 export type AnswerFormat = "keyboard" | "handwritten" | "paper_attachment";
 
 const answerFormatNames: Record<AnswerFormat, string> = {
@@ -9,7 +11,7 @@ const answerFormatNames: Record<AnswerFormat, string> = {
 };
 
 export function answerFormatName(format: AnswerFormat): string {
-  return answerFormatNames[format] ?? format;
+  return t(answerFormatNames[format] ?? format);
 }
 
 export type MockExamStatus = "draft" | "active" | "submitted" | "archived";
@@ -22,11 +24,11 @@ const mockExamStatusNames: Record<MockExamStatus, string> = {
 };
 
 export function mockExamStatusName(status: MockExamStatus): string {
-  return mockExamStatusNames[status] ?? status;
+  return t(mockExamStatusNames[status] ?? status);
 }
 
 export function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString("en-CA");
+  return new Date(value).toLocaleString(getLocale());
 }
 
 export function questionToText(question: MyEuclidQuestionBankQuestion): string {

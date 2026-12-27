@@ -28,5 +28,7 @@ The database lives at `app.getPath('userData')/my-euclid.sqlite`. This round cre
 | `archive:create-from-paths` | Renderer → Main | Accepts only file paths the main process has selected through a dialog; for future batch imports. |
 | `archive:list-import-jobs` | Renderer → Main | Returns recent import jobs and safe display fields. |
 | `archive:get-health` | Renderer → Main | Returns database and archive directory status, without sensitive absolute paths. |
+| `app:open-settings` | Renderer → Main | Opens the Settings window, or brings it to the front. |
+| `app:menu-command` | Main → Renderer | A menu bar choice: one fixed page name, an import type or `backup`. |
 
 The preload script validates every parameter at runtime. All reads, copies and database writes happen in the main process. The Electron window enables `contextIsolation` and disables `nodeIntegration` and `enableRemoteModule`.

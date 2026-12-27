@@ -1,3 +1,4 @@
+import { aiLanguageNote } from "./preferences.js";
 import { randomUUID } from "node:crypto";
 import type { App } from "electron";
 import { getAiProviderForUse, type SecureStringStorage } from "./ai-config.js";
@@ -378,7 +379,10 @@ export async function runAuthorizedAiAssessment(
               content:
                 "You are a precise mathematical competition evaluator. Return valid JSON only.",
             },
-            { role: "user", content: buildPrompt(preview) },
+            {
+              role: "user",
+              content: buildPrompt(preview) + aiLanguageNote(app),
+            },
           ],
           response_format: { type: "json_object" },
         }),
@@ -552,7 +556,10 @@ export async function runAuthorizedTutorSession(
               content:
                 "You are a rigorous mathematical contest tutor. Return valid JSON only.",
             },
-            { role: "user", content: buildTutorPrompt(preview) },
+            {
+              role: "user",
+              content: buildTutorPrompt(preview) + aiLanguageNote(app),
+            },
           ],
           response_format: { type: "json_object" },
         }),
@@ -628,7 +635,7 @@ export async function askTutorQuestion(
             },
             {
               role: "user",
-              content: `Problem statement:\n${session.questionText}\n\nThree-method plan:\n${JSON.stringify(session.plan ?? {})}\n\nStudent follow-up: ${message}`,
+              content: `Problem statement:\n${session.questionText}\n\nThree-method plan:\n${JSON.stringify(session.plan ?? {})}\n\nStudent follow-up: ${message}${aiLanguageNote(app)}`,
             },
           ],
         }),

@@ -1,5 +1,7 @@
 # Euclid Prep Client: Interface Design Ideas
 
+> **Current design (December 2026): a native Mac window.** The interface now uses the system font and colours, a translucent sidebar, a toolbar, the menu bar, standard controls, and light and dark appearances. Only the exam questions keep the paper look: white sheets and a serif face. The rules live at the top of `client/src/index.css`. The directions below are kept as history.
+
 ## Three possible directions
 
 ### Direction one: Proof studio

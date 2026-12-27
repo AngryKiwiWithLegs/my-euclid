@@ -2,9 +2,10 @@
  * Euclid Archive: real AI grading must first show the text being sent this time and get one-time confirmation.
  * AI output only produces an auditable local draft and is never counted in reports automatically.
  */
+import { getLocale, t, translateMessage } from "@/lib/i18n";
 import { LockKeyhole, Send, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api, isDesktop } from "@/lib/api";
+import { api, isDesktop, toUserMessage } from "@/lib/api";
 import { answerFormatName, questionToText } from "@/lib/ui";
 import "./AiAssessmentWizard.css";
 import { useNotify } from "@/lib/toast";
@@ -58,11 +59,13 @@ export function AiAssessmentWizard({
     try {
       if (!sessionId || !responseId)
         throw new Error(
-          "Choose a local training session and answer sheet version first."
+          t("Choose a local training session and answer sheet version first.")
         );
       if (!questionText.trim())
         throw new Error(
-          "Paste this question's problem statement, then review what will be sent."
+          t(
+            "Paste this question's problem statement, then review what will be sent."
+          )
         );
       setBusy(true);
       setPreview(
@@ -75,9 +78,10 @@ export function AiAssessmentWizard({
       );
     } catch (error) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "Unable to build the AI grading authorization preview."
+        toUserMessage(
+          error,
+          t("Unable to build the AI grading authorization preview.")
+        )
       );
     } finally {
       setBusy(false);
@@ -91,13 +95,18 @@ export function AiAssessmentWizard({
       setPreview(null);
       await onCreated();
       notify(
-        `AI scoring draft saved: ${result.providerLabel} · ${result.model}. Review it before confirming it into the report.`
+        t(
+          "AI scoring draft saved: {0} · {1}. Review it before confirming it into the report.",
+          result.providerLabel,
+          result.model
+        )
       );
     } catch (error) {
       notify(
-        error instanceof Error
-          ? error.message
-          : "AI grading didn't finish; no scoring draft was saved."
+        toUserMessage(
+          error,
+          t("AI grading didn't finish; no scoring draft was saved.")
+        )
       );
     } finally {
       setBusy(false);
@@ -107,21 +116,20 @@ export function AiAssessmentWizard({
     <section className="ai-assessment-wizard">
       <div className="assessment-section-head">
         <div>
-          <p className="eyebrow">EXPLICIT AI AUTHORIZATION</p>
-          <h3>Generate an AI scoring draft</h3>
+          <h3>{t("Generate an AI scoring draft")}</h3>
         </div>
-        <span className="status-pill">Confirm each time</span>
+        <span className="status-pill">{t("Confirm each time")}</span>
       </div>
       <p className="assessment-note">
-        Saving an answer never automatically calls AI. First check the problem
-        statement, answer text and service being sent this time, then confirm
-        explicitly. The output only creates a draft awaiting review.
+        {t(
+          "Saving an answer never automatically calls AI. First check the problem statement, answer text and service being sent this time, then confirm explicitly. The output only creates a draft awaiting review."
+        )}
       </p>
       {!preview ? (
         <>
           <div className="assessment-source-select">
             <label>
-              Training session
+              {t("Training session")}
               <select
                 value={sessionId}
                 onChange={event => {
@@ -132,29 +140,36 @@ export function AiAssessmentWizard({
                   setResponseId(next?.responses[0]?.id ?? "");
                 }}
               >
-                <option value="">Choose a local training session</option>
+                <option value="">{t("Choose a local training session")}</option>
                 {sessions.map(item => (
                   <option value={item.id} key={item.id}>
-                    {item.title} · {item.responses.length} answer versions
+                    {t(
+                      "{0} · {1} answer versions",
+                      translateMessage(item.title),
+                      item.responses.length
+                    )}
                   </option>
                 ))}
               </select>
             </label>
             <label>
-              Answer sheet version
+              {t("Answer sheet version")}
               <select
                 value={responseId}
                 onChange={event => setResponseId(event.target.value)}
               >
-                <option value="">Choose an answer sheet version</option>
+                <option value="">{t("Choose an answer sheet version")}</option>
                 {responses.map(item => (
                   <option value={item.id} key={item.id}>
-                    V{item.version} ·{" "}
-                    {item.answerFormat === "keyboard"
-                      ? "Keyboard"
-                      : item.answerFormat === "handwritten"
-                        ? "Handwriting"
-                        : "Paper attachment"}
+                    {t(
+                      "V{0} · {1}",
+                      item.version,
+                      item.answerFormat === "keyboard"
+                        ? t("Keyboard")
+                        : item.answerFormat === "handwritten"
+                          ? t("Handwriting")
+                          : t("Paper attachment")
+                    )}
                   </option>
                 ))}
               </select>
@@ -162,16 +177,20 @@ export function AiAssessmentWizard({
           </div>
           <label className="assessment-text-field">
             <span>
-              Problem statement for this question (only this text is sent)
+              {t(
+                "Problem statement for this question (only this text is sent)"
+              )}
             </span>
             <textarea
               value={questionText}
               onChange={event => setQuestionText(event.target.value)}
-              placeholder="Paste the question and parts to be scored. Don't paste personal information unrelated to this question."
+              placeholder={t(
+                "Paste the question and parts to be scored. Don't paste personal information unrelated to this question."
+              )}
             />
           </label>
           <label className="ai-score-maximum">
-            Full marks
+            {t("Full marks")}
             <input
               type="number"
               min="1"
@@ -186,7 +205,9 @@ export function AiAssessmentWizard({
             onClick={() => void prepare()}
           >
             <LockKeyhole size={15} />{" "}
-            {busy ? "Generating send preview…" : "Review what will be sent"}
+            {busy
+              ? t("Generating send preview…")
+              : t("Review what will be sent")}
           </button>
         </>
       ) : (
@@ -194,53 +215,61 @@ export function AiAssessmentWizard({
           <div className="authorization-head">
             <ShieldCheck size={18} />
             <div>
-              <strong>Please confirm what will be sent</strong>
+              <strong>{t("Please confirm what will be sent")}</strong>
               <p>
-                The authorization expires at{" "}
-                {new Date(preview.expiresAt).toLocaleTimeString("en-CA")} ;
-                after confirming, one scoring request is sent to the listed
-                service.
+                {t(
+                  "The authorization expires at {0}; after confirming, one scoring request is sent to the listed service.",
+                  new Date(preview.expiresAt).toLocaleTimeString(getLocale())
+                )}
               </p>
             </div>
           </div>
           <dl>
             <div>
-              <dt>Service</dt>
+              <dt>{t("Service")}</dt>
               <dd>{preview.providerLabel}</dd>
             </div>
             <div>
-              <dt>Model</dt>
+              <dt>{t("Model")}</dt>
               <dd>{preview.model}</dd>
             </div>
             <div>
-              <dt>Answer sheet</dt>
+              <dt>{t("Answer sheet")}</dt>
               <dd>
-                {preview.sessionTitle} ·{" "}
-                {answerFormatName(preview.answerFormat)} · Full marks{" "}
-                {preview.scoreMaximum}
+                {t(
+                  "{0} · {1} · Full marks {2}",
+                  translateMessage(preview.sessionTitle),
+                  answerFormatName(preview.answerFormat),
+                  preview.scoreMaximum
+                )}
               </dd>
             </div>
             <div>
-              <dt>Attachments</dt>
+              <dt>{t("Attachments")}</dt>
               <dd>
                 {preview.attachments.length
-                  ? `${preview.attachments.length} attachments stay on this Mac only and aren't uploaded`
-                  : "No attachments"}
+                  ? t(
+                      "{0} attachments stay on this Mac only and aren't uploaded",
+                      preview.attachments.length
+                    )
+                  : t("No attachments")}
               </dd>
             </div>
           </dl>
           <div className="authorization-content">
-            <strong>Problem statement text</strong>
+            <strong>{t("Problem statement text")}</strong>
             <pre>{preview.questionText}</pre>
-            <strong>Answer text</strong>
+            <strong>{t("Answer text")}</strong>
             <pre>
               {preview.answerText ||
-                "(This answer version has no sendable text; attachments won't be read or uploaded.)"}
+                t(
+                  "(This answer version has no sendable text; attachments won't be read or uploaded.)"
+                )}
             </pre>
           </div>
           <ul>
             {preview.disclosure.map(item => (
-              <li key={item}>{item}</li>
+              <li key={item}>{translateMessage(item)}</li>
             ))}
           </ul>
           <div className="authorization-actions">
@@ -249,7 +278,7 @@ export function AiAssessmentWizard({
               disabled={busy}
               onClick={() => setPreview(null)}
             >
-              Cancel this authorization
+              {t("Cancel this authorization")}
             </button>
             <button
               className="primary-button"
@@ -258,8 +287,8 @@ export function AiAssessmentWizard({
             >
               <Send size={15} />{" "}
               {busy
-                ? "Requesting and validating…"
-                : "Confirm sending and generate scoring draft"}
+                ? t("Requesting and validating…")
+                : t("Confirm sending and generate scoring draft")}
             </button>
           </div>
         </div>

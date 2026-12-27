@@ -16,6 +16,7 @@ import {
 
 const root = await mkdtemp(path.join(os.tmpdir(), "my-euclid-tutor-"));
 const app = {
+  getPreferredSystemLanguages: () => ["zh-Hans-CA"],
   getPath: name =>
     name === "userData"
       ? path.join(root, "user-data")
@@ -71,6 +72,8 @@ globalThis.fetch = async (url, init = {}) => {
   const body = JSON.parse(String(init.body));
   const system = String(body.messages?.[0]?.content ?? "");
   const prompt = String(body.messages?.[1]?.content ?? "");
+  if (!prompt.includes("Simplified Chinese"))
+    throw new Error("The prompt doesn't ask for the interface language.");
   if (system.includes("rigorous mathematical contest tutor")) {
     receivedQuestion = prompt;
     return Response.json({

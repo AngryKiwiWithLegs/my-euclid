@@ -4,6 +4,7 @@
  * every output still goes through the existing draft→publish pipeline with source links kept; the key is decrypted only temporarily in the main process, never written to disk or returned to the renderer.
  * Design constraint: even if AI splitting fails or is malformed, drafts are generated and published per page as a fallback, so documents never get stuck in a "reviewed but not in the bank" state.
  */
+import { aiLanguageNote } from "./preferences.js";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -813,7 +814,7 @@ export async function composeMockExamWithAi(
       await callAi(
         provider,
         "You are the paper composition officer of the Euclid mathematics contest. Return valid JSON only.",
-        buildComposePrompt(catalog),
+        buildComposePrompt(catalog) + aiLanguageNote(app),
         120_000
       )
     );
