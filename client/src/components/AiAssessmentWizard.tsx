@@ -3,9 +3,9 @@
  * AI output only produces an auditable local draft and is never counted in reports automatically.
  */
 import { LockKeyhole, Send, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, isDesktop } from "@/lib/api";
-import { answerFormatName } from "@/lib/ui";
+import { answerFormatName, questionToText } from "@/lib/ui";
 import "./AiAssessmentWizard.css";
 import { useNotify } from "@/lib/toast";
 
@@ -27,6 +27,32 @@ export function AiAssessmentWizard({
   const [busy, setBusy] = useState(false);
   const session = sessions.find(item => item.id === sessionId);
   const responses = session?.responses ?? [];
+  // Bank questions are filled in with their official solution; the text stays editable and is shown again before sending
+  useEffect(() => {
+    if (!sessionId || !isDesktop) return;
+    let cancelled = false;
+    api()
+      .library.getSessionQuestion(sessionId)
+      .then(question => {
+        if (cancelled || !question) return;
+        setQuestionText(
+          [
+            questionToText(question),
+            question.referenceSolution &&
+              `Official solution:\n${question.referenceSolution}`,
+          ]
+            .filter(Boolean)
+            .join("\n\n")
+        );
+        if (question.maximumPoints) setScoreMaximum(question.maximumPoints);
+      })
+      .catch(() => {
+        /* The problem statement can still be pasted by hand */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionId]);
   const prepare = async () => {
     if (!isDesktop) return;
     try {
@@ -171,7 +197,7 @@ export function AiAssessmentWizard({
               <strong>Please confirm what will be sent</strong>
               <p>
                 The authorization expires at{" "}
-                {new Date(preview.expiresAt).toLocaleTimeString("zh-CN")} ;
+                {new Date(preview.expiresAt).toLocaleTimeString("en-CA")} ;
                 after confirming, one scoring request is sent to the listed
                 service.
               </p>

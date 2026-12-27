@@ -2,7 +2,7 @@
 
 **Goal:** let a new AI agent quickly take over My Euclid without reading user privacy data, guessing state or wrongly changing the architecture.  
 **Project path:** `/home/ubuntu/euclid-prep-client`  
-**GitHub:** `https://github.com/AngryKiwiWithLegs/my-euclid` (private, `main`)  
+**GitHub:** `https://github.com/AngryKiwiWithLegs/my-euclid` (public, `main`)  
 **Current stable commit:** `f0e13b6`  
 **Desktop target:** macOS Apple Silicon `arm64`  
 **Latest local fix:** `electron/database.ts` recursively creates the `userData` parent directory before opening `my-euclid.sqlite`.

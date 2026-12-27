@@ -1,5 +1,6 @@
 import Database from "better-sqlite3";
 import { randomUUID } from "node:crypto";
+import { composeQuestionText } from "../question-text.js";
 import type { App } from "electron";
 import { getDatabase } from "./connection.js";
 import { hydrateQuestionBank, questionBankSelect } from "./questionBank.js";
@@ -20,6 +21,7 @@ function hydrateMockExams(
   const items = db
     .prepare(
       `SELECT i.id, i.exam_id AS examId, i.ordinal, i.question_id AS questionId, i.maximum_points AS maximumPoints, i.title_snapshot AS title, i.label_snapshot AS label, i.prompt_snapshot AS promptText, i.primary_topic_snapshot AS primaryTopic, i.difficulty_snapshot AS difficulty, i.practice_session_id AS sessionId,
+    (SELECT content FROM practice_responses WHERE session_id = i.practice_session_id AND answer_format = 'keyboard' ORDER BY version DESC LIMIT 1) AS latestAnswer,
     COUNT(r.id) AS responseCount, SUM(CASE WHEN r.status = 'submitted' THEN 1 ELSE 0 END) AS submittedResponseCount
     FROM mock_exam_items i LEFT JOIN practice_responses r ON r.session_id = i.practice_session_id
     WHERE i.exam_id IN (${placeholders}) GROUP BY i.id ORDER BY i.ordinal`
@@ -39,6 +41,7 @@ function hydrateMockExams(
       .filter(item => item.examId === row.id)
       .map(({ examId: _examId, ...item }) => ({
         ...item,
+        latestAnswer: item.latestAnswer ?? "",
         responseCount: Number(item.responseCount ?? 0),
         submittedResponseCount: Number(item.submittedResponseCount ?? 0),
       })),
@@ -130,7 +133,7 @@ export function createMockExam(app: App, input: CreateMockExamInput) {
         maximumPoints: question.maximumPoints ?? null,
         title: question.title,
         label: question.label,
-        promptText: question.promptText,
+        promptText: composeQuestionText(question),
         primaryTopic: question.primaryTopic,
         difficulty: question.difficulty ?? null,
       });

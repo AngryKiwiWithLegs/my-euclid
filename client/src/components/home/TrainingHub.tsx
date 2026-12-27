@@ -16,7 +16,9 @@ import { InkCanvas } from "@/components/InkCanvas";
 import { MathText } from "@/components/MathText";
 import { MockExamWorkspace } from "@/components/MockExamWorkspace";
 import { api, isDesktop, runAction } from "@/lib/api";
+import { MOCK_EXAM_VIEW } from "@/lib/constants";
 import { demoTasks } from "@/lib/demoQuestions";
+import { OfficialSolution } from "@/components/OfficialSolution";
 import "@/components/TrainingHub.css";
 import { useNotify } from "@/lib/toast";
 
@@ -30,11 +32,16 @@ export function TrainingHub({
   onSubmit: () => void;
 }) {
   const [mode, setMode] = useState<"single" | "mock" | "adaptive">(() =>
-    initialId === "__mock_exam__" ? "mock" : "single"
+    initialId.startsWith(MOCK_EXAM_VIEW) ? "mock" : "single"
   );
   const [selectedId, setSelectedId] = useState(initialId);
   if (mode === "mock")
-    return <MockExamWorkspace backToSingle={() => setMode("single")} />;
+    return (
+      <MockExamWorkspace
+        initialExamId={initialId.split(":")[1]}
+        backToSingle={() => setMode("single")}
+      />
+    );
   if (mode === "adaptive")
     return (
       <AdaptiveTrainingWorkspace
@@ -84,6 +91,8 @@ interface BankTrainingTask {
   tags: string[];
   note: string;
   subquestions: MyEuclidQuestionBankSubquestion[];
+  proofRequired: boolean;
+  referenceSolution: string;
 }
 interface DemoTrainingTask {
   kind: "demo";
@@ -114,6 +123,8 @@ function toTrainingTask(
       .slice(0, 6),
     note: `Original: ${bankQuestion.originalName} · page ${bankQuestion.pageNumber}`,
     subquestions: bankQuestion.subquestions,
+    proofRequired: bankQuestion.proofRequired,
+    referenceSolution: bankQuestion.referenceSolution,
   };
 }
 
@@ -298,7 +309,7 @@ export function TrainingView({
       </button>
       <div className="training-top">
         <div>
-          <p className="eyebrow">TRAINING SESSION · {task.id}</p>
+          <p className="eyebrow">TRAINING SESSION</p>
           <h2>{task.heading}</h2>
         </div>
         <SessionClock />
@@ -331,7 +342,9 @@ export function TrainingView({
                 {tag}
               </span>
             ))}
-            <span className="tag proof-tag">Requires a complete proof</span>
+            {(task.kind === "demo" || task.proofRequired) && (
+              <span className="tag proof-tag">Requires a complete proof</span>
+            )}
           </div>
         </article>
         <aside className="answer-panel">
@@ -437,6 +450,9 @@ export function TrainingView({
                 is enabled only after you configure a service and key yourself.
               </p>
             </div>
+          )}
+          {submitted && task.kind === "bank" && (
+            <OfficialSolution text={task.referenceSolution} />
           )}
         </aside>
       </div>

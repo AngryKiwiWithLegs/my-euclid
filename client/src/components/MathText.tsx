@@ -1,40 +1,35 @@
-/**
- * Math text rendering: renders LaTeX fragments in problem statements ($...$, $$...$$, \(...\), \[...\])
- * as formulas with KaTeX; with no formulas or on render failure, returns the plain text as is, losing nothing.
- */
-import katex from "katex";
-import { useMemo } from "react";
+/** Shows question text: formulas through lib/math, and [[figure:id|caption]] markers as the archived diagrams. */
+import { useEffect, useMemo, useState } from "react";
+import { api, isDesktop } from "@/lib/api";
+import { renderMathHtml } from "@/lib/math";
 import "katex/dist/katex.min.css";
 
-const MATH_SEGMENTS =
-  /(\$\$[\s\S]+?\$\$|\$[^$\n]+?\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\))/g;
+const FIGURE_SEGMENTS = /\[\[figure:([\w-]+)\|([^\]]*)\]\]/g;
 
-function renderSegment(segment: string): string {
-  const isBlock = segment.startsWith("$$") || segment.startsWith("\\[");
-  const source = segment.slice(2, segment.length - (isBlock ? 2 : 1)).trim();
-  try {
-    return katex.renderToString(source, {
-      displayMode: isBlock,
-      throwOnError: false,
-      output: "html",
-    });
-  } catch {
-    return segment;
-  }
-}
-
-function renderMathHtml(text: string): string {
-  return text
-    .split(MATH_SEGMENTS)
-    .map((segment, index) =>
-      index % 2 === 1
-        ? renderSegment(segment)
-        : segment
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;")
-    )
-    .join("");
+/** Original diagram from an official paper, read from the local archive. */
+function Figure({ id, alt }: { id: string; alt: string }) {
+  const [source, setSource] = useState<string | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (!isDesktop) return setMissing(true);
+    let cancelled = false;
+    api()
+      .library.getFigure(id)
+      .then(data => {
+        if (cancelled) return;
+        setSource(data);
+        setMissing(!data);
+      })
+      .catch(() => !cancelled && setMissing(true));
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+  if (missing)
+    return <em>[{alt || "Diagram missing from the local archive"}]</em>;
+  return source ? (
+    <img className="problem-figure" src={source} alt={alt || "Diagram"} />
+  ) : null;
 }
 
 export function MathText({
@@ -44,8 +39,25 @@ export function MathText({
   text: string;
   className?: string;
 }) {
-  const html = useMemo(() => renderMathHtml(text), [text]);
+  // split() with two capture groups yields text, figure ID, caption, text, …
+  const segments = useMemo(
+    () =>
+      text
+        .split(FIGURE_SEGMENTS)
+        .map((segment, index) =>
+          index % 3 === 0 ? renderMathHtml(segment.trim()) : segment
+        ),
+    [text]
+  );
   return (
-    <span className={className} dangerouslySetInnerHTML={{ __html: html }} />
+    <span className={`math-text ${className ?? ""}`}>
+      {segments.map((segment, index) =>
+        index % 3 === 0 ? (
+          <span key={index} dangerouslySetInnerHTML={{ __html: segment }} />
+        ) : index % 3 === 1 ? (
+          <Figure key={index} id={segment} alt={segments[index + 1] ?? ""} />
+        ) : null
+      )}
+    </span>
   );
 }

@@ -3,6 +3,7 @@ import {
   BrowserWindow,
   dialog,
   ipcMain,
+  net,
   safeStorage,
   shell,
 } from "electron";
@@ -14,6 +15,10 @@ import {
   ensureArchiveDirectory,
   importFileFilters,
 } from "./archive.js";
+import {
+  downloadOfficialPaper,
+  listOfficialPapers,
+} from "./official-papers.js";
 import { exportBackup, preflightBackup, restoreBackup } from "./backup.js";
 import {
   createMockExam,
@@ -25,6 +30,8 @@ import {
   getInkResponse,
   getMockExam,
   getQuestionBankQuestion,
+  getQuestionFigure,
+  getSessionQuestion,
   listAssessmentRecords,
   listAssessmentSessions,
   listImportJobs,
@@ -436,6 +443,17 @@ app.whenReady().then(async () => {
   await ensureArchiveDirectory(app);
   ipcMain.handle("archive:get-health", () => databaseHealth(app, true));
   ipcMain.handle("archive:list-import-jobs", () => listImportJobs(app));
+  ipcMain.handle("official-papers:list", () => listOfficialPapers(app));
+  ipcMain.handle("official-papers:download", (_event, year: number) =>
+    // net.fetch follows the system proxy settings; Node's fetch does not
+    downloadOfficialPaper(app, year, (url, init) => net.fetch(url, init))
+  );
+  ipcMain.handle("library:get-figure", (_event, figureId: string) =>
+    getQuestionFigure(app, requireLocalId(figureId, "figure ID"))
+  );
+  ipcMain.handle("library:get-session-question", (_event, sessionId: string) =>
+    getSessionQuestion(app, requireLocalId(sessionId, "session ID"))
+  );
   ipcMain.handle("review:list-documents", () => listReviewDocuments(app));
   ipcMain.handle("review:get-document", (_event, sourceDocumentId: string) =>
     getReviewDocument(app, requireLocalId(sourceDocumentId, "document ID"))

@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import { api, isDesktop, runAction } from "@/lib/api";
 import { MOCK_EXAM } from "@/lib/constants";
+import { MathText } from "@/components/MathText";
+import { OfficialSolution } from "@/components/OfficialSolution";
 import { mockExamStatusName } from "@/lib/ui";
 import "./MockExamWorkspace.css";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -54,7 +56,7 @@ function MockExamAnswer({
   onSaved: () => Promise<void>;
 }) {
   const notify = useNotify();
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState(item.latestAnswer);
   const [busy, setBusy] = useState(false);
   const save = (status: "draft" | "submitted") =>
     runAction({
@@ -85,6 +87,14 @@ function MockExamAnswer({
         <textarea
           value={answer}
           onChange={event => setAnswer(event.target.value)}
+          onBlur={event => {
+            // Moving to another question keeps the work; the save buttons do their own saving
+            const staysHere = event.currentTarget
+              .closest(".mock-answer")
+              ?.contains(event.relatedTarget);
+            if (!staysHere && answer.trim() && answer !== item.latestAnswer)
+              void save("draft");
+          }}
           placeholder="Work through this question here; saving a draft doesn't hand in the exam early."
           disabled={exam.status === "submitted"}
         />
@@ -117,8 +127,10 @@ function MockExamAnswer({
 }
 
 export function MockExamWorkspace({
+  initialExamId,
   backToSingle,
 }: {
+  initialExamId?: string;
   backToSingle: () => void;
 }) {
   const notify = useNotify();
@@ -130,7 +142,7 @@ export function MockExamWorkspace({
   const [exam, setExam] = useState<MyEuclidMockExam | null>(null);
   const [activeItem, setActiveItem] = useState(0);
   const [title, setTitle] = useState(
-    () => `Euclid full mock exam · ${new Date().toLocaleDateString("zh-CN")}`
+    () => `Euclid full mock exam · ${new Date().toLocaleDateString("en-CA")}`
   );
   const [busy, setBusy] = useState(false);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
@@ -138,7 +150,7 @@ export function MockExamWorkspace({
   const refresh = async () => {
     if (!isDesktop) return;
     const [nextQuestions, nextExams] = await Promise.all([
-      api().library.listQuestions({ limit: 100 }),
+      api().library.listQuestions({ limit: 500 }),
       api().mockExam.list(),
     ]);
     setQuestions(nextQuestions);
@@ -146,7 +158,8 @@ export function MockExamWorkspace({
     if (exam) {
       const updated = await api().mockExam.get(exam.id);
       setExam(updated);
-    }
+    } else if (initialExamId)
+      setExam(nextExams.find(item => item.id === initialExamId) ?? null);
   };
   useEffect(() => {
     refresh().catch(error =>
@@ -251,7 +264,7 @@ export function MockExamWorkspace({
           <h3>The browser preview doesn't create local mock exams.</h3>
           <p>
             Use <code>pnpm dev:desktop</code> to create a real local
-            10-question, 150 -minute mock exam from published questions.
+            10-question, 150-minute mock exam from published questions.
           </p>
         </div>
       </div>
@@ -298,6 +311,7 @@ export function MockExamWorkspace({
               <button
                 key={item.id}
                 className={activeItem === index ? "is-selected" : ""}
+                disabled={exam.status === "draft"}
                 onClick={() => setActiveItem(index)}
               >
                 <strong>{String(item.ordinal).padStart(2, "0")}</strong>
@@ -310,25 +324,52 @@ export function MockExamWorkspace({
                     "—"
                   )}
                 </span>
-                <small>{item.primaryTopic || "Untagged"}</small>
+                {exam.status === "submitted" && (
+                  <small>{item.primaryTopic || "Untagged"}</small>
+                )}
               </button>
             ))}
           </aside>
-          {item && (
+          {exam.status === "draft" && (
+            <main className="mock-problem">
+              <h2>Ready when you are</h2>
+              <p className="mock-prompt">
+                The questions appear when you start, together with the clock.
+              </p>
+            </main>
+          )}
+          {exam.status !== "draft" && item && (
             <main className="mock-problem">
               <div className="mock-problem-meta">
                 <span>{item.label}</span>
-                <span>{item.primaryTopic}</span>
-                <span>
-                  {item.difficulty
-                    ? `Difficulty ${item.difficulty}/5`
-                    : "Difficulty not set"}
-                </span>
+                {exam.status === "submitted" && (
+                  <>
+                    <span>{item.primaryTopic}</span>
+                    <span>
+                      {item.difficulty
+                        ? `Difficulty ${item.difficulty}/5`
+                        : "Difficulty not set"}
+                    </span>
+                  </>
+                )}
                 {item.maximumPoints && <span>{item.maximumPoints} points</span>}
               </div>
               <h2>{item.title || item.label}</h2>
-              <p className="mock-prompt">{item.promptText}</p>
-              <MockExamAnswer exam={exam} item={item} onSaved={refresh} />
+              <MathText text={item.promptText} className="mock-prompt" />
+              <MockExamAnswer
+                key={item.id}
+                exam={exam}
+                item={item}
+                onSaved={refresh}
+              />
+              {exam.status === "submitted" && (
+                <OfficialSolution
+                  text={
+                    questions.find(question => question.id === item.questionId)
+                      ?.referenceSolution ?? ""
+                  }
+                />
+              )}
             </main>
           )}
         </div>
@@ -361,7 +402,7 @@ export function MockExamWorkspace({
         <div>
           <strong>10 questions · 150 minutes · immutable exam snapshot</strong>
           <p>
-            Choose exactly 10 questions from the published real question bank .
+            Choose exactly 10 questions from the published real question bank.
             Once created, problem statements, tags and full marks are written to
             a local snapshot, and later edits to the question bank won't change
             a mock exam already created.
@@ -399,7 +440,8 @@ export function MockExamWorkspace({
                   />
                   <div>
                     <strong>
-                      {question.sourceName} · {question.label}
+                      {question.sourceName} {question.competitionYear} ·{" "}
+                      {question.label}
                     </strong>
                     <span>{question.title}</span>
                     <small>
@@ -503,8 +545,8 @@ export function MockExamWorkspace({
               </div>
               <em>
                 {item.submittedAt
-                  ? new Date(item.submittedAt).toLocaleString("zh-CN")
-                  : new Date(item.createdAt).toLocaleString("zh-CN")}
+                  ? new Date(item.submittedAt).toLocaleString("en-CA")
+                  : new Date(item.createdAt).toLocaleString("en-CA")}
               </em>
             </button>
           ))}

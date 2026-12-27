@@ -838,7 +838,7 @@ export async function composeMockExamWithAi(
 
   const title =
     input.title?.trim() ||
-    `AI-assembled · Euclid full mock exam · ${new Date().toLocaleDateString("zh-CN")}`;
+    `AI-assembled · Euclid full mock exam · ${new Date().toLocaleDateString("en-CA")}`;
   const exam = createMockExam(app, {
     title,
     questionIds: pickedIds,

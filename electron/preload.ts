@@ -27,6 +27,7 @@ import type {
   OcrRegion,
   PracticeSessionDetail,
   PublishQuestionDraftInput,
+  OfficialPaperSummary,
   QuestionBankFilter,
   QuestionBankQuestion,
   QuestionDraft,
@@ -115,6 +116,18 @@ contextBridge.exposeInMainWorld("myEuclid", {
       ipcRenderer.invoke("library:list-questions", filter),
     getQuestion: (questionId: string): Promise<QuestionBankQuestion | null> =>
       ipcRenderer.invoke("library:get-question", questionId),
+    getSessionQuestion: (
+      sessionId: string
+    ): Promise<QuestionBankQuestion | null> =>
+      ipcRenderer.invoke("library:get-session-question", sessionId),
+    getFigure: (figureId: string): Promise<string | null> =>
+      ipcRenderer.invoke("library:get-figure", figureId),
+  },
+  officialPapers: {
+    list: (): Promise<OfficialPaperSummary[]> =>
+      ipcRenderer.invoke("official-papers:list"),
+    download: (year: number): Promise<OfficialPaperSummary> =>
+      ipcRenderer.invoke("official-papers:download", year),
   },
   mockExam: {
     list: (): Promise<MockExamDetail[]> => ipcRenderer.invoke("mock-exam:list"),

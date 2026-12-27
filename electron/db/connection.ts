@@ -400,4 +400,16 @@ function migrate(db: Database.Database) {
     `);
     db.pragma("user_version = 11");
   }
+  if (currentVersion < 12) {
+    db.exec(`
+      CREATE TABLE IF NOT EXISTS question_figures (
+        id TEXT PRIMARY KEY,
+        source_document_id TEXT NOT NULL REFERENCES source_documents(id) ON DELETE CASCADE,
+        mime_type TEXT NOT NULL,
+        data BLOB NOT NULL
+      );
+      ALTER TABLE question_bank ADD COLUMN reference_solution TEXT NOT NULL DEFAULT '';
+    `);
+    db.pragma("user_version = 12");
+  }
 }

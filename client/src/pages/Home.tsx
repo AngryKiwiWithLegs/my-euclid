@@ -18,7 +18,12 @@ import {
 } from "@/components/AssessmentWorkspace";
 import { AiProvidersWorkspace } from "@/components/AiProvidersWorkspace";
 import { api, isDesktop, toUserMessage } from "@/lib/api";
-import { DEMO_QUESTION_ID, STORAGE_KEYS, readLocalFlag } from "@/lib/constants";
+import {
+  DEMO_QUESTION_ID,
+  MOCK_EXAM_VIEW,
+  STORAGE_KEYS,
+  readLocalFlag,
+} from "@/lib/constants";
 import { useNotify } from "@/lib/toast";
 import type { ImportKind, View } from "@/lib/views";
 
@@ -90,7 +95,10 @@ export default function Home() {
         api().assessment.listRecords(),
         api().assessment.getDashboard(),
       ]);
-      setAssessmentSessions(sessions);
+      // A mock exam creates a session for every question; blank ones have nothing to score
+      setAssessmentSessions(
+        sessions.filter(session => session.responses.length > 0)
+      );
       setAssessmentRecords(records);
       setAssessmentDashboard(dashboard);
     } catch (error) {
@@ -100,9 +108,13 @@ export default function Home() {
   useEffect(() => {
     void refreshImportJobs();
     void refreshReviewDocuments();
-    void refreshAssessments();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Answers are saved inside the training view, so the scoring views read them again when opened
+  useEffect(() => {
+    void refreshAssessments();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active]);
 
   const runAutoReviewSilently = async () => {
     if (
@@ -198,6 +210,23 @@ export default function Home() {
             openImport={setImportKind}
             openTraining={openTraining}
             importedCount={importJobs.length}
+            dashboard={assessmentDashboard}
+            answeredCount={
+              assessmentSessions.filter(
+                session =>
+                  session.status === "submitted" ||
+                  session.responses.some(
+                    response => response.status === "submitted"
+                  )
+              ).length
+            }
+            openMockExam={examId => openTraining(`${MOCK_EXAM_VIEW}:${examId}`)}
+            onImported={async () => {
+              await Promise.all([
+                refreshImportJobs(),
+                refreshReviewDocuments(),
+              ]);
+            }}
           />
         );
     }

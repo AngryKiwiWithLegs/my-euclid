@@ -26,5 +26,14 @@ export function mockExamStatusName(status: MockExamStatus): string {
 }
 
 export function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString("zh-CN");
+  return new Date(value).toLocaleString("en-CA");
+}
+
+export function questionToText(question: MyEuclidQuestionBankQuestion): string {
+  return [
+    question.promptText,
+    ...question.subquestions.map(part => `${part.label} ${part.promptText}`),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }
