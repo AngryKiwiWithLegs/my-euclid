@@ -24,8 +24,9 @@ Its core features:
 
 1. Download the `.dmg` file from the [latest release](https://github.com/AngryKiwiWithLegs/my-euclid/releases/latest) and double-click to open it.
 2. Drag the **My Euclid** icon into the **Applications** folder.
-3. Open **My Euclid**. The software hasn't been notarized by Apple, so macOS blocks it the first time. Close the message.
-4. Open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to My Euclid, and confirm. You only do this once.
+3. In an **administrator account**, open **My Euclid**. The software hasn't been notarized by Apple, so macOS blocks it the first time. Close the message.
+4. Open **System Settings → Privacy & Security**, scroll down, click **Open Anyway** next to My Euclid, and confirm with the administrator password. You only do this once for each version; after that, every account on the Mac can open it.
+   - If the icon keeps bouncing in the Dock and no password is asked for, you are in a standard account. Force quit My Euclid and repeat steps 3 and 4 in an administrator account.
 5. After that you can open it like any normal app.
 
 > System requirements: an Apple Silicon (M1 or later) Mac with macOS 12 or newer.

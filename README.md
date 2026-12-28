@@ -7,7 +7,7 @@
 
 ## Download
 
-Get the installer from the [latest release](https://github.com/AngryKiwiWithLegs/my-euclid/releases/latest). It needs a Mac with Apple silicon (M1 or later). The app isn't notarized by Apple, so the first launch takes one extra step: open it, close the message, then click **Open Anyway** in **System Settings → Privacy & Security**. The [user guide](./docs/USER-GUIDE.md) covers the rest.
+Get the installer from the [latest release](https://github.com/AngryKiwiWithLegs/my-euclid/releases/latest). It needs a Mac with Apple silicon (M1 or later). The app isn't notarized by Apple, so the first launch takes one extra step: open it, close the message, then click **Open Anyway** in **System Settings → Privacy & Security**. This needs an administrator account. The [user guide](./docs/USER-GUIDE.md) covers the rest.
 
 | Past papers by year | Question bank, dark |
 | --- | --- |
